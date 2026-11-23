@@ -205,8 +205,8 @@
 .hm-drift { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .hm-drift-copy { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .hm-drift-prev { left: -100%; }
-.hm-drift-near { animation: hm-drift 420s linear infinite; }
-.hm-drift-far { animation: hm-drift 840s linear infinite; }
+.hm-drift-near { animation: hm-drift 160s linear infinite; } /* ~9 px/s at 1440: visible, still calm */
+.hm-drift-far { animation: hm-drift 320s linear infinite; } /* half speed behind: depth without 3D */
 @keyframes hm-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(100%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .hm-drift { animation: none; } }
 
