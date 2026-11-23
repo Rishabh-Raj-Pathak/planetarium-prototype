@@ -90,7 +90,7 @@ const BASE = 52 // flier box; scaled with depth and the page
 // (rotateX 22° low, 26° mid, a 4° turn toward the centre) so avatar and pill read as one plane; unlabelled tilt 37–50°.
 function flierFrames(at, lane, dur, g) {
   const n = Math.ceil(dur * RATE)
-  const av = [], pill = []
+  const av = [], pill = [], pos = []
   let endX = g.ax
   const m = 16 * g.size // labels show right up to the screen edges (only a sliver of fade there)
   const turn = lane.tag ? (lane.side === 'left' ? 4 : -4) : 0
@@ -104,6 +104,7 @@ function flierFrames(at, lane, dur, g) {
     const rx = lane.tag ? 33 - 16 * depth : 54 - 29 * depth
     const op = smooth(0, 0.07, t) * smooth(572, 640, dy) * (0.62 + 0.38 * depth)
     av.push({ transform: `translate3d(${(x - BASE / 2).toFixed(2)}px,${(y - BASE / 2).toFixed(2)}px,0) scale(${k.toFixed(4)}) perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${turn}deg)`, opacity: clamp(op, 0, 1).toFixed(3) })
+    pos.push([x, y, BASE * k, clamp(op, 0, 1), rx, turn]) // for hover hit tests, without touching layout
     if (lane.tag) {
       // the pill keeps a readable size while its person shrinks with distance, and fades before the crowded centre
       const pOp = smooth(0, 0.07, t) * smooth(600, 670, dy) * smooth(m, m + 40 * g.size, x) * smooth(g.w - m, g.w - m - 40 * g.size, x) // arrives with its person
@@ -112,8 +113,31 @@ function flierFrames(at, lane, dur, g) {
     }
     endX = x
   }
-  return { av, pill, endX }
+  return { av, pill, pos, endX }
 }
+
+// ---- hover: a person turns to you and answers the question in the box ----
+// One short line per group, in their own words, for each example test. Picked by group so a group always says the
+// same thing about the same question.
+const ANSWERS = {
+  Website: [
+    'The second. I can see the price.', 'The first. It shows the real product.', 'Neither yet. Where is the free trial?',
+    'The second. It says what it does.', 'The first. The second looks like an ad.', 'The second. Fewer things to read.',
+  ],
+  Ads: [
+    'Maybe, after I see reviews.', 'Yes, if the price is on it.', 'No. It looks like every other ad.',
+    'Only if posting a job is free.', 'Yes. The before and after sold me.',
+  ],
+  Logo: [
+    'Trustworthy enough. Maybe.', 'Too playful for my money.', 'Yes. It feels like a real bank.',
+    'Not sure. It looks like a game.', 'The mark is fine. The name, less.',
+  ],
+  Study: [
+    'At $19, yes. At $29, not yet.', 'Only if my team can share it.', 'Yes, if it saves me an hour a week.',
+    'I would try a month first.', 'No. The free plan covers me.',
+  ],
+}
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
 // ---- 2. threads (77:714): [xt, xb, colour] — light only ever rides one of these, so it never "changes lanes" ----
 const THREADS = [
@@ -197,7 +221,7 @@ function flow(host, d, { c, core, dur, len, layers, ease, opacity, offset = 0, t
 }
 
 // ---- the engine ----
-export function startHomeFlow({ people, streams, traces, glints, box, geo, pointer = null, frozen = false, onArrive }) {
+export function startHomeFlow({ people, streams, traces, glints, cards, box, geo, ask, pointer = null, frozen = false, onArrive }) {
   const live = new Set()
   const timers = new Set()
   let dead = false
@@ -223,8 +247,9 @@ export function startHomeFlow({ people, streams, traces, glints, box, geo, point
     const li = LANE_ORDER[laneI++ % LANE_ORDER.length]
     const lane = LANES[li]
     const dur = rand(12.5, 14.5)
-    const { av, pill, endX } = flierFrames(laneAt[li], lane, dur, g)
+    const { av, pill, pos, endX } = flierFrames(laneAt[li], lane, dur, g)
     const face = FACES[faceI++ % FACES.length]
+    const gi = groupI
 
     const el = document.createElement('div')
     el.className = 'hm-flier'
@@ -232,9 +257,9 @@ export function startHomeFlow({ people, streams, traces, glints, box, geo, point
     el.innerHTML = `<img alt="" src="${face}" draggable="false" decoding="sync">`
     el.style.opacity = '0'
     let p = null
+    const inner = (li % 4) === 0 || (li % 4) === 3 // lanes 0 and 3 run nearer the centre: blue / indigo; outer ones cyan / violet
+    const tint = lane.side === 'left' ? (inner ? 'blue' : 'cyan') : (inner ? 'indigo' : 'violet')
     if (lane.tag) {
-      const inner = (li % 4) === 0 || (li % 4) === 3 // lanes 0 and 3 run nearer the centre: blue / indigo; outer ones cyan / violet
-      const tint = lane.side === 'left' ? (inner ? 'blue' : 'cyan') : (inner ? 'indigo' : 'violet')
       p = document.createElement('div')
       p.className = `hm-fpill hm-fpill-${tint}`
       p.textContent = GROUPS[groupI++ % GROUPS.length]
@@ -245,11 +270,111 @@ export function startHomeFlow({ people, streams, traces, glints, box, geo, point
     const opts = { duration: dur * 1000, easing: 'linear', fill: 'both' }
     const a = el.animate(av, opts)
     a.currentTime = offset * opts.duration
+    const who = { el, anims: [a], pos, dur: opts.duration, face, group: lane.tag ? GROUPS[gi % GROUPS.length] : null, gi, tint, z: laneI }
+    crowd.add(who)
     track(a, el, () => {
+      crowd.delete(who)
       if (lane.tag) onArrive?.(face)
       glint(endX)
     })
-    if (p) { const pa = p.animate(pill, opts); pa.currentTime = offset * opts.duration; track(pa) }
+    a.addEventListener('cancel', () => crowd.delete(who))
+    if (p) { const pa = p.animate(pill, opts); pa.currentTime = offset * opts.duration; track(pa); who.anims.push(pa) }
+  }
+
+  /* Hover a person: they stop, turn to face you and answer the question in the box (Rishabh, Nov 23: "do
+     something creative"). It's the product in one gesture: every face in the stream is someone who would answer.
+     Hit tests use the pre-sampled path, so moving the pointer never reads layout. */
+  const crowd = new Set()
+  const held = new Set() // animations paused by a hover; the tab-visibility handler leaves these alone
+  let holding = null // { who, card }
+  const sampleOf = (who) => {
+    const t = clamp((who.anims[0].currentTime || 0) / who.dur, 0, 1)
+    return who.pos[Math.round(t * (who.pos.length - 1))]
+  }
+  const whoAt = (x, y) => {
+    let best = null
+    for (const who of crowd) {
+      const mine = holding?.who === who
+      const [px0, py0, size, op] = sampleOf(who)
+      if (!mine && (op < 0.4 || size < 30 * g.size)) continue // too far in, or fading behind the box
+      const dx = x - px0, dy = y - py0
+      const r = size / 2 + (mine ? 14 : 6) // the one in hand has a little more room, so it never flickers at the rim
+      if (mine && (dx * dx + dy * dy < r * r || (dy < 0 && dy > -size / 2 - 90 * g.size && Math.abs(dx) < 120 * g.size))) return who // on them, or on their answer
+      const onFace = dx * dx + dy * dy < r * r
+      const onTag = who.group && Math.abs(dx) < 70 * g.size && dy > size * 0.5 && dy < size * 0.5 + 34 * g.size
+      if ((onFace || onTag) && (!best || who.z > best.z)) best = who
+    }
+    return best
+  }
+  const answerFor = (who) => {
+    const q = ask?.() || {}
+    const list = !q.authored && ANSWERS[q.type]
+    return list ? list[who.gi % list.length] : 'Ready to answer your question.'
+  }
+  const hold = (who) => {
+    const [x, y, size, , rx, turn] = sampleOf(who)
+    who.anims.forEach((a) => { a.pause(); held.add(a) })
+    const card = document.createElement('div')
+    card.className = `hm-meet hm-meet-${who.tint}`
+    card.style.left = `${x.toFixed(1)}px`
+    card.style.top = `${y.toFixed(1)}px`
+    // keep the bubble on screen near the sides
+    const half = 150 * g.size
+    const shift = clamp(x, half + 12, g.w - half - 12) - x
+    card.innerHTML = `<div class="hm-meet-ring"><img alt="" src="${who.face}" draggable="false"></div>`
+      + `<div class="hm-meet-bubble" style="--shift:${shift.toFixed(1)}px">`
+      + (who.group ? `<span class="hm-meet-group">${esc(who.group)}</span>` : '')
+      + `<span class="hm-meet-say">${esc(answerFor(who))}</span></div>`
+    card.style.setProperty('--k', String(g.size))
+    cards.appendChild(card)
+    who.el.classList.add('is-held')
+    const ring = card.firstChild, bubble = card.lastChild
+    const from = `scale(${(size / (56 * g.size)).toFixed(3)}) perspective(900px) rotateX(${rx.toFixed(1)}deg) rotateY(${turn}deg)`
+    if (!frozen) {
+      // the person turns up to face you with a small overshoot, then the answer rises out of them
+      ring.animate([{ transform: from }, { transform: 'scale(1.06)', offset: 0.7 }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
+      bubble.animate([{ opacity: 0, transform: 'translate3d(0,8px,0) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 120, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' })
+    }
+    holding = { who, card, from }
+  }
+  const release = () => {
+    if (!holding) return
+    const { who, card, from } = holding
+    holding = null
+    const done = () => {
+      card.remove()
+      who.el.classList.remove('is-held')
+      who.anims.forEach((a) => { held.delete(a); if (!dead && !frozen && !document.hidden) a.play() })
+    }
+    if (frozen || dead) { done(); return }
+    // back into the stream: the answer drops first, the person settles back into their tilt and carries on
+    card.lastChild.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate3d(0,4px,0)' }], { duration: 140, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' })
+    card.firstChild.animate([{ transform: 'none' }, { transform: from }], { duration: 240, delay: 60, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }).onfinish = done
+    setTimeout(() => { if (card.isConnected) done() }, 500) // hidden tabs never finish animations
+  }
+  const hoverAt = (x, y) => {
+    if (!cards) return
+    const who = x == null ? null : whoAt(x, y)
+    if (who === holding?.who) return
+    release()
+    if (who) hold(who)
+  }
+
+  // Hover a test source: its line runs while the pointer stays (Rishabh, Nov 23). A first pulse leaves at once, then
+  // one every ~0.9 s so two are on the line together. Leaving lets the ones already running finish.
+  const srcHover = new Map()
+  const hoverSource = (type, on) => {
+    const k = SOURCE_TRACE[type]
+    if (!k || !traces) return
+    clearTimeout(srcHover.get(k))
+    srcHover.delete(k)
+    if (!on || frozen) return
+    const run = () => {
+      if (dead) return
+      if (!hidden()) firePulse(k, false, true)
+      srcHover.set(k, setTimeout(run, 900))
+    }
+    run()
   }
 
   // where someone passes into the box, its bottom border catches the light: a bright hair on the edge itself that
@@ -288,12 +413,13 @@ export function startHomeFlow({ people, streams, traces, glints, box, geo, point
 
 
   // pulses along the traces (desktop only)
-  const firePulse = (k, fast = false) => {
+  const firePulse = (k, fast = false, hover = false) => {
     if (hidden() || !traces) return
+    if (hover && k.startsWith('floor')) hover = false // the long floors keep their own pace
     flow(traces, TRACES[k].d(g), {
       c: TRACES[k].c,
       core: '255,255,255',
-      dur: fast ? 0.9 : rand(1.7, 2.1) * (k.startsWith('floor') ? Math.max(1, Math.min(1.6, (348 - Math.min(40, g.left)) / 308)) : 1),
+      dur: fast ? 0.9 : hover ? rand(1.35, 1.5) : rand(1.7, 2.1) * (k.startsWith('floor') ? Math.max(1, Math.min(1.6, (348 - Math.min(40, g.left)) / 308)) : 1),
       len: fast ? 130 : 110,
       layers: [[5, 1, 0.12], [1.6, 0.7, 0.7], [1.25, 0.26, 0.95, true]],
       // sets off from rest, travels, and is drawn into the box
@@ -316,19 +442,23 @@ export function startHomeFlow({ people, streams, traces, glints, box, geo, point
     later(peopleLoop, 1200)
   }
   facesReady.then(begin)
-  if (frozen) { // reduced motion: the people stand still mid-flow, nothing else runs
-    return { fireSource: () => {}, stop: () => { dead = true; strands?.stop(); live.forEach((a) => a.cancel()) } }
+  if (frozen) { // reduced motion: the people stand still mid-flow, nothing else runs; a hover still answers, without motion
+    return { fireSource: () => {}, hoverAt, hoverSource: () => {}, stop: () => { dead = true; release(); strands?.stop(); live.forEach((a) => a.cancel()) } }
   }
   if (traces) Object.keys(TRACES).filter((k) => !TRACES[k].wide || g.extras).forEach((k, i) => later(() => pulseLoop(k), 1400 + i * 900 + rand(0, 600)))
 
   // pause everything with the tab (CSS loops are paused by html.pl-hidden; Web Animations need this)
-  const onVis = () => live.forEach((a) => (document.hidden ? a.pause() : a.play()))
+  const onVis = () => live.forEach((a) => (document.hidden ? a.pause() : held.has(a) ? null : a.play()))
   document.addEventListener('visibilitychange', onVis)
 
   return {
     fireSource: (type) => { const k = SOURCE_TRACE[type]; if (k) firePulse(k, true) },
+    hoverAt,
+    hoverSource,
     stop: () => {
       dead = true
+      release()
+      srcHover.forEach(clearTimeout)
       strands?.stop()
       timers.forEach(clearTimeout)
       document.removeEventListener('visibilitychange', onVis)
@@ -425,14 +555,68 @@ function startStrands(host, g, map, frozen, pointer) {
     base.stroke()
   }
 
+  /* Detail pass (Rishabh, Nov 23: "more detailed, not generic", light-trail references):
+     - the tail shifts colour from the thread's tint at the back to near-white at the head (chromatic trail)
+     - lights are wider near the viewer (bottom) and thin to a hair at the box (perspective taper)
+     - every head carries a soft bloom sprite; a few runs are "darts": short, quick, brighter, with a small
+       horizontal lens flare, so the field has two speeds instead of one even march
+     - bright heads shed a few sparks that drift off the line and fade
+     - where a light drains under the box it leaves a short flicker on the intake line */
+  const mix = (a, b, f) => a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(',')
+  for (const s of strands) {
+    const a = s.rgb.split(',').map(Number), b = s.core.match(/\d+/g).map(Number)
+    s.cols = Array.from({ length: CHUNKS }, (_, c) => `rgb(${mix(a, b, (1 - c / CHUNKS) ** 1.6)})`)
+    s.side = s.xb > 720 ? 1 : 0
+  }
+  const sprite = (rgb, sx = 1) => { // soft bloom, pre-rendered once
+    const c = document.createElement('canvas')
+    c.width = 64 * sx; c.height = 64
+    const x = c.getContext('2d')
+    x.setTransform(sx, 0, 0, 1, 0, 0)
+    const gr = x.createRadialGradient(32, 32, 0, 32, 32, 32)
+    gr.addColorStop(0, 'rgba(255,255,255,1)')
+    gr.addColorStop(0.12, `rgba(${rgb},0.85)`)
+    gr.addColorStop(0.4, `rgba(${rgb},0.22)`)
+    gr.addColorStop(1, `rgba(${rgb},0)`)
+    x.fillStyle = gr
+    x.fillRect(0, 0, 64, 64)
+    return c
+  }
+  const blooms = [sprite('120,215,255'), sprite('190,160,255')]
+  const flares = [sprite('140,220,255', 5), sprite('200,170,255', 5)]
+
+  // sparks + intake flickers: fixed pools, nothing allocated per frame
+  const SP = 180
+  const spX = new Float32Array(SP), spY = new Float32Array(SP), spVX = new Float32Array(SP), spVY = new Float32Array(SP)
+  const spL = new Float32Array(SP), spM = new Float32Array(SP), spS = new Uint8Array(SP)
+  let spI = 0
+  const spark = (x, y, dx, dy, side) => {
+    const i = spI++ % SP
+    const n = rand(-1, 1) * 14 * wk0, f = rand(4, 16) * wk0 // a sideways kick off the line, a little drift along it
+    spX[i] = x; spY[i] = y; spVX[i] = -dy * n + dx * f; spVY[i] = dx * n + dy * f
+    spM[i] = spL[i] = rand(0.5, 1.1); spS[i] = side
+  }
+  const IN = 40
+  const inX = new Float32Array(IN), inY = new Float32Array(IN), inL = new Float32Array(IN), inA = new Float32Array(IN), inS = new Uint8Array(IN)
+  let inI = 0
+  const wk0 = Math.max(1, k)
+
   // each strand's light runs on its own clock, so they never march in step
   // Sid, Nov 23: the light ran up "way too fast". Each run now takes ~5.5-8 s (was 2.6-3.8 s) and starts again
   // sooner, so the field stays as full while every light moves at about half the speed.
   const reroll = (s, first) => {
-    s.dur = rand(5.6, 7.6) * clamp(s.total / (520 * k), 0.8, 1.25)
+    s.dart = !first && Math.random() < 0.14
+    if (s.dart) { // a quick bright spark run: short tail, about twice the speed
+      s.dur = rand(2.6, 3.4) * clamp(s.total / (520 * k), 0.8, 1.25)
+      s.amp = rand(0.8, 1)
+      s.len = rand(80, 130) * k
+    } else {
+      s.dur = rand(5.6, 7.6) * clamp(s.total / (520 * k), 0.8, 1.25)
+      s.amp = s.main ? rand(0.4, 0.85) : rand(0.2, 0.5)
+      s.len = rand(200, 320) * k
+    }
     s.period = s.dur + rand(0.2, 1.1)
-    s.amp = s.main ? rand(0.4, 0.85) : rand(0.2, 0.5)
-    s.len = rand(200, 320) * k
+    s.fed = false // has this run drained into the box yet
     if (first) s.t = Math.random() * s.period
   }
   strands.forEach((s) => reroll(s, true))
@@ -490,7 +674,8 @@ function startStrands(host, g, map, frozen, pointer) {
     ctx.stroke()
   }
 
-  let clock = 0
+  let clock = 0, dtNow = 0
+  const persp = (y) => 0.55 + 0.75 * clamp(y / H, 0, 1) // 0.55 at the box, 1.3 at the bottom edge
   const draw = () => {
     ctx.clearRect(0, 0, W, H)
     ctx.globalCompositeOperation = 'lighter'
@@ -509,25 +694,83 @@ function startStrands(host, g, map, frozen, pointer) {
         const mid = (d0 + d1) / 2
         const edge = smooth(0, 30 * k, mid) * (1 - smooth(s.total - drain, s.total, mid)) // grows out of the edge, drains under the box
         const a = amp * (1 - c / CHUNKS) ** 2.2 * edge
-        if (a < 0.01 || !seg(s, d0, d1)) continue
-        ctx.globalAlpha = a * (c < 1 ? 0.9 : 0.7)
-        ctx.strokeStyle = c < 1 ? s.core : s.col
-        ctx.lineWidth = (c < 1 ? 1.4 : 1.1) * wk
+        if (a < 0.01) continue
+        pointAt(s, mid)
+        const pw = persp(py)
+        if (!seg(s, d0, d1)) continue
+        ctx.globalAlpha = a * (c < 1 ? 0.95 : 0.72)
+        ctx.strokeStyle = s.cols[c]
+        ctx.lineWidth = (c < 1 ? 1.4 : 1.1 - 0.04 * c) * wk * pw
         ctx.stroke()
       }
-      // a soft halo on the head only
       const h1 = Math.min(s.total, head)
       const he = smooth(0, 30 * k, h1) * (1 - smooth(s.total - drain, s.total, h1))
-      if (he > 0.02 && seg(s, Math.max(0, head - s.len * 0.22), h1)) {
-        ctx.globalAlpha = amp * 0.14 * he
-        ctx.strokeStyle = s.col
-        ctx.lineWidth = 5 * wk
-        ctx.stroke()
+      if (he > 0.02) {
+        // a soft sheath behind the head
+        if (seg(s, Math.max(0, head - s.len * 0.22), h1)) {
+          pointAt(s, h1)
+          ctx.globalAlpha = amp * 0.12 * he
+          ctx.strokeStyle = s.cols[CHUNKS - 1]
+          ctx.lineWidth = 5 * wk * persp(py)
+          ctx.stroke()
+        }
+        // the head itself: bloom sprite (and a lens flare on darts), sized by depth
+        pointAt(s, h1)
+        const hx = px, hy = py, pw = persp(hy)
+        const r = (s.dart ? 13 : s.main ? 9 : 6) * wk * pw
+        ctx.globalAlpha = amp * he * (s.dart ? 0.7 : 0.45)
+        ctx.drawImage(blooms[s.side], hx - r, hy - r, r * 2, r * 2)
+        if (s.dart) {
+          ctx.globalAlpha = amp * he * 0.32
+          ctx.drawImage(flares[s.side], hx - r * 2.6, hy - r * 0.32, r * 5.2, r * 0.64)
+        }
+        // bright heads shed sparks (about 6 a second on a dart, 2 on a bright beam)
+        const rate = s.dart ? 6 : s.main && s.amp > 0.65 ? 1.6 : 0
+        if (rate && Math.random() < rate * dtNow) {
+          pointAt(s, Math.max(0, h1 - 6))
+          const dx = hx - px, dy = hy - py, l = Math.hypot(dx, dy) || 1
+          spark(hx, hy, dx / l, dy / l, s.side)
+        }
       }
+      // the moment a run drains under the box, the intake line flickers there
+      if (!s.fed && head >= s.total - drain * 0.5) {
+        s.fed = true
+        if (s.amp > 0.55) {
+          const i = inI++ % IN
+          inX[i] = s.xs[s.n - 1]; inY[i] = s.ys[s.n - 1]; inL[i] = 0.55; inA[i] = s.amp; inS[i] = s.side
+        }
+      }
+    }
+    // sparks: tiny points drifting off their line, fading out
+    for (let i = 0; i < SP; i++) {
+      if (spL[i] <= 0) continue
+      const f = spL[i] / spM[i]
+      ctx.globalAlpha = 0.85 * f * f
+      ctx.fillStyle = spS[i] ? 'rgb(225,210,255)' : 'rgb(205,238,255)'
+      const z = (0.9 + 0.6 * f) * wk
+      ctx.fillRect(spX[i] - z / 2, spY[i] - z / 2, z, z)
+    }
+    // intake flickers: a short flat bloom on the line where the light went in
+    for (let i = 0; i < IN; i++) {
+      if (inL[i] <= 0) continue
+      const f = inL[i] / 0.55
+      const e = f > 0.8 ? (1 - f) / 0.2 : f / 0.8 // quick in, slow out
+      ctx.globalAlpha = 0.5 * inA[i] * e
+      const r = 10 * wk
+      ctx.drawImage(flares[inS[i]], inX[i] - r * 2.4, inY[i] - r * 0.4, r * 4.8, r * 0.8)
     }
     drawLens()
     ctx.globalAlpha = 1
     ctx.globalCompositeOperation = 'source-over'
+  }
+  const stepParticles = (dt) => {
+    for (let i = 0; i < SP; i++) {
+      if (spL[i] <= 0) continue
+      spL[i] -= dt
+      spX[i] += spVX[i] * dt; spY[i] += spVY[i] * dt
+      spVX[i] *= 1 - 1.6 * dt; spVY[i] *= 1 - 1.6 * dt
+    }
+    for (let i = 0; i < IN; i++) if (inL[i] > 0) inL[i] -= dt
   }
 
   let raf = 0, last = 0, stopped = false
@@ -550,6 +793,8 @@ function startStrands(host, g, map, frozen, pointer) {
       s.t += dt
       if (s.t >= s.period) { s.t -= s.period; reroll(s, false) }
     }
+    dtNow = dt
+    stepParticles(dt)
     draw()
     raf = requestAnimationFrame(tick)
   }

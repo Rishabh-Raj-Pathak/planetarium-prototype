@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import TypeMenu from './TypeMenu.jsx'
-import { startHomeFlow } from './homeFlow.js'
+import { startHomeFlow, TRACES } from './homeFlow.js'
 import { startAura } from './homeAura.js'
 import { startStarSky } from './homeStars.js'
 import './home.css'
@@ -21,6 +21,8 @@ import './home.css'
    Reduced motion: the people are shown standing still mid-flow, nothing moves. */
 
 const W = 1440
+// source id → its trace in homeFlow.js (Concept and Spread sit on the floor lines)
+const TRACE_OF = { website: 'website', ad: 'ad', study: 'study', logo: 'logo', copy: 'copy', backlash: 'backlash', concept: 'floorL', spread: 'floorR' }
 const H = 900
 const PHONE = (w, h) => w < 760 || (w < 1000 && h > w * 1.05)
 
@@ -107,6 +109,7 @@ export default function Home({ onSignIn }) {
   const streamsRef = useRef(null)
   const tracesRef = useRef(null)
   const glintsRef = useRef(null)
+  const cardsRef = useRef(null)
   const boxRef = useRef(null)
   const auraRef = useRef(null)
   const flowRef = useRef(null)
@@ -194,6 +197,9 @@ export default function Home({ onSignIn }) {
 
   const Lref = useRef(L)
   Lref.current = L
+  const typeNow = useRef(type)
+  typeNow.current = type
+  const [hoverSrc, setHoverSrc] = useState(null) // the test source under the pointer: its line lights and runs
   useEffect(() => {
     if (!flowKey || !peopleRef.current) return
     const flow = startHomeFlow({
@@ -201,6 +207,8 @@ export default function Home({ onSignIn }) {
       streams: streamsRef.current,
       traces: Lref.current.mode === 'desk' ? tracesRef.current : null,
       glints: glintsRef.current,
+      cards: cardsRef.current,
+      ask: () => ({ type: typeNow.current, authored: authored.current }), // what a hovered person answers
       box: () => boxRef.current, // the border light finds the box's real bottom edge when it fires
       geo: () => Lref.current,
       pointer,
@@ -226,8 +234,11 @@ export default function Home({ onSignIn }) {
       pointer.x = e.clientX - r.left
       pointer.y = e.clientY - r.top + root.scrollTop
       pointer.on = e.pointerType !== 'touch'
+      // a person under the pointer turns and answers, unless the pointer is on a control or the content
+      const busy = e.target.closest?.('button, textarea, a, .hm-box, .hm-nav, .hm-menu, .hm-headline, .hm-subhead')
+      flowRef.current?.hoverAt(pointer.on && !busy ? pointer.x : null, pointer.y)
     }
-    const onLeave = () => { pointer.on = false }
+    const onLeave = () => { pointer.on = false; flowRef.current?.hoverAt(null) }
     root.addEventListener('pointermove', onMove, { passive: true })
     root.addEventListener('pointerleave', onLeave)
     return () => { root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerleave', onLeave) }
@@ -522,6 +533,7 @@ export default function Home({ onSignIn }) {
   const skyFront = L && (
     <div className="hm-sky hm-sky-front" style={{ height: L.pageH }} aria-hidden>
       <div ref={glintsRef} className="hm-layer hm-live" />
+      <div ref={cardsRef} className="hm-layer" />
     </div>
   )
 
@@ -551,6 +563,12 @@ export default function Home({ onSignIn }) {
                 {L.extras && <path d="M16 380.5H288" stroke="url(#hm-copy)" />}
                 {L.extras && <path d="M1152 380.5H1424" stroke="url(#hm-backlash)" />}
               </svg>
+              {/* the hovered source's own line lights up under its running pulses */}
+              <svg className="hm-floor hm-lit" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden>
+                {Object.entries(TRACE_OF).map(([id, k]) => (
+                  <path key={id} className={hoverSrc === id ? 'is-on' : ''} d={TRACES[k].d(L)} stroke={`rgb(${TRACES[k].c})`} />
+                ))}
+              </svg>
               <div ref={tracesRef} className="hm-layer hm-live" aria-hidden />
               {[...SOURCES, ...(L.extras ? EXTRA_SOURCES : [])].map((s) => (
                 <button
@@ -559,6 +577,8 @@ export default function Home({ onSignIn }) {
                   className={`hm-source ${type === s.type ? 'is-on' : ''}`}
                   style={{ left: s.x, top: s.y, width: s.w }}
                   onClick={() => pickType(s.type, { fromSource: true })}
+                  onPointerEnter={(e) => { if (e.pointerType !== 'touch') { setHoverSrc(s.id); flowRef.current?.hoverSource(s.type, true) } }}
+                  onPointerLeave={() => { setHoverSrc((h) => (h === s.id ? null : h)); flowRef.current?.hoverSource(s.type, false) }}
                 >
                   <span className={`hm-node hm-node-${s.tint}`}>
                     <img alt="" className={s.w !== undefined || ['copy', 'concept', 'spread'].includes(s.id) ? 'is-fig' : ''} src={`/home/icons/src-${s.id}.svg`} />

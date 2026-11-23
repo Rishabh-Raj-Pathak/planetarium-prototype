@@ -241,3 +241,20 @@
 /* Figma 1920 (118:2): wider nav, extra test sources whose icons sit at their own size at 80% */
 .hm-nav.is-wide { left: 80px; width: 1280px; }
 .hm-node img.is-fig { width: auto; height: auto; opacity: 0.8; }
+
+/* ---- hover a person (homeFlow.js hold): they turn to face you and answer the question in the box ---- */
+.hm-flier.is-held { visibility: hidden; }
+.hm-meet { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 3; }
+.hm-meet-ring { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(14,14,14,0.88); border: 1px solid rgba(var(--t),0.6); box-shadow: 0 0 0 4px rgba(var(--t),0.10), 0 0 24px rgba(var(--t),0.32), 0 8px 16px rgba(0,0,0,0.4); scale: var(--k); }
+.hm-meet-ring img { width: 44px; height: 44px; border-radius: 50%; user-select: none; }
+.hm-meet-bubble { position: absolute; left: var(--shift, 0px); bottom: calc(36px * var(--k)); translate: -50% 0; width: max-content; display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 10px; box-sizing: border-box; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: linear-gradient(180deg, rgba(var(--t),0.16), rgba(var(--t),0.06) 60%), rgba(14,14,14,0.92); box-shadow: 0 12px 24px rgba(0,0,0,0.4); transform-origin: 50% 100%; scale: var(--k); }
+.hm-meet-group { font-size: 12px; line-height: 16px; font-weight: 500; color: rgb(var(--tc)); white-space: nowrap; }
+.hm-meet-say { font-size: 13px; line-height: 18px; color: #fff; white-space: nowrap; } /* one line: every answer is written to fit */
+.hm-meet-cyan { --t: 46,200,255; --tc: 119,219,255; }
+.hm-meet-blue { --t: 94,171,255; --tc: 150,200,255; }
+.hm-meet-indigo { --t: 124,131,255; --tc: 170,174,255; }
+.hm-meet-violet { --t: 178,45,255; --tc: 220,159,255; }
+
+/* ---- hover a test source: its line lights while its pulses run ---- */
+.hm-lit path { fill: none; stroke-width: 1; opacity: 0; transition: opacity var(--hm-hover); }
+.hm-lit path.is-on { opacity: 0.28; }
