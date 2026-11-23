@@ -292,23 +292,18 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
     const [x, y, size, , rx, turn] = sampleOf(who)
     who.anims.forEach((a) => { a.pause(); held.add(a) })
     const card = document.createElement('div')
-    const r = reviewFor(who.gi, ask?.().type)
     // the card opens above the person; too close under the prompt box, it opens below instead
-    const below = y - size / 2 - 172 * g.size < g.ay + 12
+    const below = y - size / 2 - 96 * g.size < g.ay + 12
     card.className = `hm-meet hm-meet-${who.tint}${below ? ' is-below' : ''}`
     card.style.left = `${x.toFixed(1)}px`
     card.style.top = `${y.toFixed(1)}px`
     // keep the card on screen near the sides
-    const half = 140 * g.size
+    const half = 136 * g.size
     const shift = clamp(x, half + 16, g.w - half - 16) - x
-    // Website test People card anatomy: name + Fit, who they are, the quote, status pill + reason
     card.innerHTML = `<div class="hm-meet-ring"><img alt="" src="${who.face}" draggable="false"></div>`
-      + `<div class="hm-meet-card" style="--shift:${shift.toFixed(1)}px">`
-      + `<div class="hm-meet-head"><span class="hm-meet-name">${esc(r.name)}</span><span class="hm-meet-fit">Fit ${r.fit}%</span></div>`
+      + `<div class="hm-meet-bubble" style="--shift:${shift.toFixed(1)}px">`
       + (who.group ? `<span class="hm-meet-group">${esc(who.group)}</span>` : '')
-      + `<p class="hm-meet-say">“${esc(r.quote)}”</p>`
-      + `<div class="hm-meet-foot"><span class="hm-meet-pill is-${r.status}">${esc(r.pill)}</span><span class="hm-meet-why">${esc(r.reason)}</span></div>`
-      + '</div>'
+      + `<span class="hm-meet-say">${esc(reviewFor(who.gi, ask?.().type))}</span></div>`
     card.style.setProperty('--k', String(g.size))
     cards.appendChild(card)
     who.el.classList.add('is-held')
