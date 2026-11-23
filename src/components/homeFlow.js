@@ -11,6 +11,8 @@
    (ax, ay) is the bottom centre of the prompt box, sx stretches the streams to the screen's sides and sy to its
    bottom, so on any screen the streams leave the corners and converge on the box. `size` scales the people. */
 
+import { reviewFor } from './homeReviews.js'
+
 const RATE = 24 // samples per second for long paths
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -116,27 +118,7 @@ function flierFrames(at, lane, dur, g) {
   return { av, pill, pos, endX }
 }
 
-// ---- hover: a person turns to you and answers the question in the box ----
-// One short line per group, in their own words, for each example test. Picked by group so a group always says the
-// same thing about the same question.
-const ANSWERS = {
-  Website: [
-    'The second. I can see the price.', 'The first. It shows the real product.', 'Neither yet. Where is the free trial?',
-    'The second. It says what it does.', 'The first. The second looks like an ad.', 'The second. Fewer things to read.',
-  ],
-  Ads: [
-    'Maybe, after I see reviews.', 'Yes, if the price is on it.', 'No. It looks like every other ad.',
-    'Only if posting a job is free.', 'Yes. The before and after sold me.',
-  ],
-  Logo: [
-    'Trustworthy enough. Maybe.', 'Too playful for my money.', 'Yes. It feels like a real bank.',
-    'Not sure. It looks like a game.', 'The mark is fine. The name, less.',
-  ],
-  Study: [
-    'At $19, yes. At $29, not yet.', 'Only if my team can share it.', 'Yes, if it saves me an hour a week.',
-    'I would try a month first.', 'No. The free plan covers me.',
-  ],
-}
+// ---- hover: a person turns to you and gives their take (homeReviews.js) ----
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
 // ---- 2. threads (77:714): [xt, xb, colour] — light only ever rides one of these, so it never "changes lanes" ----
@@ -299,32 +281,34 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
       if (!mine && (op < 0.4 || size < 30 * g.size)) continue // too far in, or fading behind the box
       const dx = x - px0, dy = y - py0
       const r = size / 2 + (mine ? 14 : 6) // the one in hand has a little more room, so it never flickers at the rim
-      if (mine && (dx * dx + dy * dy < r * r || (dy < 0 && dy > -size / 2 - 90 * g.size && Math.abs(dx) < 120 * g.size))) return who // on them, or on their answer
+      if (mine && (dx * dx + dy * dy < r * r || (Math.abs(dy) < size / 2 + 150 * g.size && Math.abs(dx) < 150 * g.size))) return who // on them, or on their card
       const onFace = dx * dx + dy * dy < r * r
       const onTag = who.group && Math.abs(dx) < 70 * g.size && dy > size * 0.5 && dy < size * 0.5 + 34 * g.size
       if ((onFace || onTag) && (!best || who.z > best.z)) best = who
     }
     return best
   }
-  const answerFor = (who) => {
-    const q = ask?.() || {}
-    const list = !q.authored && ANSWERS[q.type]
-    return list ? list[who.gi % list.length] : 'Ready to answer your question.'
-  }
   const hold = (who) => {
     const [x, y, size, , rx, turn] = sampleOf(who)
     who.anims.forEach((a) => { a.pause(); held.add(a) })
     const card = document.createElement('div')
-    card.className = `hm-meet hm-meet-${who.tint}`
+    const r = reviewFor(who.gi, ask?.().type)
+    // the card opens above the person; too close under the prompt box, it opens below instead
+    const below = y - size / 2 - 172 * g.size < g.ay + 12
+    card.className = `hm-meet hm-meet-${who.tint}${below ? ' is-below' : ''}`
     card.style.left = `${x.toFixed(1)}px`
     card.style.top = `${y.toFixed(1)}px`
-    // keep the bubble on screen near the sides
-    const half = 150 * g.size
-    const shift = clamp(x, half + 12, g.w - half - 12) - x
+    // keep the card on screen near the sides
+    const half = 140 * g.size
+    const shift = clamp(x, half + 16, g.w - half - 16) - x
+    // Website test People card anatomy: name + Fit, who they are, the quote, status pill + reason
     card.innerHTML = `<div class="hm-meet-ring"><img alt="" src="${who.face}" draggable="false"></div>`
-      + `<div class="hm-meet-bubble" style="--shift:${shift.toFixed(1)}px">`
+      + `<div class="hm-meet-card" style="--shift:${shift.toFixed(1)}px">`
+      + `<div class="hm-meet-head"><span class="hm-meet-name">${esc(r.name)}</span><span class="hm-meet-fit">Fit ${r.fit}%</span></div>`
       + (who.group ? `<span class="hm-meet-group">${esc(who.group)}</span>` : '')
-      + `<span class="hm-meet-say">${esc(answerFor(who))}</span></div>`
+      + `<p class="hm-meet-say">“${esc(r.quote)}”</p>`
+      + `<div class="hm-meet-foot"><span class="hm-meet-pill is-${r.status}">${esc(r.pill)}</span><span class="hm-meet-why">${esc(r.reason)}</span></div>`
+      + '</div>'
     card.style.setProperty('--k', String(g.size))
     cards.appendChild(card)
     who.el.classList.add('is-held')
@@ -333,7 +317,7 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
     if (!frozen) {
       // the person turns up to face you with a small overshoot, then the answer rises out of them
       ring.animate([{ transform: from }, { transform: 'scale(1.06)', offset: 0.7 }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' })
-      bubble.animate([{ opacity: 0, transform: 'translate3d(0,8px,0) scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 120, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' })
+      bubble.animate([{ opacity: 0, transform: `translate3d(0,${below ? -8 : 8}px,0) scale(0.96)` }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 120, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' })
     }
     holding = { who, card, from }
   }
@@ -348,7 +332,7 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
     }
     if (frozen || dead) { done(); return }
     // back into the stream: the answer drops first, the person settles back into their tilt and carries on
-    card.lastChild.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate3d(0,4px,0)' }], { duration: 140, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' })
+    card.lastChild.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate3d(0,4px,0) scale(0.98)' }], { duration: 140, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' })
     card.firstChild.animate([{ transform: 'none' }, { transform: from }], { duration: 240, delay: 60, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards' }).onfinish = done
     setTimeout(() => { if (card.isConnected) done() }, 500) // hidden tabs never finish animations
   }

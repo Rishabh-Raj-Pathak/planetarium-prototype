@@ -198,6 +198,7 @@
 
 /* ================= full-bleed sky ================= */
 .hm-sky { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; pointer-events: none; }
+.hm-sky { z-index: 0; }
 .hm-sky-front { z-index: 2; }
 .hm-skyart { transform-origin: 0 0; }
 .hm-stage { z-index: 1; }
@@ -247,9 +248,19 @@
 .hm-meet { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 3; }
 .hm-meet-ring { position: absolute; left: -28px; top: -28px; width: 56px; height: 56px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(14,14,14,0.88); border: 1px solid rgba(var(--t),0.6); box-shadow: 0 0 0 4px rgba(var(--t),0.10), 0 0 24px rgba(var(--t),0.32), 0 8px 16px rgba(0,0,0,0.4); scale: var(--k); }
 .hm-meet-ring img { width: 44px; height: 44px; border-radius: 50%; user-select: none; }
-.hm-meet-bubble { position: absolute; left: var(--shift, 0px); bottom: calc(36px * var(--k)); translate: -50% 0; width: max-content; display: flex; flex-direction: column; gap: 4px; padding: 8px 12px 10px; box-sizing: border-box; border-radius: 12px; border: 1px solid rgba(255,255,255,0.12); background: linear-gradient(180deg, rgba(var(--t),0.16), rgba(var(--t),0.06) 60%), rgba(14,14,14,0.92); box-shadow: 0 12px 24px rgba(0,0,0,0.4); transform-origin: 50% 100%; scale: var(--k); }
-.hm-meet-group { font-size: 12px; line-height: 16px; font-weight: 500; color: rgb(var(--tc)); white-space: nowrap; }
-.hm-meet-say { font-size: 13px; line-height: 18px; color: #fff; white-space: nowrap; } /* one line: every answer is written to fit */
+.hm-meet-card { position: absolute; left: var(--shift, 0px); bottom: calc(38px * var(--k)); translate: -50% 0; width: 280px; display: flex; flex-direction: column; padding: 14px 16px 16px; box-sizing: border-box; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: linear-gradient(180deg, rgba(var(--t),0.12), rgba(var(--t),0) 56px), #1a1a1a; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 16px 32px rgba(0,0,0,0.48), 0 0 32px rgba(var(--t),0.08); transform-origin: 50% 100%; scale: var(--k); font-family: inherit; }
+.hm-meet.is-below .hm-meet-card { bottom: auto; top: calc(38px * var(--k)); transform-origin: 50% 0; }
+.hm-meet-head { display: flex; align-items: baseline; gap: 6px; }
+.hm-meet-name { font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; }
+.hm-meet-fit { font-size: 12px; line-height: 16px; color: #9e9e9e; }
+.hm-meet-group { margin-top: 2px; font-size: 12px; line-height: 16px; color: rgb(var(--tc)); white-space: nowrap; }
+.hm-meet-say { margin: 12px 0 0; font-size: 14px; line-height: 20px; color: #e6e6e6; text-wrap: pretty; }
+.hm-meet-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; min-width: 0; }
+.hm-meet-pill { flex: none; padding: 2px 8px; border-radius: 6px; font-size: 12px; line-height: 16px; font-weight: 500; }
+.hm-meet-pill.is-h { color: #ff9954; background: rgba(255,153,84,0.16); }
+.hm-meet-pill.is-y { color: #4bd69a; background: rgba(0,168,112,0.18); }
+.hm-meet-pill.is-u { color: #d6d6d6; background: rgba(255,255,255,0.08); }
+.hm-meet-why { font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hm-meet-cyan { --t: 46,200,255; --tc: 119,219,255; }
 .hm-meet-blue { --t: 94,171,255; --tc: 150,200,255; }
 .hm-meet-indigo { --t: 124,131,255; --tc: 170,174,255; }
