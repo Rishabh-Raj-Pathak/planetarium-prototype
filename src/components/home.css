@@ -187,19 +187,7 @@
 .hm-root button:focus { outline: none; }
 .hm-root button:focus-visible { outline: 1px solid rgba(255,255,255,0.32); outline-offset: 2px; }
 
-/* ---- stars 105:2: faint ones still; the bright ones twinkle on their own tiny layers (fixed keyframes) ---- */
 .hm-stars { position: absolute; inset: 0; pointer-events: none; }
-.hm-star { position: absolute; width: 2px; height: 2px; border-radius: 50%; }
-/* a star the cursor wakes (homeStars.js) opens a soft halo; --hv 0..1 is written by its spring */
-.hm-star::after { content: ''; position: absolute; left: -5px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(220,232,255,0.55), rgba(170,190,255,0.16) 55%, rgba(170,190,255,0)); opacity: var(--hv, 0); pointer-events: none; }
-.hm-tw { position: absolute; left: 0; top: 0; }
-.hm-tw0 { animation: hm-twinkle 3.6s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-.hm-tw1 { animation: hm-twinkle 4.7s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-.hm-tw2 { animation: hm-twinkle 5.9s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-.hm-tw3 { animation: hm-twinkle 7.2s cubic-bezier(0.37, 0, 0.63, 1) infinite; }
-@keyframes hm-twinkle { 0%, 100% { opacity: 1; } 18% { opacity: 0.25; } 34% { opacity: 1; } 62% { opacity: 0.7; } }
-@media (prefers-reduced-motion: reduce) { .hm-tw { animation: none; } }
-
 
 /* the 960 hero column overlaps the Website and Study nodes: let clicks through its empty area */
 .hm-hero { pointer-events: none; }
@@ -239,11 +227,8 @@
 
 .hm-pulse { position: absolute; overflow: visible; pointer-events: none; }
 
-/* Sid, Nov 23: the sky no longer drifts one way. Stars float in small groups, each on its own slow random path
-   (Web Animations with fixed keyframes, see Stars in Home.jsx), and the whole sky leans away from the pointer a
-   little (near layer more than far: depth). Both layers only ever move by transform. */
-.hm-par { position: absolute; inset: 0; will-change: transform; }
-.hm-float { position: absolute; inset: 0; }
+/* the star sky canvas (homeStars.js) */
+.hm-starsky { position: absolute; left: 0; top: 0; pointer-events: none; }
 
 /* group labels 113:491: a pill under the person, in the same tilted plane; tint by side of the stream */
 .hm-flier { overflow: visible; }

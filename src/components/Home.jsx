@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow } from './homeFlow.js'
 import { startAura } from './homeAura.js'
-import { startStarTouch } from './homeStars.js'
+import { startStarSky } from './homeStars.js'
 import './home.css'
 
 /* Landing page: Figma "hero exploration 6" (Planetarium - Website INTERNAL, 4niVRUV3fHhFLSLKdkE3Nt, node 77:643).
@@ -63,85 +63,29 @@ const skyY = (L, y) => (y < 548 ? L.yTop + y * L.kTop : L.ay + (y - 548) * L.sy)
 const starColor = (x, w) => (x < w / 2 ? '214,240,255' : '230,224,255')
 function seeded(n) { let a = n >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 
-/* The sky (Sid, Nov 23: stars a touch brighter, no single drift direction, a small answer to the cursor).
-   Two layers: the Figma stars, and a fainter filler layer behind them that keeps the sky evenly starry edge to edge.
-   Each layer is split into 12 groups; every group floats on its own slow random loop (3 waypoints, 70-120 s,
-   eased), so neighbouring stars wander apart in different directions and nothing marches one way. The far layer
-   moves less: depth without 3D. The pointer tilts the whole sky a few px the other way (see Home: parallax).
-   Compositor only: transform animations with fixed keyframes. Bright stars twinkle on their own tiny layers;
-   lit ones carry the Figma glow (2px dot, 8px blur at 75%). */
-const GROUPS_N = 12
-const BRIGHT = 1.25 // all star opacities, vs. Figma (Sid: "ever so slightly brighter")
-
-function Stars({ L, nearRef, farRef }) {
-  const { near, far } = useMemo(() => {
-    const w = L.w
-    const near = [
-      ...FAINT.map(([x, y, o]) => [skyX(L, x), skyY(L, y), o, 0]),
-      ...MID.map(([x, y, o]) => [skyX(L, x), skyY(L, y), o, 1]),
-      ...LIT.map(([x, y, o]) => [skyX(L, x), skyY(L, y), o, 2]),
-    ]
+/* The sky: the Figma stars 105:2 plus a fainter filler layer behind them that keeps the sky evenly starry edge to
+   edge. They are drawn and moved on one canvas by homeStars.js: every star drifts slowly in its own random
+   direction from the first frame, mid and lit ones twinkle, the sky leans away from the pointer, and stars near
+   it lean away, grow and light up on their own springs. */
+function Stars({ L, pointer }) {
+  const stars = useMemo(() => {
+    const star = (x, y, o, kind, far) => ({ x, y, o, kind, far, rgb: starColor(x, L.w) })
     const rnd = seeded(11)
-    const n = Math.round(36 * Math.max(1, w / 1440))
-    const far = Array.from({ length: n }, () => [rnd() * w, rnd() * (L.ay + 40), 0.12 + rnd() * 0.14, 0])
-    return { near, far }
+    const n = Math.round(36 * Math.max(1, L.w / 1440))
+    return [
+      ...Array.from({ length: n }, () => star(rnd() * L.w, rnd() * (L.ay + 40), 0.12 + rnd() * 0.14, 0, true)),
+      ...FAINT.map(([x, y, o]) => star(skyX(L, x), skyY(L, y), o, 0, false)),
+      ...MID.map(([x, y, o]) => star(skyX(L, x), skyY(L, y), o, 1, false)),
+      ...LIT.map(([x, y, o]) => star(skyX(L, x), skyY(L, y), o, 2, false)),
+    ]
   }, [L])
-
-  // each group floats on its own path, from a random point in its loop
   const hostRef = useRef(null)
   useEffect(() => {
-    const host = hostRef.current
-    if (!host || still()) return
-    const rnd = seeded(29)
-    const anims = []
-    host.querySelectorAll('.hm-float').forEach((el) => {
-      const amp = el.dataset.layer === 'far' ? 18 : 40
-      const pts = [0, 1, 2].map(() => {
-        const a = rnd() * Math.PI * 2, r = amp * (0.5 + rnd() * 0.5)
-        return `translate3d(${(Math.cos(a) * r).toFixed(1)}px, ${(Math.sin(a) * r * 0.7).toFixed(1)}px, 0)`
-      })
-      const ease = 'cubic-bezier(0.37, 0, 0.63, 1)'
-      const anim = el.animate(
-        [{ transform: 'translate3d(0,0,0)', easing: ease }, { transform: pts[0], easing: ease }, { transform: pts[1], easing: ease }, { transform: pts[2], easing: ease }, { transform: 'translate3d(0,0,0)' }],
-        { duration: (70 + rnd() * 50) * 1000, iterations: Infinity },
-      )
-      anim.currentTime = rnd() * anim.effect.getTiming().duration
-      anims.push(anim)
-    })
-    const onVis = () => anims.forEach((x) => (document.hidden ? x.pause() : x.play()))
-    document.addEventListener('visibilitychange', onVis)
-    return () => { document.removeEventListener('visibilitychange', onVis); anims.forEach((x) => x.cancel()) }
-  }, [near, far])
-
-  const dot = ([x, y, o, kind], i) => {
-    const c = starColor(x, L.w)
-    const el = (
-      <i
-        key={i}
-        className="hm-star"
-        style={{ left: x, top: y, opacity: Math.min(1, o * BRIGHT), background: `rgb(${c})`, boxShadow: kind === 2 ? `0 0 8px rgba(${c},0.8)` : undefined }}
-      />
-    )
-    if (kind === 0) return el
-    return (
-      <span key={`t${i}`} className={`hm-tw hm-tw${i % 4}`} style={{ animationDelay: `${-((i * 1.37) % 7).toFixed(2)}s` }}>{el}</span>
-    )
-  }
-  const layer = (list, name, ref) => (
-    <div ref={ref} className="hm-par">
-      {Array.from({ length: GROUPS_N }, (_, gi) => (
-        <div key={gi} className="hm-float" data-layer={name}>
-          {list.map((st, i) => (i % GROUPS_N === gi ? dot(st, i) : null))}
-        </div>
-      ))}
-    </div>
-  )
-  return (
-    <div ref={hostRef} className="hm-stars" aria-hidden>
-      {layer(far, 'far', farRef)}
-      {layer(near, 'near', nearRef)}
-    </div>
-  )
+    if (!hostRef.current) return
+    const sky = startStarSky(hostRef.current, { stars, w: L.w, h: L.pageH, pointer, still: still() })
+    return () => sky.stop()
+  }, [stars]) // eslint-disable-line react-hooks/exhaustive-deps
+  return <div ref={hostRef} className="hm-stars" aria-hidden />
 }
 
 // a 1440x900 Figma render placed on the sky: horizontally stretched by sx around the box centre
@@ -166,8 +110,6 @@ export default function Home({ onSignIn }) {
   const boxRef = useRef(null)
   const auraRef = useRef(null)
   const flowRef = useRef(null)
-  const starsNearRef = useRef(null)
-  const starsFarRef = useRef(null)
   // where the pointer is, in sky px; read by the stream light (homeFlow.js) and the star parallax
   const pointer = useRef({ x: 0, y: 0, on: false }).current
   const [L, setL] = useState(null) // layout + sky mapping
@@ -275,36 +217,20 @@ export default function Home({ onSignIn }) {
     return () => { flow.stop(); flowRef.current = null }
   }, [flowKey])
 
-  // Sid, Nov 23: the sky answers the cursor. The stars lean away from the pointer (near 24, far 10), eased slowly so it feels like drifting, not tracking. The loop only runs while the sky is catching up.
+  // where the pointer is, in sky px (stream light in homeFlow.js, star lean + touch in homeStars.js)
   useEffect(() => {
     const root = wrapRef.current
     if (!root || still()) return
-    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0
-    const step = () => {
-      raf = 0
-      cx += (tx - cx) * 0.045
-      cy += (ty - cy) * 0.045
-      const n = starsNearRef.current, f = starsFarRef.current
-      if (n) n.style.transform = `translate3d(${(cx * -24).toFixed(2)}px, ${(cy * -16).toFixed(2)}px, 0)`
-      if (f) f.style.transform = `translate3d(${(cx * -10).toFixed(2)}px, ${(cy * -7).toFixed(2)}px, 0)`
-      if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.0015) raf = requestAnimationFrame(step)
-    }
-    const kick = () => { if (!raf) raf = requestAnimationFrame(step) }
     const onMove = (e) => {
       const r = root.getBoundingClientRect()
       pointer.x = e.clientX - r.left
       pointer.y = e.clientY - r.top + root.scrollTop
       pointer.on = e.pointerType !== 'touch'
-      tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / (r.width / 2) - 1))
-      ty = Math.max(-1, Math.min(1, (e.clientY - r.top) / (r.height / 2) - 1))
-      kick()
     }
-    const onLeave = () => { pointer.on = false; tx = 0; ty = 0; kick() }
+    const onLeave = () => { pointer.on = false }
     root.addEventListener('pointermove', onMove, { passive: true })
     root.addEventListener('pointerleave', onLeave)
-    // and each star near the cursor leans away from it and lights up, on its own spring (homeStars.js)
-    const touch = startStarTouch(root, () => root.querySelector('.hm-stars'), pointer)
-    return () => { root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerleave', onLeave); cancelAnimationFrame(raf); touch.stop() }
+    return () => { root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerleave', onLeave) }
   }, [pointer])
 
   // focus light around the box border (homeAura.js). The page focuses the box itself on load, so the light waits
@@ -578,7 +504,7 @@ export default function Home({ onSignIn }) {
   const skyBack = L && (
     <div className="hm-sky" style={{ height: L.pageH }} aria-hidden>
       <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={{ transform: `translate(${(L.ax - 720 * L.s).toFixed(2)}px, ${L.yTop.toFixed(2)}px) scale(${L.s.toFixed(5)})`, ...(L.yTop > 0 ? { maskImage: 'linear-gradient(180deg, transparent 0, #000 140px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 140px)' } : null) }} />
-      <Stars L={L} nearRef={starsNearRef} farRef={starsFarRef} />
+      <Stars L={L} pointer={pointer} />
       <img alt="" className="hm-art hm-skyart" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
       <div ref={streamsRef} className="hm-layer hm-live" />
       <div ref={peopleRef} className="hm-layer hm-live" />
