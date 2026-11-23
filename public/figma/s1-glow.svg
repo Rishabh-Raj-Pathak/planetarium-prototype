@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="388.616" height="39.9438" viewBox="0 0 388.616 39.9438" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="horizon glow" filter="url(#filter0_f_0_9)">
+<path d="M4.30813 34.9925C127.778 -4.9975 260.838 -4.9975 384.308 34.9925" stroke-width="2" stroke="url(#paint0_linear_0_9)"/>
+</g>
+<defs>
+<filter id="filter0_f_0_9" x="2.98023e-08" y="0" width="388.616" height="39.9438" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_0_9"/>
+</filter>
+<linearGradient id="paint0_linear_0_9" x1="4.30813" y1="19.9963" x2="384.308" y2="19.9963" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4FD1FF" stop-opacity="0"/>
+<stop offset="0.0621053" stop-color="#4FD1FF" stop-opacity="0.2"/>
+<stop offset="0.142105" stop-color="#4FD1FF" stop-opacity="0.6"/>
+<stop offset="0.242105" stop-color="#4FD1FF" stop-opacity="0.16"/>
+<stop offset="0.362105" stop-color="#4FD1FF" stop-opacity="0"/>
+<stop offset="1" stop-color="#4FD1FF" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

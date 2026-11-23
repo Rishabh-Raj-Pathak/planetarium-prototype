@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Linear / Messages, Conversation / Chat Round Dots" clip-path="url(#clip0_0_444)">
+<path id="Vector" d="M4 6H4.0045M5.9955 6H6M7.9955 6H8" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path id="Vector_2" d="M11 6C11 8.76142 8.76142 11 6 11C5.20016 11 4.44418 10.8122 3.77376 10.4783C3.5956 10.3895 3.39197 10.36 3.19969 10.4114L2.08667 10.7092C1.60351 10.8385 1.16148 10.3965 1.29076 9.91333L1.58856 8.80031C1.64 8.60803 1.61047 8.4044 1.52173 8.22624C1.18781 7.55582 1 6.79984 1 6C1 3.23858 3.23858 1 6 1C8.76142 1 11 3.23858 11 6Z" stroke-width="0.75" stroke="white"/>
+</g>
+<defs>
+<clipPath id="clip0_0_444">
+<rect width="12" height="12" fill="white"/>
+</clipPath>
+</defs>
+</svg>

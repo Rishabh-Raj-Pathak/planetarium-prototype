@@ -1,0 +1,21 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1440" height="900" viewBox="0 0 1440 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="traces right">
+<path id="trace study" d="M1168 288H1160C1154.67 288 1152 290.667 1152 296V400C1152 408 1149.17 414.828 1143.51 420.485L1136.49 427.515C1130.83 433.172 1124 436 1116 436H1092" stroke-linecap="round" stroke-linejoin="round" stroke="url(#paint0_linear_0_4)"/>
+<path id="trace logo" d="M1232 472H1208C1200 472 1193.17 474.828 1187.51 480.485L1160.49 507.515C1154.83 513.172 1148 516 1140 516H1092" stroke-linecap="round" stroke-linejoin="round" stroke="url(#paint1_linear_0_4)"/>
+<path id="trace floor" d="M1092 548H1108C1116 548 1122.83 550.828 1128.49 556.485L1167.51 595.515C1173.17 601.172 1180 604 1188 604H1400" stroke-linecap="round" stroke-linejoin="round" stroke="url(#paint2_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="1092" y1="362" x2="1168" y2="362" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.16"/>
+<stop offset="1" stop-color="white" stop-opacity="0.05"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_4" x1="1092" y1="494" x2="1232" y2="494" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.16"/>
+<stop offset="1" stop-color="white" stop-opacity="0.05"/>
+</linearGradient>
+<linearGradient id="paint2_linear_0_4" x1="1092" y1="576" x2="1400" y2="576" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0"/>
+<stop offset="1" stop-color="white" stop-opacity="0.12"/>
+</linearGradient>
+</defs>
+</svg>

@@ -1,0 +1,60 @@
+# Planetarium prototype
+
+Vite + React + Tailwind CSS. Front-end build of the "Running a study" flow from Figma
+(file j9h7YayoqfWXmBG8ajtVg3, page "Study test (explorations)").
+
+```
+npm install
+npm run dev
+```
+
+Flow: Home (landing page, website Figma 4niVRUV3fHhFLSLKdkE3Nt 77:643: send → Setup, Sign in → Start) → Start (chat box) → Who → Ask → Size → Running → the study (Overview / Data / Follow-ups / Report).
+Every screen on the Figma "Study test" page (3087:34640) is in: the happy path, Picking who reacts (8 states),
+Building your own group (4), When setup goes wrong (7), the study tabs and Follow-ups (6).
+**Screen index:** Shift+? lists them all like the Figma cover; click one to open it in that state.
+Front-end only: no backend. All state lives in the client (`src/App.jsx`).
+- Start: type what to test, attach or drop an image, pick the test type, press Enter or Send.
+- Setup: tick groups / questions, switch depth and options, Continue; click a done step on the stepper to go back.
+- Running counts answers in (about 4 s), then opens Results, which is pre-rendered in the background.
+- Review shortcuts: Shift+H opens Home, Shift+1…4 jumps to Start / Setup / Running / Results, Shift+R starts over.
+
+`src/figma/*` is converted from Figma (`tools/figma2jsx.py`), `src/components/*` is hand-built from Figma values.
+
+## Large screens
+
+- The study card, setup stage and start screen are fluid from 1100 to ~2300 CSS px. Overview, Data and Report were exported
+  from Figma at 1042 wide; their fixed widths were made fluid by measuring at 1280 (`tools/apply_fluid.py`: a width equal to
+  its column parent becomes `w-full`, fixed children filling a row become proportional `flex-[w_1_0]`). Charts whose marks sit
+  at absolute px keep a fixed track (Data "All questions": label column stretches, the 480 track stays).
+- The Report reading column caps at 1320 and centres; its contents rail is sticky.
+- Past 2300 px `useAppZoom` applies CSS zoom in steps (1.25, then 1.5 at 2880) so the layout doesn't become islands on a huge
+  canvas. `--app-vh` replaces `100vh` inside the app; canvases multiply their DPR by the zoom so pixels stay crisp.
+- Converted pages: `tools/figma2jsx.py` then `tools/extract_body.py` keeps only the body under the tabs.
+- Tab bodies are memoized and pre-mounted in idle time after the study opens: a tab switch only flips `hidden` (~1 frame).
+
+## Keeping motion smooth
+
+The prototype lagged badly until Nov 22 2026 (3 fps entering Setup, 60–130 ms stalls on every click).
+None of it was React: it was the browser re-rendering expensive pixels. `npm run build` now runs
+`tools/check-motion.mjs` and fails if any of these come back (`npm run dev` warns):
+
+| Cause | What it cost | What we do instead |
+| --- | --- | --- |
+| Figma SVG exports with `feGaussianBlur` (every glow) | the blur re-ran whenever anything above it repainted: hover, tick, step change, fade | bake them to WebP: `npm run bake:svg`, then use the `.webp` |
+| `backdrop-filter: blur(20px)` on the stage window | a full-window blur every frame anything on screen moved | `stage-glass.webp`: the stage backdrop blurred once, shown inside the window |
+| `var()` inside `@keyframes` (twinkles, stars) | animations fell back to the main thread, style recalc every frame | fixed-value keyframes |
+| one animated layer per twinkling pixel (~170 layers) | GPU memory and compositing on every frame | 6 group layers per sky that fade as a group and refill while invisible (`mountTwinkle`) |
+| the panel pixel pattern as a 4,000-path SVG | ~250 ms of GPU raster on entering Setup | drawn once on a canvas at device resolution (`PixelCanvas`, data from `tools/panel_pixels.py`) |
+| light sweeps done with `mask-image` over a moving gradient | the mask re-composited every frame | 3 clipped windows sliding as transforms, bright copy counter-sliding (`PixelSweep`, WAAPI) |
+| `filter: brightness()` hovers, `offset-path` comet | repaint per frame / main-thread animation | an opacity sheen (`.pl-btn::after`), the comet pre-sampled into transform keyframes |
+| counters re-rendering React 60×/s | main-thread work during motion | `useCountUp` writes the number straight to the DOM |
+
+Rules (from `animation.md`): animate only `transform` and `opacity`; curves come from the tokens in
+`index.css` (`--ease-ui` for chrome, `--ease-out` for entrances, `--ease-accel` for exits); exits are
+their own shorter move (screens 160 ms, steps 140 ms) and the next entrance starts 60 ms later; static
+decoration sits on its own layer (`.pl-static`) so content changes never re-raster it; ambient loops pause
+in hidden tabs; reduced motion shows the end state.
+
+Measuring: a fresh Chrome always stalls once on the first Setup frame (GPU warm-up, shader compile).
+Judge after one reload. Numbers on the AMD integrated GPU, 1440×900 @1.25: Setup idle 60 fps with 47
+layers (was 135); row clicks and step changes 54–57 fps (was 27–50); worst warm frame entering Setup ~70 ms (was 600+).

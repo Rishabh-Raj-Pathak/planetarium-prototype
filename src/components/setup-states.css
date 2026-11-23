@@ -1,0 +1,66 @@
+/* Setup states (Figma 3087:49036 … 3087:53137): loading, picked list, search, bands, custom group panel, Size gates.
+   Transform + opacity only, fixed keyframes (no var() inside), exits shorter than entrances (animation.md §1, §10). */
+
+/* Custom group: scrim fades 200ms, panel rises from 0.97 + 8px; out 160ms accelerating */
+@keyframes pl-scrim-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pl-scrim-out { from { opacity: 1; } to { opacity: 0; } }
+.pl-scrim-in { animation: pl-scrim-in 200ms var(--ease-fade-in) both; }
+.pl-scrim-out { animation: pl-scrim-out 160ms var(--ease-accel) both; pointer-events: none; }
+@keyframes pl-panel-in { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes pl-panel-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.98); } }
+.pl-panel-in { animation: pl-panel-in 260ms var(--ease-out) both; }
+.pl-panel-out { animation: pl-panel-out 160ms var(--ease-accel) both; pointer-events: none; }
+
+/* loading skeleton breathes while groups are picked, then crossfades out under the arriving rows */
+@keyframes pl-skel { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.pl-skel { animation: pl-skel 1.2s var(--ease-sway) infinite; }
+@keyframes pl-skel-out { from { opacity: 1; } to { opacity: 0; } }
+.pl-skel-out { animation: pl-skel-out 180ms var(--ease-accel) both; pointer-events: none; }
+/* rows arriving: 18ms apart (delay set inline), soft 6px rise */
+@keyframes pl-row-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.pl-row-in { animation: pl-row-in 280ms var(--ease-out) both; }
+/* a whole list view swapping (list ↔ picked ↔ search ↔ saved) */
+@keyframes pl-view-in { from { opacity: 0; } to { opacity: 1; } }
+.pl-view-in { animation: pl-view-in 200ms var(--ease-fade-in) both; }
+
+/* notes under the list come out from under its bottom edge */
+@keyframes pl-band-in { from { opacity: 0; transform: translate3d(0, -8px, 0); } to { opacity: 1; transform: none; } }
+.pl-band-in { animation: pl-band-in 220ms var(--ease-out) 40ms both; }
+
+/* AI field: send button pops in, spinner turns */
+@keyframes pl-send-in { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: none; } }
+.pl-send-in { animation: pl-send-in 200ms var(--ease-pop-soft) both; }
+.pl-ai-send { transition: transform 180ms var(--ease-ui); }
+.pl-ai-send:active { transform: scale(0.94); }
+
+/* count pill: chevron flips when the picked list is open */
+.pl-chev { transition: transform 200ms var(--ease-out); }
+.pl-chev.is-open { transform: rotate(180deg); }
+
+/* quiet text buttons (Clear all, Cancel, ⊗) */
+.pl-textbtn { transition: opacity 160ms var(--ease-ui); }
+@media (hover: hover) { .pl-textbtn:hover { opacity: 0.7; } }
+.pl-textbtn:active { opacity: 0.55; }
+
+/* AI field: the cyan gradient stroke fades in only while the field has focus */
+.pl-ai-stroke { opacity: 0; transition: opacity 200ms var(--ease-ui); }
+.pl-ai-field:focus-within .pl-ai-stroke { opacity: 1; }
+
+/* Size toggles: knob slides 16px on transform (300ms, ease-out) */
+.pl-toggle-knob { transition: transform 300ms var(--ease-out); }
+.pl-toggle:focus-visible { outline: 1px solid rgba(94, 171, 255, 0.6); outline-offset: 2px; }
+
+/* group rows: the face pile leans in 2px when the row is hovered */
+.pl-faces { transition: transform 200ms var(--ease-ui); }
+@media (hover: hover) { .pl-group-row:hover .pl-faces { transform: translate3d(-2px, 0, 0); } }
+
+/* picked list rows answer the pointer */
+.pl-picked-row { transition: background-color 160ms var(--ease-ui); }
+@media (hover: hover) { .pl-picked-row:hover { background: rgba(255, 255, 255, 0.04); } }
+
+/* locked Size content (Deep on Growth) dims as one layer */
+.pl-dim { transition: opacity 200ms var(--ease-ui); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-skel { animation: none !important; opacity: 0.8; }
+}

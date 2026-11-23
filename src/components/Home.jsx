@@ -1,0 +1,539 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import TypeMenu from './TypeMenu.jsx'
+import { startHomeFlow } from './homeFlow.js'
+import './home.css'
+
+/* Landing page: Figma "hero exploration 6" (Planetarium - Website INTERNAL, 4niVRUV3fHhFLSLKdkE3Nt, node 77:643).
+
+   Two planes:
+   - The sky (stars 105:2, top light 77:644, streams 77:664, the people, the stream light, entry light 77:983) is
+     full-bleed. It's mapped so the streams always converge on the bottom centre of the prompt box and fan out to the
+     screen's corners and bottom, on any width (see homeFlow.js `geo`).
+   - The content: on desktop the 1440x900 frame (nav, headline, box, test nodes, traces) scaled to fit, top-aligned;
+     on phones a stacked layout with the same box, the sky under it.
+   Soft glows are baked WebP renders of their Figma layers; traces are the exported vectors.
+
+   The prompt box is live. It types an example question on load; the example is a suggestion: the first key
+   replaces it, Enter sends it. Picking a test (node or menu) rewrites the example for that test.
+   Send or "Pick audience" opens Setup (the dashboard flow), "Sign in" opens the product's own chat box.
+   Reduced motion: the people are shown standing still mid-flow, nothing moves. */
+
+const W = 1440
+const H = 900
+const PHONE = (w, h) => w < 760 || (w < 1000 && h > w * 1.05)
+
+// example questions per test, from the website Figma explorations
+const EXAMPLES = {
+  Website: 'Which of these two homepages makes you want to sign up?',
+  Ads: 'Would you click this ad to hire a freelancer?',
+  Logo: 'Would you sign up for a crypto platform that uses this logo?',
+  Study: 'Would you upgrade to Pro at $29 a month?',
+}
+
+const SOURCES = [
+  { id: 'website', label: 'Website', type: 'Website', x: 224, y: 264, tint: 'cyan' },
+  { id: 'ad', label: 'Ad', type: 'Ads', x: 160, y: 448, tint: 'cyan' },
+  { id: 'study', label: 'Study', type: 'Study', x: 1168, y: 264, tint: 'violet' },
+  { id: 'logo', label: 'Logo', type: 'Logo', x: 1232, y: 448, tint: 'violet' },
+]
+
+// stars 105:2 (faint / mid / lit), [x, y, opacity]; left half is cyan-white, right half lavender-white.
+// They sit exactly where Figma puts them (stretched across the screen with the sky) and drift slowly sideways.
+const FAINT = [[1266,368,.18],[82,368,.29],[1356,108,.2],[1322,340,.19],[954,128,.26],[1282,196,.21],[1430,192,.22],[1402,38,.26],[1098,648,.19],[418,152,.29],[1320,452,.23],[150,354,.27],[1426,274,.28],[58,116,.27],[1158,164,.3],[1360,188,.22],[190,400,.2],[242,154,.24],[78,64,.3],[76,438,.24],[1342,52,.25],[522,102,.28],[134,138,.31],[1200,124,.32],[20,24,.31],[100,658,.23],[1280,256,.25],[1380,476,.21],[128,48,.32]]
+const MID = [[984,654,.56],[1228,670,.4],[1422,126,.42],[36,492,.51],[182,188,.54],[1342,290,.47],[1222,396,.49],[204,116,.45]]
+const LIT = [[42,188,.84],[1116,124,.9],[170,290,.86],[88,510,.88],[1402,334,.8],[1304,130,.78],[30,246,.82]]
+
+const still = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// the sky's mapping from Figma frame coords to page px (see homeFlow.js)
+const skyX = (L, x) => L.ax + (x - 720) * L.sx
+const skyY = (L, y) => (y < 548 ? L.yTop + y * L.kTop : L.ay + (y - 548) * L.sy)
+
+const starColor = (x, w) => (x < w / 2 ? '214,240,255' : '230,224,255')
+function seeded(n) { let a = n >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
+
+/* The sky drifts slowly sideways in one direction, as two flat layers: the Figma stars, and a fainter, slower layer
+   behind them that keeps the sky evenly starry edge to edge. Each layer holds two copies side by side and slides one
+   screen-width, so the loop is seamless. Compositor only: one transform animation per layer, fixed keyframes.
+   Bright stars twinkle (their own tiny layers); lit ones carry the Figma glow (2px dot, 8px blur at 75%). */
+function Stars({ L }) {
+  const { near, far } = useMemo(() => {
+    const w = L.w
+    const near = [
+      ...FAINT.map(([x, y, o]) => [skyX(L, x), skyY(L, y), o, 0]),
+      ...MID.map(([x, y, o]) => [skyX(L, x), skyY(L, y), o, 1]),
+      ...LIT.map(([x, y, o]) => [skyX(L, x), skyY(L, y), o, 2]),
+    ]
+    const rnd = seeded(11)
+    const n = Math.round(36 * Math.max(1, w / 1440))
+    const far = Array.from({ length: n }, () => [rnd() * w, rnd() * (L.ay + 40), 0.12 + rnd() * 0.14, 0])
+    return { near, far }
+  }, [L])
+  const dot = ([x, y, o, kind], i, key) => {
+    const c = starColor(x, L.w)
+    const el = (
+      <i
+        key={key}
+        className="hm-star"
+        style={{ left: x, top: y, opacity: o, background: `rgb(${c})`, boxShadow: kind === 2 ? `0 0 8px rgba(${c},0.75)` : undefined }}
+      />
+    )
+    if (kind === 0) return el
+    return (
+      <span key={`t${key}`} className={`hm-tw hm-tw${i % 4}`} style={{ animationDelay: `${-((i * 1.37) % 7).toFixed(2)}s` }}>{el}</span>
+    )
+  }
+  const layer = (list, cls) => (
+    <div className={`hm-drift ${cls}`}>
+      <div className="hm-drift-copy">{list.map((s, i) => dot(s, i, `a${i}`))}</div>
+      <div className="hm-drift-copy hm-drift-prev">{list.map((s, i) => dot(s, i, `b${i}`))}</div>
+    </div>
+  )
+  return (
+    <div className="hm-stars" aria-hidden>
+      {layer(far, 'hm-drift-far')}
+      {layer(near, 'hm-drift-near')}
+    </div>
+  )
+}
+
+// a 1440x900 Figma render placed on the sky: horizontally stretched by sx around the box centre
+const artStyle = (L, { sy, top }) => ({
+  transform: `translate(${(L.ax - 720 * L.sx).toFixed(2)}px, ${top.toFixed(2)}px) scale(${L.sx.toFixed(5)}, ${sy.toFixed(5)})`,
+})
+
+let pileId = 4
+
+export default function Home({ onSignIn }) {
+  const wrapRef = useRef(null)
+  const pageRef = useRef(null)
+  const boxWrapRef = useRef(null)
+  const inputRef = useRef(null)
+  const fileRef = useRef(null)
+  const typeRef = useRef(null)
+  const arrowRef = useRef(null)
+  const peopleRef = useRef(null)
+  const streamsRef = useRef(null)
+  const tracesRef = useRef(null)
+  const glintsRef = useRef(null)
+  const flowRef = useRef(null)
+  const [L, setL] = useState(null) // layout + sky mapping
+  const [flowKey, setFlowKey] = useState('')
+  const [text, setText] = useState(() => (still() ? EXAMPLES.Website : ''))
+  const [type, setType] = useState('Website')
+  const [file, setFile] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [pile, setPile] = useState(() => [1, 2, 3, 4].map((n) => ({ id: n, src: `/home/faces/bar-${n}.png`, ring: false })))
+  const authored = useRef(false) // false while the text is our example
+  const typingRun = useRef(0) // bumping it cancels a typing run in flight
+  const lastPile = useRef(0)
+  const ready = text.trim().length > 0
+  const phone = L?.mode === 'phone'
+
+  // the app zooms itself on very wide screens; this page scales itself, so it opts out while it's open
+  useLayoutEffect(() => {
+    window.__plNoZoom = true
+    document.documentElement.style.zoom = ''
+    return () => { window.__plNoZoom = false; window.dispatchEvent(new Event('resize')) }
+  }, [])
+
+  // layout: measure the viewport (and on phones, where the box landed) and derive the sky mapping
+  useLayoutEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      const w = el.clientWidth, h = el.clientHeight
+      if (!PHONE(w, h)) {
+        const s = Math.min(Math.min(w / W, h / H), 1.75)
+        const x0 = (w - W * s) / 2
+        const y0 = h > H * s ? Math.min((h - H * s) * 0.25, 120) : 0
+        const ay = y0 + 548 * s
+        setL({
+          mode: 'desk', w, h, pageH: h, s, x0, y0, size: s,
+          ax: w / 2, ay, sx: Math.max(w / W, s), sy: Math.max(s, (h - ay) / 352), yTop: y0, kTop: s,
+          left: -x0 / s, right: W + x0 / s, // the screen edges in frame coords (floor traces run to them)
+        })
+      } else {
+        const box = boxWrapRef.current
+        // anchor from the box's top + its resting height, so a box growing with a long question never re-lays the sky
+        const top = box ? box.offsetTop : h * 0.6
+        const size = Math.min(Math.max(w / 600, 0.55), 0.75)
+        const ay = top + 156
+        const pageH = Math.max(h, ay + 320)
+        setL({
+          mode: 'phone', w, h, pageH, s: size, size, x0: 0, y0: 0,
+          ax: w / 2, ay, sx: Math.max(w / 760, size), sy: Math.max(size, (pageH - ay) / 352), yTop: 0, kTop: ay / 548,
+          left: 0, right: W,
+        })
+      }
+    }
+    measure()
+    const on = () => { if (!raf) raf = requestAnimationFrame(measure) }
+    const ro = new ResizeObserver(on)
+    ro.observe(el)
+    if (pageRef.current) ro.observe(pageRef.current.querySelector('.hm-m-hero') || pageRef.current)
+    document.fonts?.ready.then(on)
+    return () => { ro.disconnect(); cancelAnimationFrame(raf) }
+  }, [phone])
+
+  // the motion restarts on a new layout, once resizing has settled (the paths are pre-sampled for one layout)
+  const layoutKey = L ? `${L.mode}|${Math.round(L.w / 8)}|${Math.round(L.pageH / 8)}|${Math.round(L.ay / 4)}` : ''
+  useEffect(() => {
+    if (!layoutKey) return
+    const t = setTimeout(() => setFlowKey(layoutKey), flowKey ? 260 : 0)
+    return () => clearTimeout(t)
+  }, [layoutKey]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const Lref = useRef(L)
+  Lref.current = L
+  useEffect(() => {
+    if (!flowKey || !peopleRef.current) return
+    const flow = startHomeFlow({
+      people: peopleRef.current,
+      streams: streamsRef.current,
+      traces: Lref.current.mode === 'desk' ? tracesRef.current : null,
+      glints: glintsRef.current,
+      geo: () => Lref.current,
+      frozen: still(),
+      onArrive: (src) => {
+        // a group that reached the box joins the face pile, at most every 3.2 s so the bar stays calm
+        const now = performance.now()
+        if (now - lastPile.current < 3200) return
+        lastPile.current = now
+        setPile((p) => [{ id: ++pileId, src, ring: true }, ...p].slice(0, 5))
+      },
+    })
+    flowRef.current = flow
+    return () => { flow.stop(); flowRef.current = null }
+  }, [flowKey])
+
+  // typing: erase 16 ms a character, pause 140 ms, type 30 ms ±22 ms (animation.md §3). Interruptible.
+  const typeTo = useCallback(async (target, { delay = 0 } = {}) => {
+    const run = ++typingRun.current
+    const alive = () => run === typingRun.current && !authored.current
+    if (delay) { await sleep(delay); if (!alive()) return }
+    let cur = inputRef.current?.value ?? ''
+    if (cur === target) return
+    if (still()) { setText(target); return }
+    while (cur.length) {
+      cur = cur.slice(0, -1)
+      setText(cur)
+      await sleep(16)
+      if (!alive()) return
+    }
+    await sleep(140)
+    for (let i = 1; i <= target.length; i++) {
+      if (!alive()) return
+      setText(target.slice(0, i))
+      await sleep(30 + (Math.random() * 2 - 1) * 22)
+    }
+  }, [])
+
+  // first visit: the box asks its own example question once the page has settled
+  useEffect(() => {
+    typeTo(EXAMPLES.Website, { delay: 900 })
+    return () => { typingRun.current++ }
+  }, [typeTo])
+  // the box is ready for typing as soon as it exists (phones: no focus, it would raise the keyboard over the page)
+  const focusedOnce = useRef(false)
+  useEffect(() => {
+    if (!L || focusedOnce.current) return
+    focusedOnce.current = true
+    if (L.mode === 'desk') inputRef.current?.focus({ preventScroll: true })
+  }, [L])
+
+  // keep the caret at the end while we type for the user; phones grow the field with the question
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    if (phone) { el.style.height = '0px'; el.style.height = `${Math.min(el.scrollHeight, 120)}px` } else el.style.height = ''
+    if (authored.current || document.activeElement !== el) return
+    el.setSelectionRange(el.value.length, el.value.length)
+    el.scrollLeft = el.scrollWidth
+  }, [text, phone])
+
+  // the product menu is a static Figma state ("pick Logo"); here its one selected row follows the chosen test
+  useLayoutEffect(() => {
+    if (!menuOpen) return
+    typeRef.current?.querySelectorAll('.pl-menu > div').forEach((row) => {
+      row.classList.toggle('is-sel', row.querySelector('p')?.textContent?.trim() === type)
+    })
+  }, [menuOpen, type])
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onDown = (e) => { if (!typeRef.current?.contains(e.target)) setMenuOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('pointerdown', onDown)
+    window.addEventListener('keydown', onKey)
+    return () => { window.removeEventListener('pointerdown', onDown); window.removeEventListener('keydown', onKey) }
+  }, [menuOpen])
+
+  const pickType = (t, { fromSource = false } = {}) => {
+    setMenuOpen(false)
+    if (fromSource) flowRef.current?.fireSource(t)
+    if (t === type) return
+    setType(t)
+    if (!authored.current && EXAMPLES[t]) typeTo(EXAMPLES[t])
+    if (!phone) inputRef.current?.focus({ preventScroll: true })
+  }
+  const onMenuClick = (e) => {
+    const label = e.target.closest('.pl-menu > div')?.querySelector('p')?.textContent?.trim()
+    if (label) pickType(label)
+  }
+
+  // Send answers with its arrow (it leaves upward and a fresh one rises back in) but goes nowhere for now:
+  // opening the dashboard from the website hero isn't an intended flow yet (Rishabh, Nov 23).
+  const send = () => {
+    if (!ready || sending) return
+    setSending(true)
+    const el = arrowRef.current
+    if (el && !still()) {
+      el.animate(
+        [
+          { transform: 'none', opacity: 1, offset: 0, easing: 'cubic-bezier(0.4, 0, 1, 1)' },
+          { transform: 'translate3d(0,-16px,0)', opacity: 0, offset: 0.4 },
+          { transform: 'translate3d(0,12px,0)', opacity: 0, offset: 0.41, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+          { transform: 'none', opacity: 1, offset: 1 },
+        ],
+        { duration: 460 },
+      )
+    }
+    setTimeout(() => setSending(false), 460)
+    // onSend?.({ text: (inputRef.current?.value || text).trim(), file, type }) // dashboard handoff, off for now
+  }
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); return }
+    // the example is a suggestion: the first real key replaces it
+    if (!authored.current && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      typingRun.current++
+      e.currentTarget.select()
+    }
+  }
+
+  // ---- shared pieces ----
+  const nav = (
+    <nav className="hm-nav">
+      <div className="hm-nav-left">
+        <div className="hm-logo">
+          <img alt="" src="/home/icons/planetarium-mark.svg" />
+          <span>Planetarium</span>
+        </div>
+        <div className="hm-links">
+          {['Product', 'Accuracy', 'Pricing', 'Compare', 'Partnerships', 'Resources'].map((l) => (
+            <a key={l} href="#" onClick={(e) => e.preventDefault()}>{l}</a>
+          ))}
+        </div>
+      </div>
+      <div className="hm-nav-right">
+        <button type="button" className="hm-signin" onClick={onSignIn}>Sign in</button>
+        <button type="button" className="hm-demo pl-btn" onClick={onSignIn}>Book a demo</button>
+      </div>
+      <div className="hm-rim-catch" />
+    </nav>
+  )
+
+  const heroText = (
+    <>
+      <div className="hm-pill">
+        <span className="hm-pill-tag">First test free</span>
+        <span className="hm-offer">
+          <span className="hm-muted hm-offer-lead">Up to 30 visitors or</span>
+          <span className="hm-credits">
+            <img alt="" src="/home/icons/credits.svg" />
+            <span>10,000</span>
+            <span className="hm-muted">credits</span>
+          </span>
+        </span>
+        <img alt="" className="hm-pill-arrow" src="/home/icons/arrow.svg" />
+      </div>
+      <h1 className="hm-headline">Customer research in minutes</h1>
+      <p className="hm-subhead">
+        Ask an audience of behavioral twins, built from what real people do online. A clear answer comes back, with what to do next.
+      </p>
+    </>
+  )
+
+  const box = (
+    <div className={`hm-box ${focused ? 'is-focus' : ''} ${sending ? 'is-sending' : ''}`}>
+      <div className="hm-input" onPointerDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); inputRef.current?.focus() } }}>
+        <textarea
+          ref={inputRef}
+          rows={1}
+          value={text}
+          spellCheck={false}
+          placeholder="What do you want to test?"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onChange={(e) => { authored.current = true; typingRun.current++; setText(e.target.value) }}
+          onKeyDown={onKeyDown}
+          onPaste={(e) => { if (!authored.current) { typingRun.current++; e.currentTarget.select() } }}
+        />
+        <div className="hm-actions">
+          <div className="hm-tools">
+            <button
+              type="button"
+              className={`hm-attach pl-btn ${file ? 'is-on' : ''}`}
+              title={file ? file.name : 'Attach'}
+              aria-label="Attach"
+              onClick={() => fileRef.current?.click()}
+            >
+              <img alt="" src="/home/icons/paperclip.svg" />
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              hidden
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (f) setFile({ name: f.name, url: URL.createObjectURL(f), isImage: f.type.startsWith('image/') })
+              }}
+            />
+            <div ref={typeRef} className="relative">
+              <button type="button" className={`hm-type pl-btn ${menuOpen ? 'is-open' : ''}`} onClick={() => setMenuOpen((o) => !o)}>
+                <span className="hm-muted">Test</span>
+                <span key={type} className="hm-swap">{type}</span>
+                <img alt="" src="/home/icons/chevron.svg" />
+              </button>
+              {menuOpen && (
+                <div className="hm-menu pl-menu-pos">
+                  <TypeMenu onMenuClick={onMenuClick} />
+                </div>
+              )}
+            </div>
+          </div>
+          <div className="hm-send-group">
+            <button type="button" className="hm-send pl-btn" disabled={!ready} onClick={send} aria-label="Send">
+              <img ref={arrowRef} alt="" src="/home/icons/arrow-up.svg" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <button type="button" className="hm-audience" onClick={send}>
+        <span className="hm-aud-left">
+          <span className="hm-faces">
+            {pile.map((f, i) => (
+              <img
+                key={f.id}
+                alt=""
+                src={f.src}
+                className={`${f.ring ? 'is-ring' : ''} ${i === 4 ? 'is-leaving' : ''} ${f.id > 4 ? 'is-new' : ''}`}
+                style={{ transform: `translate3d(${i * 16}px,0,0)`, zIndex: i }}
+              />
+            ))}
+          </span>
+          <span className="hm-aud-label">
+            <span className="hm-aud-groups">12 audience groups</span>
+            <span className="hm-muted hm-aud-status">ready to answer</span>
+          </span>
+        </span>
+        <span className="hm-pick">
+          <span>Pick audience</span>
+          <img alt="" src="/home/icons/chevron.svg" />
+        </span>
+      </button>
+    </div>
+  )
+
+  // the sky behind everything: light, stars, streams, light on the threads, people, tags
+  const skyBack = L && (
+    <div className="hm-sky" style={{ height: L.pageH }} aria-hidden>
+      <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={artStyle(L, { sy: L.kTop, top: L.yTop })} />
+      <Stars L={L} />
+      <img alt="" className="hm-art hm-skyart" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
+      <div ref={streamsRef} className="hm-layer hm-live" />
+      <div ref={peopleRef} className="hm-layer hm-live" />
+    </div>
+  )
+  // in front of the box: the light it lets out underneath, and where people pass in
+  const skyFront = L && (
+    <div className="hm-sky hm-sky-front" style={{ height: L.pageH }} aria-hidden>
+      <img
+        alt=""
+        className="hm-art hm-skyart hm-entry"
+        src="/home/entry.webp"
+        style={{ transform: `translate(${(L.ax - 720 * L.size).toFixed(2)}px, ${(L.ay - 548 * L.size).toFixed(2)}px) scale(${L.size.toFixed(5)})` }}
+      />
+      <div ref={glintsRef} className="hm-layer hm-live" />
+    </div>
+  )
+
+  return (
+    <div ref={wrapRef} className={`hm-root ${phone ? 'is-phone' : ''}`}>
+      {!phone && (
+        <>
+          {skyBack}
+          {L && (
+            <div className="hm-stage" style={{ transform: `translate(${L.x0}px, ${L.y0}px) scale(${L.s})` }}>
+              {/* details 77:654: traces (floors run on to the screen edges), pulses, test sources */}
+              <img alt="" className="hm-art" src="/home/traces-left.svg" />
+              <img alt="" className="hm-art" src="/home/traces-right.svg" />
+              <svg className="hm-floor" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden>
+                <defs>
+                  <linearGradient id="hm-floor-l" gradientUnits="userSpaceOnUse" x1={L.left} y1="0" x2="40" y2="0">
+                    <stop stopColor="#fff" stopOpacity="0" />
+                    <stop offset={Math.min(0.9, 160 / Math.max(1, 40 - L.left))} stopColor="#fff" stopOpacity="0.12" />
+                    <stop offset="1" stopColor="#fff" stopOpacity="0.12" />
+                  </linearGradient>
+                  <linearGradient id="hm-floor-r" gradientUnits="userSpaceOnUse" x1="1400" y1="0" x2={L.right} y2="0">
+                    <stop stopColor="#fff" stopOpacity="0.12" />
+                    <stop offset={Math.max(0.1, 1 - 160 / Math.max(1, L.right - 1400))} stopColor="#fff" stopOpacity="0.12" />
+                    <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {L.left < 40 && <path d={`M${L.left} 604.5H40.5`} stroke="url(#hm-floor-l)" />}
+                {L.right > 1400 && <path d={`M1399.5 604.5H${L.right}`} stroke="url(#hm-floor-r)" />}
+              </svg>
+              <div ref={tracesRef} className="hm-layer hm-live" aria-hidden />
+              {SOURCES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`hm-source ${type === s.type ? 'is-on' : ''}`}
+                  style={{ left: s.x, top: s.y }}
+                  onClick={() => pickType(s.type, { fromSource: true })}
+                >
+                  <span className={`hm-node hm-node-${s.tint}`}>
+                    <img alt="" src={`/home/icons/src-${s.id}.svg`} />
+                  </span>
+                  <span className="hm-source-label">{s.label}</span>
+                </button>
+              ))}
+
+              {nav}
+              <div className={`hm-bezel ${focused ? 'is-focus' : ''}`} />
+              <div className="hm-hero">
+                {heroText}
+                {box}
+              </div>
+            </div>
+          )}
+          {skyFront}
+        </>
+      )}
+
+      {phone && (
+        <div ref={pageRef} className="hm-page" style={{ minHeight: L?.pageH }}>
+          {skyBack}
+          <div className="hm-m-content">
+            {nav}
+            <div className="hm-m-hero">
+              {heroText}
+              <div ref={boxWrapRef} className="hm-m-boxwrap">
+                <div className={`hm-bezel hm-bezel-flow ${focused ? 'is-focus' : ''}`} />
+                {box}
+              </div>
+            </div>
+          </div>
+          {skyFront}
+        </div>
+      )}
+    </div>
+  )
+}

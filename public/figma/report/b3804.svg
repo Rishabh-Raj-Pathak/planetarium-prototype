@@ -1,0 +1,30 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="116.618" height="105.633" viewBox="0 0 116.618 105.633" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Segment" filter="url(#filter0_ddd_0_1523)">
+<path d="M20 20C38.1509 20 55.7336 26.3301 69.7191 37.9C83.7046 49.4698 93.2173 65.5549 96.6184 83.3843L84.831 85.6328C81.9531 70.5464 73.9039 56.936 62.07 47.1461C50.2361 37.3563 35.3585 32 20 32V20Z" fill="url(#paint0_linear_0_1523)"/>
+</g>
+<defs>
+<filter id="filter0_ddd_0_1523" x="0" y="0" width="116.618" height="105.633" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="2"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.368627 0 0 0 0 0.670588 0 0 0 0 1 0 0 0 0.9 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1523"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="6"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.368627 0 0 0 0 0.670588 0 0 0 0 1 0 0 0 0.5 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_1523" result="effect2_dropShadow_0_1523"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="10"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.309804 0 0 0 0 0.819608 0 0 0 0 1 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="effect2_dropShadow_0_1523" result="effect3_dropShadow_0_1523"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect3_dropShadow_0_1523" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_1523" x1="-58" y1="98" x2="98" y2="98" gradientUnits="userSpaceOnUse">
+<stop stop-color="#4FD1FF"/>
+<stop offset="1" stop-color="#5EABFF"/>
+</linearGradient>
+</defs>
+</svg>

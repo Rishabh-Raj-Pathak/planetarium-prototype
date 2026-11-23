@@ -1,0 +1,33 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="148" height="148" viewBox="0 0 148 148" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="track" filter="url(#filter0_dii_0_179)">
+<path d="M136 70C136 104.242 108.242 132 74 132C39.7583 132 12 104.242 12 70C12 35.7583 39.7583 8 74 8C108.242 8 136 35.7583 136 70ZM26 70C26 96.5097 47.4903 118 74 118C100.51 118 122 96.5097 122 70C122 43.4903 100.51 22 74 22C47.4903 22 26 43.4903 26 70Z" fill="url(#paint0_linear_0_179)"/>
+</g>
+<defs>
+<filter id="filter0_dii_0_179" x="0" y="0" width="148" height="148" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="4"/>
+<feGaussianBlur stdDeviation="6"/>
+<feComposite in2="hardAlpha" operator="out"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_179"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_179" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.1 0"/>
+<feBlend mode="normal" in2="shape" result="effect2_innerShadow_0_179"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="-2"/>
+<feGaussianBlur stdDeviation="3"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.35 0"/>
+<feBlend mode="normal" in2="effect2_innerShadow_0_179" result="effect3_innerShadow_0_179"/>
+</filter>
+<linearGradient id="paint0_linear_0_179" x1="29.7143" y1="25.7143" x2="118.286" y2="114.286" gradientUnits="userSpaceOnUse">
+<stop stop-color="#3C3E44"/>
+<stop offset="0.55" stop-color="#28292D"/>
+<stop offset="1" stop-color="#1D1E21"/>
+</linearGradient>
+</defs>
+</svg>

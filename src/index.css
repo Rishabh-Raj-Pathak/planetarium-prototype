@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+:root { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: #0e0e0e;
+  color: #fff;
+  font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ---------- Motion tokens (animation.md §2.3) ----------
+   Rules that keep this prototype smooth (README "Keeping motion smooth"):
+   - animate transform and opacity only; never filter, box-shadow, width/top in an animation
+   - no var() inside @keyframes (Chrome then runs the animation on the main thread)
+   - no live backdrop-filter or SVG feGaussianBlur on screen: glows are baked bitmaps
+   - one layer per moving group, not per pixel; static backdrops sit on their own layer (.pl-static) */
+:root {
+  --ease-ui: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-emph: cubic-bezier(0.2, 0, 0, 1);
+  --ease-settle: cubic-bezier(0.45, 0, 0.55, 1);
+  --ease-sway: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-travel: cubic-bezier(0.45, 0, 0.25, 1);
+  --ease-accel: cubic-bezier(0.4, 0, 1, 1);
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-pop-soft: cubic-bezier(0.3, 1.25, 0.5, 1);
+  --ease-fade-in: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-fade-out: cubic-bezier(0.45, 0, 0.7, 0.85);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* static decoration (glows, pixel skies) promoted once so content changes never re-raster it */
+.pl-static { will-change: transform; }
+
+/* ---------- screens + steps: entrances decelerate, exits are their own shorter, accelerating move ---------- */
+@keyframes pl-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pl-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.pl-screen-in { animation: pl-fade-in 260ms var(--ease-fade-in) 60ms both; }
+.pl-screen-out { animation: pl-fade-out 160ms var(--ease-accel) both; pointer-events: none; }
+@keyframes pl-step-fwd { from { opacity: 0; transform: translate3d(8px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes pl-step-back { from { opacity: 0; transform: translate3d(-8px, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes pl-step-out-fwd { to { opacity: 0; transform: translate3d(-6px, 0, 0); } }
+@keyframes pl-step-out-back { to { opacity: 0; transform: translate3d(6px, 0, 0); } }
+.pl-step-fwd { animation: pl-step-fwd 260ms var(--ease-out) 60ms both; }
+.pl-step-back { animation: pl-step-back 260ms var(--ease-out) 60ms both; }
+.pl-step-out-fwd { animation: pl-step-out-fwd 140ms var(--ease-accel) both; pointer-events: none; }
+.pl-step-out-back { animation: pl-step-out-back 140ms var(--ease-accel) both; pointer-events: none; }
+/* a leaving copy never replays its children's entrance */
+.pl-leaving * { animation: none !important; }
+/* list opening out: 18ms apart (animation.md §3) */
+.pl-stagger > * { animation: pl-rise 280ms var(--ease-out) both; }
+.pl-stagger > *:nth-child(2) { animation-delay: 18ms; } .pl-stagger > *:nth-child(3) { animation-delay: 36ms; }
+.pl-stagger > *:nth-child(4) { animation-delay: 54ms; } .pl-stagger > *:nth-child(5) { animation-delay: 72ms; }
+.pl-stagger > *:nth-child(6) { animation-delay: 90ms; } .pl-stagger > *:nth-child(7) { animation-delay: 108ms; }
+@keyframes pl-rise { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+
+/* ---------- chat box ---------- */
+@keyframes pl-pop { from { opacity: 0; transform: translate3d(0, 4px, 0) scale(0.94); } to { opacity: 1; transform: none; } }
+.pl-pop { animation: pl-pop 240ms var(--ease-out) both; transform-origin: left center; }
+.pl-chip { transition: background-color 160ms var(--ease-ui), opacity 160ms var(--ease-ui); }
+@media (hover: hover) { .pl-chip:hover { background: rgba(255,255,255,0.06); opacity: 1; } }
+.pl-menu-pos { animation: pl-menu-in 180ms var(--ease-out) both; transform-origin: 24px top; }
+@keyframes pl-menu-in { from { opacity: 0; transform: translate3d(0, -4px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+.pl-menu > div { cursor: pointer; transition: background-color 160ms var(--ease-ui); border-radius: 8px; }
+@media (hover: hover) { .pl-menu > div:hover { background: rgba(255,255,255,0.06); } }
+.pl-send { transition: opacity 200ms var(--ease-ui), transform 180ms var(--ease-ui); }
+.pl-send-ready { cursor: pointer; }
+@media (hover: hover) { .pl-send-ready:hover { transform: translate3d(0, -1px, 0); } }
+.pl-send-ready:active { transform: scale(0.96); }
+
+/* ---------- buttons (chrome stays quiet: 0.16–0.2s, opacity + a 1px or 2% move) ---------- */
+.pl-btn { position: relative; transition: transform 180ms var(--ease-ui), opacity 200ms var(--ease-ui), background-color 160ms var(--ease-ui); }
+/* hover = a white sheen layer fading in (opacity) instead of filter: brightness (repainted every frame) */
+.pl-btn::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #fff; opacity: 0; pointer-events: none; transition: opacity 160ms var(--ease-ui); }
+@media (hover: hover) { .pl-btn:hover::after { opacity: 0.06; } .pl-btn-light:hover::after { opacity: 0.5; } }
+.pl-btn:active { transform: scale(0.98); }
+.pl-btn[disabled] { opacity: 0.4; pointer-events: none; }
+
+/* ---------- stepper ---------- */
+.pl-node { transition: transform 240ms var(--ease-out); }
+.pl-node-fill { transition: opacity 240ms var(--ease-out); }
+.pl-node-current { animation: pl-node-pop 360ms var(--ease-out) both; }
+/* lands a hair past full size and settles (about a pixel on a 28px node) */
+@keyframes pl-node-pop { 0% { transform: scale(0.86); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.pl-halo { position: absolute; inset: -6px; border-radius: 999px; border: 1px solid rgba(79,209,255,0.5); animation: pl-halo 2.8s var(--ease-out) infinite; pointer-events: none; }
+@keyframes pl-halo { 0% { transform: scale(0.75); opacity: 0.9; } 100% { transform: scale(1.5); opacity: 0; } }
+.pl-check-draw { animation: pl-check 260ms 80ms var(--ease-out) both; }
+@keyframes pl-check { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+.pl-twinkle { animation: pl-twinkle 3.2s var(--ease-sway) infinite; }
+@keyframes pl-twinkle { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
+.pl-comet { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 999px; background: #a8ecff;
+  box-shadow: 0 0 6px 2px rgba(79,209,255,0.9), 0 0 16px 6px rgba(1,96,222,0.55); pointer-events: none; opacity: 0; }
+
+/* ---------- group + question rows ---------- */
+.pl-row { transition: background-color 160ms var(--ease-ui); cursor: pointer; }
+@media (hover: hover) { .pl-row:hover { background: rgba(255,255,255,0.04); } .pl-group-row:hover { background: rgba(255,255,255,0.07); } }
+.pl-group-row:focus-visible { background: rgba(255,255,255,0.07); }
+/* Checks.jsx: one SVG per checkbox, both states present, so on and off both animate */
+.pl-ck { overflow: visible; transition: transform 180ms var(--ease-ui); }
+.pl-row:active .pl-ck { transform: scale(0.88); }
+.pl-ck-on { transform-box: fill-box; transform-origin: center; opacity: 0; transform: scale(0.6); transition: opacity 120ms var(--ease-fade-in), transform 260ms var(--ease-pop-soft); }
+.pl-ck.is-on .pl-ck-on { opacity: 1; transform: scale(1); }
+.pl-ck-tick { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 100ms var(--ease-accel); }
+.pl-ck.is-on .pl-ck-tick { stroke-dashoffset: 0; transition: stroke-dashoffset 200ms 60ms var(--ease-out); }
+.pl-ck-off { transition: opacity 120ms var(--ease-ui), stroke 160ms var(--ease-ui); }
+.pl-ck.is-on .pl-ck-off { opacity: 0; }
+@media (hover: hover) { .pl-row:hover .pl-ck:not(.is-on) .pl-ck-off { stroke: rgba(255,255,255,0.48); } }
+.pl-check-on { animation: pl-check-on 280ms var(--ease-pop-soft) both; }
+@keyframes pl-check-on { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* AI field (Figma 3135:52965): glow 0 0 24 cyan 12% + drop 0 4 16 black 80%; focus brightens the glow on its own layer (opacity, not box-shadow) */
+.pl-ai-field { box-shadow: 0px 0px 24px 0px rgba(79,209,255,0.12), 0px 4px 16px 0px rgba(0,0,0,0.8); }
+.pl-ai-field::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 24px 0 rgba(79,209,255,0.14); opacity: 0; transition: opacity 200ms var(--ease-ui); pointer-events: none; }
+.pl-ai-field:focus-within::before { opacity: 1; }
+
+.pl-scroll { scrollbar-width: none; } .pl-scroll::-webkit-scrollbar { display: none; }
+.pl-count { display: inline-block; animation: pl-count 220ms var(--ease-out) both; }
+@keyframes pl-count { from { opacity: 0; transform: translate3d(0, -6px, 0); } to { opacity: 1; transform: none; } }
+
+/* ---------- living skies (compositor only) ---------- */
+/* twinkle groups: LivePixels.jsx mountTwinkle. Fixed keyframe, so it stays off the main thread. */
+.pl-twg { position: absolute; inset: 0; opacity: 0; will-change: opacity; animation: pl-twg 4.8s var(--ease-sway) infinite; }
+@keyframes pl-twg { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.pl-tw-dot { position: absolute; display: block; background: #fff; }
+/* Nov 22 (Rishabh): twinkles are plain white pixels everywhere, no blue halo */
+/* Start sky stars (Nov 22): white crisp pixels, no halos */
+.pl-px { position: absolute; width: 2px; height: 2px; background: #fff; }
+/* pixel sparkle: 4 crisp 2px arms around a bright star, flashing briefly now and then (opacity only) */
+.pl-px-arms { position: absolute; width: 2px; height: 2px; background: transparent;
+  box-shadow: 2px 0 rgba(255,255,255,0.55), -2px 0 rgba(255,255,255,0.55), 0 2px rgba(255,255,255,0.55), 0 -2px rgba(255,255,255,0.55), 4px 0 rgba(255,255,255,0.18), -4px 0 rgba(255,255,255,0.18), 0 4px rgba(255,255,255,0.18), 0 -4px rgba(255,255,255,0.18); }
+.pl-sparkle-g { opacity: 0; will-change: opacity; animation: pl-sparkle 7s var(--ease-sway) infinite both; }
+@keyframes pl-sparkle { 0%, 40%, 100% { opacity: 0; } 50% { opacity: 1; } 62% { opacity: 0; } }
+/* Start stars: 6 groups breathing between their Figma low and high (HeroAtmosphere.jsx) */
+.pl-star-g { animation: 5s var(--ease-sway) infinite both; }
+.pl-star-g-bright { animation-name: pl-star-bright; }
+.pl-star-g-mid { animation-name: pl-star-mid; }
+.pl-star-g-dim { animation-name: pl-star-dim; }
+@keyframes pl-star-bright { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+@keyframes pl-star-mid { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes pl-star-dim { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.9; } }
+.pl-sweep { position: absolute; top: 0; bottom: 0; left: 0; width: 60%; will-change: transform; animation: pl-sweep 11s var(--ease-settle) infinite; transform: translate3d(-100%, 0, 0); }
+@keyframes pl-sweep { 0% { transform: translate3d(-100%, 0, 0); } 70%, 100% { transform: translate3d(170%, 0, 0); } }
+
+/* ---------- running ---------- */
+.pl-spin { animation: pl-spin 1.1s linear infinite; }
+@keyframes pl-spin { to { transform: rotate(360deg); } }
+.pl-breathe { animation: pl-breathe 3.6s var(--ease-sway) infinite; }
+@keyframes pl-breathe { 0%,100% { opacity: 0.8; } 50% { opacity: 1; } }
+
+/* ---------- study report shell (Overview / Data / Follow-ups / Report) ---------- */
+/* tab body swap: the new body rises 6px and fades in (no exit needed, the old one is gone in the same frame) */
+.pl-tab-in { animation: pl-tab-in 240ms var(--ease-out) both; }
+@keyframes pl-tab-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.pl-crumb { animation: pl-fade-in 180ms var(--ease-ui) both; }
+.pl-more-in { animation: pl-more-in 180ms var(--ease-out) both; transform-origin: calc(100% - 12px) top; }
+.pl-more-out { animation: pl-more-out 120ms var(--ease-accel) both; transform-origin: calc(100% - 12px) top; pointer-events: none; }
+@keyframes pl-more-in { from { opacity: 0; transform: translate3d(0, -4px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes pl-more-out { to { opacity: 0; transform: scale(0.98); } }
+/* large layouts never re-lay out the report while scrolling: its body is contained */
+.pl-report-body { contain: layout style; }
+/* screen index (Shift+/): the Figma cover's "click any screen name to go straight to it" */
+.pl-index-in { animation: pl-index-in 220ms var(--ease-out) both; }
+@keyframes pl-index-in { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.985); } to { opacity: 1; transform: none; } }
+.pl-scrim-in { animation: pl-fade-in 200ms var(--ease-ui) both; }
+
+/* loops pause when their screen is leaving or the tab is hidden (animation.md §5.7) */
+[data-off] *, html.pl-hidden * { animation-play-state: paused !important; }
+
+/* reduced motion: show where things end up, no getting there; loops stop */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  .pl-twg, .pl-sweep, .pl-halo, .pl-comet { display: none !important; }
+}
+
+/* ---------- Chart reveal (src/components/reveal.js) ----------
+   An element with one of these classes waits in its start pose until it scrolls into view (data-in), then
+   plays once. transform + opacity only. Stagger with style={{'--i': n}} (40ms steps).
+   pl-rv-fade  block / caption / legend: rises 6px and fades in
+   pl-rv-bar   horizontal bar fill: grows from its left edge (put it on the FILL, not the track)
+   pl-rv-barr  same, grows from the right edge
+   pl-rv-col   vertical column / tank: grows up from its base
+   pl-rv-pop   dot, marker, pill, tick: small scale-in
+   pl-rv-ring  ring / donut / arc: turns in 24deg and scales from 0.92 while fading in
+   pl-rv-mark  a "you are here" tick or lead marker: slides in 8px from the left, later than its bar */
+.pl-rv-fade, .pl-rv-bar, .pl-rv-barr, .pl-rv-col, .pl-rv-pop, .pl-rv-ring, .pl-rv-mark {
+  --rv-d: calc(var(--i, 0) * 40ms);
+}
+.pl-rv-fade { opacity: 0; transform: translate3d(0, 6px, 0); }
+.pl-rv-bar { transform: scaleX(0); transform-origin: left center; }
+.pl-rv-barr { transform: scaleX(0); transform-origin: right center; }
+.pl-rv-col { transform: scaleY(0); transform-origin: center bottom; }
+.pl-rv-pop { opacity: 0; transform: scale(0.6); }
+.pl-rv-ring { opacity: 0; transform: rotate(-24deg) scale(0.92); }
+.pl-rv-mark { opacity: 0; transform: translate3d(-8px, 0, 0); }
+.pl-rv-fade[data-in] { animation: pl-rv-fade 520ms var(--ease-out) var(--rv-d) both; }
+.pl-rv-bar[data-in], .pl-rv-barr[data-in] { animation: pl-rv-bar 900ms var(--ease-reveal) calc(var(--rv-d) + 80ms) both; }
+.pl-rv-col[data-in] { animation: pl-rv-col 900ms var(--ease-reveal) calc(var(--rv-d) + 80ms) both; }
+.pl-rv-pop[data-in] { animation: pl-rv-pop 420ms var(--ease-pop-soft) calc(var(--rv-d) + 200ms) both; }
+.pl-rv-ring[data-in] { animation: pl-rv-ring 1100ms var(--ease-reveal) var(--rv-d) both; }
+.pl-rv-mark[data-in] { animation: pl-rv-mark 480ms var(--ease-out) calc(var(--rv-d) + 520ms) both; }
+@keyframes pl-rv-fade { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+@keyframes pl-rv-bar { from { transform: scaleX(0); } to { transform: none; } }
+@keyframes pl-rv-col { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes pl-rv-pop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes pl-rv-ring { from { opacity: 0; transform: rotate(-24deg) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes pl-rv-mark { from { opacity: 0; transform: translate3d(-8px, 0, 0); } to { opacity: 1; transform: none; } }
+/* no IntersectionObserver or reduced motion: show the end state */
+html.pl-rv-off [class*="pl-rv-"] { opacity: 1 !important; transform: none !important; animation: none !important; }
+
+/* ---------- Data hover: quiet answers to the pointer (160–200ms, colour/opacity, 1px at most) ----------
+   pl-hov-row   a chart row: soft white wash on hover
+   pl-hov-dim   a group of siblings (e.g. donut slices, legend rows, columns): hovering one dims the others
+   pl-hov-lift  a card: 1px lift + border brightens */
+.pl-hov-row { transition: background-color 160ms var(--ease-ui); border-radius: 8px; }
+.pl-hov-row:hover { background-color: rgba(255,255,255,0.03); }
+.pl-hov-dim > * { transition: opacity 200ms var(--ease-ui); }
+.pl-hov-dim:hover > *:not(:hover) { opacity: 0.45; }
+.pl-hov-lift { transition: transform 200ms var(--ease-ui), border-color 200ms var(--ease-ui); }
+.pl-hov-lift:hover { transform: translate3d(0, -1px, 0); border-color: rgba(255,255,255,0.14); }

@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Chart" clip-path="url(#clip0_0_1354)">
+<path id="Shape" d="M11 6C11 8.76142 8.76142 11 6 11C3.23858 11 1 8.76142 1 6C1 3.23858 3.23858 1 6 1C8.76142 1 11 3.23858 11 6Z" stroke-width="1.28571" stroke="#9E9E9E"/>
+<path id="Shape_2" d="M6 8V5" stroke-width="1.28571" stroke-linecap="round" stroke="#9E9E9E"/>
+<path id="Shape_3" d="M6.5 5C6.77614 5 7 4.77614 7 4.5C7 4.22386 6.77614 4 6.5 4C6.22386 4 6 4.22386 6 4.5C6 4.77614 6.22386 5 6.5 5Z" fill="#9E9E9E"/>
+</g>
+<defs>
+<clipPath id="clip0_0_1354">
+<rect width="12" height="12" fill="white"/>
+</clipPath>
+</defs>
+</svg>

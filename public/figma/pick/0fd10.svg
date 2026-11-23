@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Linear / Business, Statistic / Graph Up" clip-path="url(#clip0_0_273)">
+<path id="Vector" d="M8 14.6667C4.8573 14.6667 3.28595 14.6667 2.30964 13.6904C1.33333 12.714 1.33333 11.1427 1.33333 8C1.33333 4.8573 1.33333 3.28595 2.30964 2.30964C3.28595 1.33333 4.8573 1.33333 8 1.33333C11.1427 1.33333 12.714 1.33333 13.6904 2.30964C14.6667 3.28595 14.6667 4.8573 14.6667 8C14.6667 11.1427 14.6667 12.714 13.6904 13.6904C12.714 14.6667 11.1427 14.6667 8 14.6667Z" stroke="#9E9E9E"/>
+<path id="Vector_2" d="M4.66667 9.33333L6.19526 7.80474C6.45561 7.54439 6.87772 7.54439 7.13807 7.80474L8.19526 8.86193C8.45561 9.12228 8.87772 9.12228 9.13807 8.86193L11.3333 6.66667M9.66667 6.66667H11.3333V8.33333" stroke-linecap="round" stroke-linejoin="round" stroke="#9E9E9E"/>
+</g>
+<defs>
+<clipPath id="clip0_0_273">
+<rect width="16" height="16" fill="white"/>
+</clipPath>
+</defs>
+</svg>

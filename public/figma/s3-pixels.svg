@@ -1,0 +1,6 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="90" height="26" viewBox="0 0 90 26" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="step pixels">
+<path id="pixels / far" d="M0 0H2V2H0V0ZM8 8H10V10H8V8ZM16 8H18V10H16V8ZM24 8H26V10H24V8ZM32 16H34V18H32V16ZM48 24H50V26H48V24ZM72 24H74V26H72V24ZM80 24H82V26H80V24ZM88 24H90V26H88V24Z" fill="#5EABFF" fill-opacity="0.24"/>
+<path id="pixels / near" d="M32 8H34V10H32V8ZM40 8H42V10H40V8ZM80 16H82V18H80V16Z" fill="#4FD1FF" fill-opacity="0.4"/>
+</g>
+</svg>

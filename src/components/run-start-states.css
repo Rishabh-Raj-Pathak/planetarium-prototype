@@ -1,0 +1,49 @@
+/* Error and interruption states for Start (Composer) and Running.
+   Figma: 3087:52550 invalid file, 3087:53658 left off, 3087:54090 stop popover,
+   3087:53312 stopped early, 3087:53490 one group couldn't answer.
+   Motion: transform/opacity only, tokens from index.css, exits shorter than entrances,
+   fixed keyframe values (no var() inside @keyframes). */
+
+/* ---------- Stop run popover: grows from the Stop run button (bottom-left), interruptible transitions ---------- */
+.pl-pop-anchor {
+  transform-origin: 24px bottom;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0) scale(0.97);
+  visibility: hidden;
+  pointer-events: none;
+  /* closing: shorter, accelerating; visibility flips after the fade */
+  transition: opacity 140ms var(--ease-accel), transform 140ms var(--ease-accel), visibility 0s linear 140ms;
+}
+.pl-pop-anchor.is-open {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 0s;
+}
+
+/* red destructive button: same sheen + press as .pl-btn */
+.pl-btn-danger { background: rgba(255, 92, 92, 0.14); }
+
+/* ---------- stopped / failed: status and steps settle in ---------- */
+.pl-state-in { animation: pl-state-in 220ms var(--ease-out) both; }
+@keyframes pl-state-in { from { opacity: 0; transform: translate3d(0, 4px, 0); } to { opacity: 1; transform: none; } }
+.pl-stop-icon { animation: pl-stop-icon 260ms var(--ease-pop-soft) both; }
+@keyframes pl-stop-icon { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+
+/* ---------- Composer: invalid file ---------- */
+.pl-err-layer { opacity: 0; transition: opacity 200ms var(--ease-ui); pointer-events: none; }
+.pl-err-layer.is-on { opacity: 1; }
+.pl-file-chip { transition: border-color 160ms var(--ease-ui), background-color 160ms var(--ease-ui); }
+
+/* ---------- Composer: left-off notice ---------- */
+.pl-resume-in { animation: pl-resume-in 240ms var(--ease-out) 60ms both; }
+@keyframes pl-resume-in { from { opacity: 0; transform: translate3d(0, 4px, 0); } to { opacity: 1; transform: none; } }
+.pl-resume-out { animation: pl-resume-out 140ms var(--ease-accel) both; pointer-events: none; }
+@keyframes pl-resume-out { to { opacity: 0; transform: translate3d(0, -4px, 0); } }
+.pl-link { transition: color 160ms var(--ease-ui), opacity 160ms var(--ease-ui); }
+@media (hover: hover) {
+  .pl-link-muted:hover { color: #fff; }
+  .pl-link-strong:hover { opacity: 0.8; }
+}
+.pl-link:focus-visible { outline: 1px solid rgba(94, 171, 255, 0.6); outline-offset: 2px; border-radius: 4px; }

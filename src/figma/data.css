@@ -1,0 +1,37 @@
+/* Study Data tab (StudyData.jsx): Nov 22 restyle helpers */
+/* 2px squares on a 4px pitch, white 7% (the empty part of a pixel bar) */
+.pl-dots4 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Crect width='2' height='2' fill='white' fill-opacity='0.07'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 4px 4px;
+}
+
+/* Who would not sign up: the age stage panel (Figma 3236:17, was a 986px SVG; CSS so it stays fluid) */
+.pl-age-stage {
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.035), rgba(255,255,255,0.01)) padding-box,
+    linear-gradient(#131313, #131313) padding-box,
+    linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03)) border-box;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -2px 8px rgba(0,0,0,0.35);
+}
+/* 2px squares on a 16px pitch, 6% fading to 2.5% top to bottom */
+.pl-dots16 {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='2' height='2' fill='white'/%3E%3C/svg%3E");
+  background-size: 16px 16px;
+  opacity: 0.06;
+  -webkit-mask-image: linear-gradient(180deg, #000, rgba(0,0,0,0.42));
+  mask-image: linear-gradient(180deg, #000, rgba(0,0,0,0.42));
+}
+/* Everyone 64% dotted rule: 2px dash, 4px gap, white 40% */
+.pl-dash-h {
+  background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.4) 0 2px, transparent 2px 6px);
+  background-position: 5px 0;
+}
+
+/* Study inputs: the start-screen pixel sky, continuous across the cards (Figma 3255:89, baked to webp) */
+.pl-input-sky { background: url("/figma/data/1daf8.webp") repeat-x 0 0 / 986px 132px; }
+.pl-star-bright { background: #d6e9ff; box-shadow: 0 0 8px 1px rgba(94,171,255,0.9); }
+.pl-star-mid { background: rgba(214,233,255,0.8); box-shadow: 0 0 4px 0 rgba(94,171,255,0.6); }
+.pl-star-dim { background: rgba(94,171,255,0.5); }

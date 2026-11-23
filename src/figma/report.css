@@ -1,0 +1,10 @@
+/* Report tab: contents rail scroll-spy (StudyReport.jsx). Colours are the Figma rail values:
+   active chapter = surface/3 wash + primary text (3087:36429), others = secondary text. */
+.rp-ch { cursor: pointer; transition: background-color 180ms var(--ease-ui); border-radius: 10px; }
+.rp-ch > p:last-child { transition: color 180ms var(--ease-ui); }
+.rp-ch:hover { background-color: rgba(255, 255, 255, 0.03); }
+.rp-ch[data-active] { background-color: var(--surface\/3, rgba(255, 255, 255, 0.06)); }
+.rp-ch[data-active] > p:last-child { color: var(--text\/primary, #fff); }
+.rp-sub { cursor: pointer; }
+.rp-sub > p { transition: color 180ms var(--ease-ui); }
+.rp-sub:hover > p, .rp-sub[data-active] > p { color: var(--text\/secondary, rgba(255, 255, 255, 0.85)); }

@@ -1,0 +1,25 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="222" height="212.264" viewBox="0 0 222 212.264" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Ellipse no" filter="url(#filter0_dd_0_618)">
+<path d="M192 96.2642C192 110.75 188.554 125.001 181.981 137.695C175.408 150.389 165.922 161.114 154.402 168.876C142.882 176.638 129.703 181.185 116.086 182.094C102.469 183.004 88.857 180.247 76.5119 174.079C64.1668 167.912 53.4891 158.533 45.4696 146.814C37.4502 135.094 32.3487 121.414 30.6387 107.043C28.9287 92.6712 30.6656 78.0739 35.6881 64.6054C40.7107 51.1369 48.8561 39.2336 59.3687 30L80.0212 56.5057C73.7137 62.0458 68.8264 69.1878 65.8129 77.2689C62.7994 85.35 61.7572 94.1084 62.7832 102.731C63.8092 111.354 66.8701 119.562 71.6818 126.594C76.4935 133.625 82.9001 139.253 90.3071 142.953C97.7142 146.654 105.882 148.308 114.052 147.762C122.222 147.217 130.129 144.489 137.041 139.831C143.953 135.174 149.645 128.739 153.589 121.123C157.532 113.506 159.6 104.956 159.6 96.2642H192Z" fill="url(#paint0_linear_0_618)"/>
+</g>
+<defs>
+<filter id="filter0_dd_0_618" x="4.39997e-07" y="0" width="222" height="212.264" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="7"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.6 0 0 0 0 0.329 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_618"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="15"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 0.6 0 0 0 0 0.329 0 0 0 0.2 0"/>
+<feBlend mode="normal" in2="effect1_dropShadow_0_618" result="effect2_dropShadow_0_618"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect2_dropShadow_0_618" result="shape"/>
+</filter>
+<linearGradient id="paint0_linear_0_618" x1="30" y1="96.2642" x2="192" y2="96.2642" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFC766"/>
+<stop offset="1" stop-color="#FF9954"/>
+</linearGradient>
+</defs>
+</svg>

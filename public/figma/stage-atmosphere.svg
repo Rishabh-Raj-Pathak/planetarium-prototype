@@ -1,0 +1,103 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="892" height="792" viewBox="0 0 892 792" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="stage-atmosphere">
+<g clip-path="url(#clip0_0_4)">
+<rect id="top wash" opacity="0.56" width="892" height="440" fill="url(#paint0_linear_0_4)"/>
+<g id="corner glow left" opacity="0.5" filter="url(#filter0_f_0_4)">
+<ellipse cx="40" rx="160" ry="170" fill="url(#paint1_radial_0_4)"/>
+</g>
+<g id="corner glow right" opacity="0.5" filter="url(#filter1_f_0_4)">
+<ellipse cx="860" cy="10" rx="160" ry="180" fill="url(#paint2_radial_0_4)"/>
+</g>
+<g id="side glow right" opacity="0.5" filter="url(#filter2_f_0_4)">
+<ellipse cx="900" cy="220" rx="100" ry="280" fill="url(#paint3_radial_0_4)"/>
+</g>
+<g id="aqua hot spot" opacity="0.5" filter="url(#filter3_f_0_4)">
+<ellipse cx="400" rx="200" ry="56" fill="url(#paint4_radial_0_4)" fill-opacity="0.6"/>
+</g>
+<g id="teal hot spot" opacity="0.5" filter="url(#filter4_f_0_4)">
+<ellipse cx="720" rx="120" ry="44" fill="url(#paint5_radial_0_4)" fill-opacity="0.6"/>
+</g>
+<mask id="stroke0_0_4" fill="white">
+<path d="M0 0H880C886.627 0 892 5.37258 892 12V780C892 786.627 886.627 792 880 792H0V0Z"/>
+</mask>
+<path id="edge light" opacity="0.7" d="M0 0H880C886.627 0 892 5.37258 892 12V780C892 786.627 886.627 792 880 792H0V0Z" stroke="url(#paint6_linear_0_4)" mask="url(#stroke0_0_4)"/>
+<g id="edge highlight" opacity="0.7" filter="url(#filter5_f_0_4)">
+<rect x="96" width="700" height="2" fill="url(#paint7_linear_0_4)"/>
+</g>
+</g>
+</g>
+<defs>
+<filter id="filter0_f_0_4" x="-168" y="-218" width="416" height="436" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="24" result="effect1_foregroundBlur_0_4"/>
+</filter>
+<filter id="filter1_f_0_4" x="652" y="-218" width="416" height="456" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="24" result="effect1_foregroundBlur_0_4"/>
+</filter>
+<filter id="filter2_f_0_4" x="752" y="-108" width="296" height="656" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="24" result="effect1_foregroundBlur_0_4"/>
+</filter>
+<filter id="filter3_f_0_4" x="176" y="-80" width="448" height="160" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="12" result="effect1_foregroundBlur_0_4"/>
+</filter>
+<filter id="filter4_f_0_4" x="576" y="-68" width="288" height="136" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="12" result="effect1_foregroundBlur_0_4"/>
+</filter>
+<filter id="filter5_f_0_4" x="94" y="-2" width="704" height="6" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="1" result="effect1_foregroundBlur_0_4"/>
+</filter>
+<linearGradient id="paint0_linear_0_4" x1="446" y1="0" x2="446" y2="440" gradientUnits="userSpaceOnUse">
+<stop stop-color="#0160DE" stop-opacity="0.28"/>
+<stop offset="0.45" stop-color="#0160DE" stop-opacity="0.06"/>
+<stop offset="1" stop-color="#0160DE" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="paint1_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(40) scale(160 170)">
+<stop stop-color="#0160DE" stop-opacity="0.9"/>
+<stop offset="0.5" stop-color="#0160DE" stop-opacity="0.3"/>
+<stop offset="1" stop-color="#0160DE" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint2_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(860 10) scale(160 180)">
+<stop stop-color="#0160DE" stop-opacity="0.9"/>
+<stop offset="0.5" stop-color="#0160DE" stop-opacity="0.3"/>
+<stop offset="1" stop-color="#0160DE" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint3_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(900 220) scale(100 280)">
+<stop stop-color="#0160DE" stop-opacity="0.56"/>
+<stop offset="0.5" stop-color="#0160DE" stop-opacity="0.16"/>
+<stop offset="1" stop-color="#0160DE" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint4_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(400) scale(200 56)">
+<stop stop-color="#064DAB"/>
+<stop offset="1" stop-color="#4FD1FF" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint5_radial_0_4" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(720) scale(120 44)">
+<stop stop-color="#064AA6"/>
+<stop offset="1" stop-color="#174572"/>
+</radialGradient>
+<linearGradient id="paint6_linear_0_4" x1="446" y1="0" x2="446" y2="792" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5EABFF" stop-opacity="0.32"/>
+<stop offset="0.14" stop-color="#5EABFF" stop-opacity="0.14"/>
+<stop offset="0.4" stop-color="#5EABFF" stop-opacity="0"/>
+</linearGradient>
+<linearGradient id="paint7_linear_0_4" x1="96" y1="1" x2="796" y2="1" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5EABFF" stop-opacity="0"/>
+<stop offset="0.35" stop-color="#5EABFF" stop-opacity="0.24"/>
+<stop offset="0.7" stop-color="#5EABFF" stop-opacity="0.32"/>
+<stop offset="1" stop-color="#5EABFF" stop-opacity="0"/>
+</linearGradient>
+<clipPath id="clip0_0_4">
+<path d="M0 0H880C886.627 0 892 5.37258 892 12V780C892 786.627 886.627 792 880 792H0V0Z" fill="white"/>
+</clipPath>
+</defs>
+</svg>

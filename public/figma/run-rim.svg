@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="641" height="521" viewBox="0 0 641 521" fill="none" xmlns="http://www.w3.org/2000/svg">
+<ellipse id="Rim" cx="320.5" cy="260.5" rx="320" ry="260" stroke="url(#paint0_linear_0_234)"/>
+<defs>
+<linearGradient id="paint0_linear_0_234" x1="320.5" y1="0.5" x2="320.5" y2="520.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7FE0FF" stop-opacity="0.68"/>
+<stop offset="0.06" stop-color="#4FD1FF" stop-opacity="0.54"/>
+<stop offset="0.14" stop-color="#0160DE" stop-opacity="0.34"/>
+<stop offset="0.25" stop-color="#0160DE" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

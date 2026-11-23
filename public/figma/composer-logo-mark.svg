@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Logo mark">
+<rect width="36" height="36" rx="8" fill="url(#paint0_linear_0_34)"/>
+<path id="Mark" d="M21 9C24.3137 9 27 11.6863 27 15V21C27 24.3137 24.3137 27 21 27H15C11.6863 27 9 24.3137 9 21V15C9 11.6863 11.6863 9 15 9H21ZM22.2422 13.7568C21.0704 12.5858 18.2218 13.536 15.8789 15.8789C13.5361 18.2218 12.5858 21.0704 13.7568 22.2422C14.9284 23.4137 17.778 22.4642 20.1211 20.1211C22.4642 17.7779 23.4138 14.9284 22.2422 13.7568Z" fill="#D9D9D9"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_34" x1="0" y1="0" x2="25.7143" y2="25.7143" gradientUnits="userSpaceOnUse">
+<stop stop-color="#8C171F"/>
+<stop offset="1" stop-color="#45080D"/>
+</linearGradient>
+</defs>
+</svg>

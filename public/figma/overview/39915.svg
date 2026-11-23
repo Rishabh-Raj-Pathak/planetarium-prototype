@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="466.055" height="230.568" viewBox="0 0 466.055 230.568" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="floor">
+<path id="floor-grid" d="M27.0546 188L131.055 132M27.0546 160L131.055 216M53.0546 202L157.055 146M53.0546 146L157.055 202M79.0546 216L183.055 160M79.0546 132L183.055 188M1.05463 174L105.055 118L209.055 174L105.055 230L1.05463 174Z" stroke-linecap="round" stroke="url(#paint0_radial_0_71)"/>
+<path id="floor-sheen" d="M53.0546 146V202H157.055V146H53.0546Z" fill="url(#paint1_radial_0_71)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_71" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(105.055 174) scale(104 56)">
+<stop stop-color="white" stop-opacity="0.09"/>
+<stop offset="0.55" stop-color="white" stop-opacity="0.03"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="paint1_radial_0_71" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(105.055 174) scale(52 28)">
+<stop stop-color="white" stop-opacity="0.035"/>
+<stop offset="1" stop-color="white" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

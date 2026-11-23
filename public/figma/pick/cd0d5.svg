@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Stepper / Circular" clip-path="url(#clip0_0_295)">
+<path id="Step 1" d="M11.921 2.092C13.718 2.85183 15.1482 4.282 15.908 6.079" stroke-width="3" stroke-linecap="round" stroke="white" stroke-opacity="0.85"/>
+<path id="Step 2" d="M15.908 11.921C15.1482 13.718 13.718 15.1482 11.921 15.908" stroke-width="3" stroke-linecap="round" stroke="white" stroke-opacity="0.15"/>
+<path id="Step 3" d="M6.079 15.908C4.282 15.1482 2.85183 13.718 2.092 11.921" stroke-width="3" stroke-linecap="round" stroke="white" stroke-opacity="0.15"/>
+<path id="Step 4" d="M2.092 6.079C2.85183 4.282 4.282 2.85183 6.079 2.092" stroke-width="3" stroke-linecap="round" stroke="white" stroke-opacity="0.15"/>
+</g>
+<defs>
+<clipPath id="clip0_0_295">
+<rect width="18" height="18" fill="white"/>
+</clipPath>
+</defs>
+</svg>

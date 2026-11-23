@@ -1,0 +1,9 @@
+{
+ "empty": "bg-[rgba(255,255,255,0.04)] border border-[var(--border\\/subtle,rgba(255,255,255,0.04))] border-solid content-stretch drop-shadow-[0px_4.889px_4.889px_rgba(0,0,0,0.08),0px_2.444px_2.444px_rgba(0,0,0,0.12),0px_1.222px_1.222px_rgba(0,0,0,0.16),0px_344px_48px_rgba(0,0,0,0),0px_220px_44px_rgba(0,0,0,0.02),0px_124px_37px_rgba(0,0,0,0.08),0px_55px_27.5px_rgba(0,0,0,0.13),0px_14px_15px_rgba(0,0,0,0.15)] flex flex-col gap-[24px] items-start pb-[12px] pt-[16px] px-[16px] relative rounded-[20px] shrink-0 w-full",
+ "attached": "border border-[var(--border\\/subtle,rgba(255,255,255,0.04))] border-solid content-stretch drop-shadow-[0px_4.889px_4.889px_rgba(0,0,0,0.08),0px_2.444px_2.444px_rgba(0,0,0,0.12),0px_1.222px_1.222px_rgba(0,0,0,0.16),0px_344px_48px_rgba(0,0,0,0),0px_220px_44px_rgba(0,0,0,0.02),0px_124px_37px_rgba(0,0,0,0.08),0px_55px_27.5px_rgba(0,0,0,0.13),0px_14px_15px_rgba(0,0,0,0.15)] flex flex-col gap-[24px] items-start pb-[12px] pt-[16px] px-[16px] relative rounded-[20px] shrink-0 w-full",
+ "noteIcon": "\"/figma/added/b8667.svg\"",
+ "clip": "\"/figma/start/e8e0b.svg\"",
+ "down": "\"/figma/start/8e63c.svg\"",
+ "up": "\"/figma/start/cdb20.svg\"",
+ "logo": "\"/figma/added/c0b4f.svg\""
+}

@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="38" height="14" viewBox="0 0 38 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path id="lit-dots" d="M0 12H2V14H0V12ZM4 4H6V6H4V4ZM4 8H6V10H4V8ZM8 4H10V6H8V4ZM8 8H10V10H8V8ZM8 12H10V14H8V12ZM12 12H14V14H12V12ZM16 0H18V2H16V0ZM16 4H18V6H16V4ZM16 8H18V10H16V8ZM20 0H22V2H20V0ZM20 4H22V6H20V4ZM20 8H22V10H20V8ZM20 12H22V14H20V12ZM24 0H26V2H24V0ZM24 4H26V6H24V4ZM24 8H26V10H24V8ZM24 12H26V14H24V12ZM28 0H30V2H28V0ZM28 4H30V6H28V4ZM28 8H30V10H28V8ZM28 12H30V14H28V12ZM32 0H34V2H32V0ZM32 4H34V6H32V4ZM32 8H34V10H32V8ZM36 0H38V2H36V0ZM36 4H38V6H36V4ZM36 8H38V10H36V8ZM36 12H38V14H36V12Z" fill="url(#paint0_linear_0_33)"/>
+<defs>
+<linearGradient id="paint0_linear_0_33" x1="0" y1="7" x2="38" y2="7" gradientUnits="userSpaceOnUse">
+<stop stop-color="white" stop-opacity="0.04"/>
+<stop offset="0.6" stop-color="white" stop-opacity="0.18"/>
+<stop offset="1" stop-color="white" stop-opacity="0.6"/>
+</linearGradient>
+</defs>
+</svg>
