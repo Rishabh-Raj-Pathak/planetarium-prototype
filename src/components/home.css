@@ -1,6 +1,8 @@
 /* Landing page, Figma 77:643 (hero exploration 6). All values copied from the frame. */
 
-.hm-root { position: absolute; inset: 0; overflow: hidden; background: #0e0e0e; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; }
+/* Sid, Nov 23: hovers felt lightning fast, "you're in space". Every hover change eases in over ~half a second;
+   only press feedback (scale on :active) stays quick, it answers a finger. */
+.hm-root { --hm-hover: 520ms cubic-bezier(0.25, 0.1, 0.25, 1); position: absolute; inset: 0; overflow: hidden; background: #0e0e0e; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; }
 .hm-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
 .hm-art { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; max-width: none; pointer-events: none; user-select: none; }
 
@@ -8,11 +10,11 @@
 
 /* ---- test sources 92:25 ---- */
 .hm-source { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 48px; background: none; border: 0; padding: 0; cursor: pointer; }
-.hm-node { position: relative; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 8px 12px rgba(0,0,0,0.4); transition: border-color 160ms var(--ease-ui); }
+.hm-node { position: relative; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 8px 12px rgba(0,0,0,0.4); transition: border-color var(--hm-hover); }
 .hm-node img { width: 20px; height: 20px; }
 .hm-node-cyan { background: linear-gradient(180deg, rgba(46,200,255,0.1) 0%, rgba(46,200,255,0) 60%), #17171a; }
 .hm-node-violet { background: linear-gradient(180deg, rgba(178,45,255,0.1) 0%, rgba(178,45,255,0) 60%), #17171a; }
-.hm-source-label { font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; transition: color 160ms var(--ease-ui); }
+.hm-source-label { font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; transition: color var(--hm-hover); }
 @media (hover: hover) { .hm-source:hover .hm-node { border-color: rgba(255,255,255,0.28); } .hm-source:hover .hm-source-label { color: #fff; } }
 .hm-source.is-on .hm-node { border-color: rgba(255,255,255,0.32); }
 .hm-source.is-on .hm-source-label { color: #fff; }
@@ -27,19 +29,29 @@
 .hm-avatar { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(14,14,14,0.72); box-shadow: inset 0 0 0 1px rgba(134,197,255,0.4); }
 .hm-avatar img { display: block; border-radius: 50%; }
 
-/* ---- nav 77:912 ---- */
-.hm-nav { position: absolute; left: 160px; top: 16px; width: 1120px; height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 24px; border-radius: 28px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 8px 24px rgba(0,0,0,0.32); }
-.hm-nav-left { display: flex; align-items: center; gap: 48px; }
+/* ---- nav 145:1697 (product panel recipe: dark base + top sheen, lit bottom stroke, aurora edge light) ----
+   Figma's 12px backdrop blur is left out: the motion guard bans live blurs, and the nav sits on still sky. */
+.hm-nav { position: absolute; left: 160px; top: 16px; width: 1120px; height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 24px; border-radius: 28px; border: 1px solid transparent; background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 60%), rgba(17,17,20,0.72); box-shadow: 0 8px 24px rgba(0,0,0,0.32); }
+.hm-nav::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 50%, rgba(124,131,255,0.28) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+/* nav atmosphere 148:20: all three layers share Figma's wash-fade mask (clear above 30%, full at the bottom edge) */
+.hm-nav-atmos { position: absolute; inset: -1px; border-radius: 28px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 30%, #000 100%); mask-image: linear-gradient(180deg, transparent 30%, #000 100%); }
+.hm-nav-wash { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(46,200,255,0.02) 0%, rgba(46,200,255,0.12) 22%, rgba(1,96,222,0.16) 50%, rgba(178,45,255,0.12) 78%, rgba(178,45,255,0.02) 100%); }
+.hm-nav-edge { position: absolute; left: 56px; right: 56px; bottom: 0; height: 1px; background: linear-gradient(90deg, rgba(46,200,255,0) 0%, rgba(46,200,255,0.5) 22%, rgba(168,180,255,0.6) 50%, rgba(178,45,255,0.5) 78%, rgba(178,45,255,0) 100%); }
+.hm-nav-bloom { position: absolute; left: 120px; right: 120px; bottom: 0; height: 4px; filter: blur(2px); background: linear-gradient(90deg, rgba(46,200,255,0) 0%, rgba(46,200,255,0.28) 25%, rgba(124,131,255,0.32) 50%, rgba(178,45,255,0.28) 75%, rgba(178,45,255,0) 100%); }
+.hm-nav-left { position: relative; display: flex; align-items: center; gap: 48px; }
 .hm-logo { display: flex; align-items: center; gap: 8px; }
 .hm-logo img { width: 24px; height: 24px; }
 .hm-logo span { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.36px; color: #fff; }
 .hm-links { display: flex; gap: 32px; }
-.hm-links a { font-size: 14px; line-height: 20px; color: #9e9e9e; text-decoration: none; transition: color 160ms var(--ease-ui); }
+.hm-links a { font-size: 14px; line-height: 20px; color: #9e9e9e; text-decoration: none; transition: color var(--hm-hover); }
 @media (hover: hover) { .hm-links a:hover { color: #fff; } .hm-signin:hover { color: #fff; } }
-.hm-nav-right { display: flex; align-items: center; gap: 20px; }
-.hm-signin { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.85); transition: color 160ms var(--ease-ui); }
-.hm-demo { cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; padding: 6px 14px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
-.hm-rim-catch { position: absolute; left: calc(50% - 201px); top: -1px; width: 400px; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.4) 50%, rgba(255,255,255,0)); pointer-events: none; }
+.hm-nav-right { position: relative; display: flex; align-items: center; gap: 20px; }
+.hm-signin { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.85); transition: color var(--hm-hover); }
+/* Book a demo 145:1712 = the product primary CTA (2468:33055) */
+.hm-demo { position: relative; isolation: isolate; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; padding: 6px 14px; border-radius: 16px; border: 1.5px solid rgba(127,224,255,0.9); background: linear-gradient(181.47deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%); box-shadow: 0 0 1px #000, 0 4px 4px rgba(0,0,0,0.4), inset 0 8px 14px rgba(29,159,214,0.5), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 2px 6px rgba(255,255,255,0.55); }
+.hm-demo::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(80% 100% at 50% 0%, rgba(255,255,255,0.16), rgba(255,255,255,0)); opacity: 0; transition: opacity var(--hm-hover); pointer-events: none; }
+@media (hover: hover) { .hm-demo:hover::after { opacity: 1; } }
+.hm-rim-catch { position: absolute; left: calc(50% - 201px); top: -1px; width: 400px; height: 1px; filter: blur(0.5px); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.4) 50%, rgba(255,255,255,0)); pointer-events: none; }
 
 /* ---- bezel 77:929 ---- */
 .hm-bezel { position: absolute; left: 348px; top: 380px; width: 744px; height: 192px; border-radius: 32px; background: rgba(255,255,255,0.025); pointer-events: none; }
@@ -47,18 +59,22 @@
 
 /* ---- hero ctn 77:930 ---- */
 .hm-hero { position: absolute; left: 240px; top: 136px; width: 960px; display: flex; flex-direction: column; align-items: center; }
-.hm-pill { position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 10px; height: 32px; box-sizing: border-box; padding: 4px 12px 4px 4px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font: inherit; font-size: 13px; line-height: 20px; color: #fff; white-space: nowrap; cursor: pointer; transition: border-color 200ms var(--ease-ui), background-color 200ms var(--ease-ui); }
-.hm-pill-tag { padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); font-weight: 500; transition: background-color 200ms var(--ease-ui); }
-.hm-offer { color: #9e9e9e; transition: color 200ms var(--ease-ui); }
-.hm-pill-arrow { width: 12px; height: 12px; flex: none; rotate: -90deg; transition: translate 280ms var(--ease-out); }
+.hm-pill { position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 10px; height: 32px; box-sizing: border-box; padding: 4px 12px 4px 4px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font: inherit; font-size: 14px; line-height: 20px; color: #fff; white-space: nowrap; cursor: pointer; transition: border-color var(--hm-hover), background-color var(--hm-hover); }
+.hm-pill-more { display: flex; align-items: center; gap: 4px; }
+.hm-offer, .hm-credits { display: flex; align-items: center; gap: 4px; }
+.hm-credits img { width: 14px; height: 14px; flex: none; }
+.hm-credits-n { color: #fff; }
+.hm-pill-tag { padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); font-weight: 500; transition: background-color var(--hm-hover); }
+.hm-offer-text { color: #9e9e9e; transition: color var(--hm-hover); }
+.hm-pill-arrow { width: 12px; height: 12px; flex: none; rotate: -90deg; transition: translate var(--hm-hover); }
 /* hover (animation.md §1.13, §3): an instant small answer (a sheen crossing once), then the quiet chrome change */
 .hm-pill-sheen { position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 56%; pointer-events: none; opacity: 0; transform: translate3d(-110%, 0, 0); background: linear-gradient(100deg, rgba(150,200,255,0) 0%, rgba(150,200,255,0.10) 45%, rgba(200,180,255,0.10) 55%, rgba(200,180,255,0) 100%); }
 @media (hover: hover) {
   .hm-pill:hover { border-color: rgba(255,255,255,0.18); background-color: rgba(255,255,255,0.06); }
   .hm-pill:hover .hm-pill-tag { background-color: rgba(255,255,255,0.12); }
-  .hm-pill:hover .hm-offer { color: #fff; }
+  .hm-pill:hover .hm-offer-text { color: #fff; }
   .hm-pill:hover .hm-pill-arrow { translate: 2px 0; } /* translate, not transform: transform would run in the rotated frame */
-  .hm-pill:hover .hm-pill-sheen { animation: hm-sheen 900ms var(--ease-out) both; }
+  .hm-pill:hover .hm-pill-sheen { animation: hm-sheen 1600ms var(--ease-sway) both; }
 }
 .hm-pill:active { transform: scale(0.98); transition: transform 180ms var(--ease-ui); }
 @keyframes hm-sheen { 0% { opacity: 0; transform: translate3d(-110%, 0, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate3d(200%, 0, 0); } }
@@ -98,7 +114,7 @@
 @keyframes hm-face-in { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
 .hm-aud-label { display: flex; align-items: baseline; gap: 4px; font-size: 13px; line-height: 20px; white-space: nowrap; }
 .hm-aud-groups { color: #fff; font-weight: 500; }
-.hm-pick { display: flex; align-items: center; gap: 6px; width: 102px; font-size: 13px; line-height: 20px; color: #9e9e9e; white-space: nowrap; transition: color 160ms var(--ease-ui); }
+.hm-pick { display: flex; align-items: center; gap: 6px; width: 102px; font-size: 13px; line-height: 20px; color: #9e9e9e; white-space: nowrap; transition: color var(--hm-hover); }
 .hm-pick img { width: 12px; height: 12px; }
 @media (hover: hover) { .hm-audience:hover .hm-pick { color: #fff; } }
 
@@ -118,18 +134,28 @@
 .hm-fstem { display: block; width: 1px; height: 16px; background: linear-gradient(180deg, rgba(var(--c),0.6), rgba(var(--c),0.05)); }
 
 /* where someone passes into the box */
-.hm-glint { position: absolute; width: 180px; transform-origin: 50% 50%; height: 24px; border-radius: 50%; opacity: 0; background: radial-gradient(closest-side, rgba(225,236,255,0.5), rgba(120,170,255,0.16) 55%, rgba(120,170,255,0)); }
+/* where someone passes into the box: a bright hair on the bottom border, a bloom only below it */
+.hm-edge { position: absolute; width: 0; height: 0; opacity: 0; pointer-events: none; }
+.hm-edge-line { position: absolute; left: -110px; top: -0.5px; width: 220px; height: 1px; background: linear-gradient(90deg, rgba(160,210,255,0), rgba(225,238,255,0.9) 50%, rgba(160,210,255,0)); }
+.hm-edge-bloom { position: absolute; left: -100px; top: 0; width: 200px; height: 18px; background: radial-gradient(50% 100% at 50% 0, rgba(150,190,255,0.32), rgba(120,170,255,0.1) 50%, rgba(120,170,255,0)); }
+
+/* focus light (homeAura.js): soft lights riding the border, behind the box so only the edge and outside glow */
+.hm-box { isolation: isolate; }
+.hm-aura { position: absolute; inset: -1px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 260ms cubic-bezier(0.4, 0, 1, 1); }
+.hm-aura.is-on { opacity: 1; transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hm-aura::before { content: ''; position: absolute; inset: 0; border-radius: 21px; box-shadow: 0 0 0 1px rgba(150,190,255,0.10), 0 0 28px rgba(94,140,255,0.08); }
+.hm-aura-light { position: absolute; left: 0; top: 0; translate: -50% -50%; border-radius: 50%; will-change: transform; }
 
 /* the light under the box breathes, slowly */
 .hm-entry { animation: hm-breathe 6s var(--ease-sway, cubic-bezier(0.37, 0, 0.63, 1)) infinite alternate; }
 @keyframes hm-breathe { from { opacity: 0.82; } to { opacity: 1; } }
 
 /* ---- prompt box: small answers ---- */
-.hm-box, .hm-bezel::before { transition: border-color 220ms var(--ease-ui), opacity 220ms var(--ease-ui); }
+.hm-box, .hm-bezel::before { transition: border-color var(--hm-hover), opacity var(--hm-hover); }
 .hm-box.is-focus { border-color: rgba(255,255,255,0.24); }
-.hm-bezel { transition: background-color 240ms var(--ease-ui); }
+.hm-bezel { transition: background-color var(--hm-hover); }
 .hm-bezel.is-focus { background: rgba(255,255,255,0.04); }
-.hm-type img { transition: transform 200ms var(--ease-out); }
+.hm-type img { transition: transform 360ms var(--ease-out); }
 .hm-type.is-open img { transform: rotate(180deg); }
 .hm-swap { display: inline-block; animation: hm-swap 240ms var(--ease-out) both; }
 @keyframes hm-swap { from { opacity: 0; transform: translate3d(0, 4px, 0); } to { opacity: 1; transform: none; } }
@@ -138,12 +164,12 @@
   .hm-audience:hover .hm-pick img { transform: translate3d(0,1px,0); }
   .hm-attach:hover, .hm-type:hover { border-color: rgba(255,255,255,0.16); }
 }
-.hm-send img { transition: transform 200ms var(--ease-out); }
-.hm-pick img { transition: transform 200ms var(--ease-out); }
-.hm-attach, .hm-type { transition: border-color 160ms var(--ease-ui), transform 180ms var(--ease-ui); }
-.hm-node img { transition: opacity 160ms var(--ease-ui); }
+.hm-send img { transition: transform var(--hm-hover); }
+.hm-pick img { transition: transform var(--hm-hover); }
+.hm-attach, .hm-type { transition: border-color var(--hm-hover), transform 180ms var(--ease-ui); }
+.hm-node img { transition: opacity var(--hm-hover); }
 .hm-source:active .hm-node { transform: scale(0.96); }
-.hm-node { transition: border-color 160ms var(--ease-ui), transform 180ms var(--ease-ui), background-color 160ms var(--ease-ui); }
+.hm-node { transition: border-color var(--hm-hover), transform 180ms var(--ease-ui), background-color var(--hm-hover); }
 .hm-box.is-sending { border-color: rgba(127,224,255,0.4); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -152,7 +178,7 @@
 }
 
 /* type menu: drop the export's baked hover/selected rows, mark the chosen test (Figma surface/3) */
-.hm-menu .pl-menu > div { background: transparent; }
+.hm-menu .pl-menu > div { background: transparent; transition: background-color var(--hm-hover); }
 .hm-menu .pl-menu > div > div:nth-child(3) { display: none; }
 .hm-menu .pl-menu > div.is-sel { background: rgba(255,255,255,0.06); }
 @media (hover: hover) { .hm-menu .pl-menu > div:not(.is-sel):hover { background: rgba(255,255,255,0.04); } }
@@ -211,15 +237,11 @@
 
 .hm-pulse { position: absolute; overflow: visible; pointer-events: none; }
 
-/* the sky drifts sideways in one direction: each layer slides one screen-width and its copy (one width to the left)
-   takes over, so the loop never shows a seam. Percent keyframes = fixed values (no var(), stays on the compositor). */
-.hm-drift { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.hm-drift-copy { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.hm-drift-prev { left: -100%; }
-.hm-drift-near { animation: hm-drift 110s linear infinite; } /* ~13 px/s at 1440 */
-.hm-drift-far { animation: hm-drift 220s linear infinite; } /* half speed behind: depth without 3D */
-@keyframes hm-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(100%, 0, 0); } }
-@media (prefers-reduced-motion: reduce) { .hm-drift { animation: none; } }
+/* Sid, Nov 23: the sky no longer drifts one way. Stars float in small groups, each on its own slow random path
+   (Web Animations with fixed keyframes, see Stars in Home.jsx), and the whole sky leans away from the pointer a
+   little (near layer more than far: depth). Both layers only ever move by transform. */
+.hm-par { position: absolute; inset: 0; will-change: transform; }
+.hm-float { position: absolute; inset: 0; }
 
 /* group labels 113:491: a pill under the person, in the same tilted plane; tint by side of the stream */
 .hm-flier { overflow: visible; }

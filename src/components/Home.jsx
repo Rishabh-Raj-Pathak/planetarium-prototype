@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow } from './homeFlow.js'
+import { startAura } from './homeAura.js'
 import './home.css'
 
 /* Landing page: Figma "hero exploration 6" (Planetarium - Website INTERNAL, 4niVRUV3fHhFLSLKdkE3Nt, node 77:643).
@@ -61,11 +62,17 @@ const skyY = (L, y) => (y < 548 ? L.yTop + y * L.kTop : L.ay + (y - 548) * L.sy)
 const starColor = (x, w) => (x < w / 2 ? '214,240,255' : '230,224,255')
 function seeded(n) { let a = n >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 
-/* The sky drifts slowly sideways in one direction, as two flat layers: the Figma stars, and a fainter, slower layer
-   behind them that keeps the sky evenly starry edge to edge. Each layer holds two copies side by side and slides one
-   screen-width, so the loop is seamless. Compositor only: one transform animation per layer, fixed keyframes.
-   Bright stars twinkle (their own tiny layers); lit ones carry the Figma glow (2px dot, 8px blur at 75%). */
-function Stars({ L }) {
+/* The sky (Sid, Nov 23: stars a touch brighter, no single drift direction, a small answer to the cursor).
+   Two layers: the Figma stars, and a fainter filler layer behind them that keeps the sky evenly starry edge to edge.
+   Each layer is split into 6 groups; every group floats on its own slow random loop (3 waypoints, 70-120 s,
+   eased), so neighbouring stars wander apart in different directions and nothing marches one way. The far layer
+   moves less: depth without 3D. The pointer tilts the whole sky a few px the other way (see Home: parallax).
+   Compositor only: transform animations with fixed keyframes. Bright stars twinkle on their own tiny layers;
+   lit ones carry the Figma glow (2px dot, 8px blur at 75%). */
+const GROUPS_N = 6
+const BRIGHT = 1.25 // all star opacities, vs. Figma (Sid: "ever so slightly brighter")
+
+function Stars({ L, nearRef, farRef }) {
   const { near, far } = useMemo(() => {
     const w = L.w
     const near = [
@@ -78,30 +85,60 @@ function Stars({ L }) {
     const far = Array.from({ length: n }, () => [rnd() * w, rnd() * (L.ay + 40), 0.12 + rnd() * 0.14, 0])
     return { near, far }
   }, [L])
-  const dot = ([x, y, o, kind], i, key) => {
+
+  // each group floats on its own path, from a random point in its loop
+  const hostRef = useRef(null)
+  useEffect(() => {
+    const host = hostRef.current
+    if (!host || still()) return
+    const rnd = seeded(29)
+    const anims = []
+    host.querySelectorAll('.hm-float').forEach((el) => {
+      const amp = el.dataset.layer === 'far' ? 18 : 40
+      const pts = [0, 1, 2].map(() => {
+        const a = rnd() * Math.PI * 2, r = amp * (0.5 + rnd() * 0.5)
+        return `translate3d(${(Math.cos(a) * r).toFixed(1)}px, ${(Math.sin(a) * r * 0.7).toFixed(1)}px, 0)`
+      })
+      const ease = 'cubic-bezier(0.37, 0, 0.63, 1)'
+      const anim = el.animate(
+        [{ transform: 'translate3d(0,0,0)', easing: ease }, { transform: pts[0], easing: ease }, { transform: pts[1], easing: ease }, { transform: pts[2], easing: ease }, { transform: 'translate3d(0,0,0)' }],
+        { duration: (70 + rnd() * 50) * 1000, iterations: Infinity },
+      )
+      anim.currentTime = rnd() * anim.effect.getTiming().duration
+      anims.push(anim)
+    })
+    const onVis = () => anims.forEach((x) => (document.hidden ? x.pause() : x.play()))
+    document.addEventListener('visibilitychange', onVis)
+    return () => { document.removeEventListener('visibilitychange', onVis); anims.forEach((x) => x.cancel()) }
+  }, [near, far])
+
+  const dot = ([x, y, o, kind], i) => {
     const c = starColor(x, L.w)
     const el = (
       <i
-        key={key}
+        key={i}
         className="hm-star"
-        style={{ left: x, top: y, opacity: o, background: `rgb(${c})`, boxShadow: kind === 2 ? `0 0 8px rgba(${c},0.75)` : undefined }}
+        style={{ left: x, top: y, opacity: Math.min(1, o * BRIGHT), background: `rgb(${c})`, boxShadow: kind === 2 ? `0 0 8px rgba(${c},0.8)` : undefined }}
       />
     )
     if (kind === 0) return el
     return (
-      <span key={`t${key}`} className={`hm-tw hm-tw${i % 4}`} style={{ animationDelay: `${-((i * 1.37) % 7).toFixed(2)}s` }}>{el}</span>
+      <span key={`t${i}`} className={`hm-tw hm-tw${i % 4}`} style={{ animationDelay: `${-((i * 1.37) % 7).toFixed(2)}s` }}>{el}</span>
     )
   }
-  const layer = (list, cls) => (
-    <div className={`hm-drift ${cls}`}>
-      <div className="hm-drift-copy">{list.map((s, i) => dot(s, i, `a${i}`))}</div>
-      <div className="hm-drift-copy hm-drift-prev">{list.map((s, i) => dot(s, i, `b${i}`))}</div>
+  const layer = (list, name, ref) => (
+    <div ref={ref} className="hm-par">
+      {Array.from({ length: GROUPS_N }, (_, gi) => (
+        <div key={gi} className="hm-float" data-layer={name}>
+          {list.map((st, i) => (i % GROUPS_N === gi ? dot(st, i) : null))}
+        </div>
+      ))}
     </div>
   )
   return (
-    <div className="hm-stars" aria-hidden>
-      {layer(far, 'hm-drift-far')}
-      {layer(near, 'hm-drift-near')}
+    <div ref={hostRef} className="hm-stars" aria-hidden>
+      {layer(far, 'far', farRef)}
+      {layer(near, 'near', nearRef)}
     </div>
   )
 }
@@ -125,7 +162,13 @@ export default function Home({ onSignIn }) {
   const streamsRef = useRef(null)
   const tracesRef = useRef(null)
   const glintsRef = useRef(null)
+  const boxRef = useRef(null)
+  const auraRef = useRef(null)
   const flowRef = useRef(null)
+  const starsNearRef = useRef(null)
+  const starsFarRef = useRef(null)
+  // where the pointer is, in sky px; read by the stream light (homeFlow.js) and the star parallax
+  const pointer = useRef({ x: 0, y: 0, on: false }).current
   const [L, setL] = useState(null) // layout + sky mapping
   const [flowKey, setFlowKey] = useState('')
   const [text, setText] = useState(() => (still() ? EXAMPLES.Website : ''))
@@ -215,7 +258,9 @@ export default function Home({ onSignIn }) {
       streams: streamsRef.current,
       traces: Lref.current.mode === 'desk' ? tracesRef.current : null,
       glints: glintsRef.current,
+      box: () => boxRef.current, // the border light finds the box's real bottom edge when it fires
       geo: () => Lref.current,
+      pointer,
       frozen: still(),
       onArrive: (src) => {
         // a group that reached the box joins the face pile, at most every 3.2 s so the bar stays calm
@@ -228,6 +273,47 @@ export default function Home({ onSignIn }) {
     flowRef.current = flow
     return () => { flow.stop(); flowRef.current = null }
   }, [flowKey])
+
+  // Sid, Nov 23: the sky answers the cursor, slightly. The stars lean a few px away from the pointer (near 14,
+  // far 6), eased slowly so it feels like drifting, not tracking. The loop only runs while the sky is catching up.
+  useEffect(() => {
+    const root = wrapRef.current
+    if (!root || still()) return
+    let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0
+    const step = () => {
+      raf = 0
+      cx += (tx - cx) * 0.045
+      cy += (ty - cy) * 0.045
+      const n = starsNearRef.current, f = starsFarRef.current
+      if (n) n.style.transform = `translate3d(${(cx * -14).toFixed(2)}px, ${(cy * -10).toFixed(2)}px, 0)`
+      if (f) f.style.transform = `translate3d(${(cx * -6).toFixed(2)}px, ${(cy * -4).toFixed(2)}px, 0)`
+      if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.0015) raf = requestAnimationFrame(step)
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(step) }
+    const onMove = (e) => {
+      const r = root.getBoundingClientRect()
+      pointer.x = e.clientX - r.left
+      pointer.y = e.clientY - r.top + root.scrollTop
+      pointer.on = e.pointerType !== 'touch'
+      tx = Math.max(-1, Math.min(1, (e.clientX - r.left) / (r.width / 2) - 1))
+      ty = Math.max(-1, Math.min(1, (e.clientY - r.top) / (r.height / 2) - 1))
+      kick()
+    }
+    const onLeave = () => { pointer.on = false; tx = 0; ty = 0; kick() }
+    root.addEventListener('pointermove', onMove, { passive: true })
+    root.addEventListener('pointerleave', onLeave)
+    return () => { root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerleave', onLeave); cancelAnimationFrame(raf) }
+  }, [pointer])
+
+  // focus light around the box border (homeAura.js). The page focuses the box itself on load, so the light waits
+  // for the person: a click into the box, or their first key. Built then, released after it fades.
+  const [engaged, setEngaged] = useState(false)
+  useEffect(() => { if (!focused) setEngaged(false) }, [focused])
+  useEffect(() => {
+    if (!engaged || !auraRef.current) return
+    const aura = startAura(auraRef.current, { still: still() })
+    return () => aura.stop()
+  }, [engaged])
 
   // typing: erase 16 ms a character, pause 140 ms, type 30 ms ±22 ms (animation.md §3). Interruptible.
   const typeTo = useCallback(async (target, { delay = 0 } = {}) => {
@@ -337,6 +423,7 @@ export default function Home({ onSignIn }) {
   }
 
   const onKeyDown = (e) => {
+    if (!engaged && !e.metaKey && !e.ctrlKey) setEngaged(true)
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); return }
     // the example is a suggestion: the first real key replaces it
     if (!authored.current && (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -349,6 +436,12 @@ export default function Home({ onSignIn }) {
   const nav = (
     // the nav stays pinned 16px from the top while the hero moves down with extra height (Figma 1920)
     <nav className={`hm-nav ${L?.navWide ? 'is-wide' : ''}`} style={L?.mode === 'desk' ? { top: 16 - L.y0 / L.s } : undefined}>
+      {/* nav atmosphere 148:20: the hero aurora caught on the nav's bottom edge */}
+      <div className="hm-nav-atmos" aria-hidden>
+        <div className="hm-nav-wash" />
+        <div className="hm-nav-bloom" />
+        <div className="hm-nav-edge" />
+      </div>
       <div className="hm-nav-left">
         <div className="hm-logo">
           <img alt="" src="/home/icons/planetarium-mark.svg" />
@@ -370,12 +463,21 @@ export default function Home({ onSignIn }) {
 
   const heroText = (
     <>
-      {/* Sid, Nov 23: fewer words, and it should answer the pointer. One offer, the arrow says it leads somewhere. */}
+      {/* first test pill 145:1717: tag, then the offer + credits and the arrow as one 4px-gap group */}
       <button type="button" className="hm-pill" onClick={onSignIn}>
         <span className="hm-pill-sheen" aria-hidden />
         <span className="hm-pill-tag">First test free</span>
-        <span className="hm-offer">Up to 30 visitors</span>
-        <img alt="" className="hm-pill-arrow" src="/home/icons/arrow.svg" />
+        <span className="hm-pill-more">
+          <span className="hm-offer">
+            <span className="hm-offer-text">Up to 30 visitors or</span>
+            <span className="hm-credits">
+              <img alt="" src="/home/icons/credits.svg" />
+              <span className="hm-credits-n">10,000</span>
+              <span className="hm-offer-text">credits</span>
+            </span>
+          </span>
+          <img alt="" className="hm-pill-arrow" src="/home/icons/arrow.svg" />
+        </span>
       </button>
       <h1 className="hm-headline">Customer research in minutes</h1>
       <p className="hm-subhead">
@@ -385,7 +487,8 @@ export default function Home({ onSignIn }) {
   )
 
   const box = (
-    <div className={`hm-box ${focused ? 'is-focus' : ''} ${sending ? 'is-sending' : ''}`}>
+    <div ref={boxRef} className={`hm-box ${focused ? 'is-focus' : ''} ${sending ? 'is-sending' : ''}`} onPointerDown={() => setEngaged(true)}>
+      <div ref={auraRef} className="hm-aura" aria-hidden />
       <div className="hm-input" onPointerDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); inputRef.current?.focus() } }}>
         <textarea
           ref={inputRef}
@@ -473,21 +576,23 @@ export default function Home({ onSignIn }) {
   const skyBack = L && (
     <div className="hm-sky" style={{ height: L.pageH }} aria-hidden>
       <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={{ transform: `translate(${(L.ax - 720 * L.s).toFixed(2)}px, ${L.yTop.toFixed(2)}px) scale(${L.s.toFixed(5)})`, ...(L.yTop > 0 ? { maskImage: 'linear-gradient(180deg, transparent 0, #000 140px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 140px)' } : null) }} />
-      <Stars L={L} />
+      <Stars L={L} nearRef={starsNearRef} farRef={starsFarRef} />
       <img alt="" className="hm-art hm-skyart" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
       <div ref={streamsRef} className="hm-layer hm-live" />
       <div ref={peopleRef} className="hm-layer hm-live" />
-    </div>
-  )
-  // in front of the box: the light it lets out underneath, and where people pass in
-  const skyFront = L && (
-    <div className="hm-sky hm-sky-front" style={{ height: L.pageH }} aria-hidden>
+      {/* the light the box lets out underneath. It sits behind the box, its bright line moved onto the bottom border
+          (Figma's line is 2.5px inside it), so the light shows on the edge and below it, never inside the box */}
       <img
         alt=""
         className="hm-art hm-skyart hm-entry"
         src="/home/entry.webp"
-        style={{ transform: `translate(${(L.ax - 720 * L.size).toFixed(2)}px, ${(L.ay - 548 * L.size).toFixed(2)}px) scale(${L.size.toFixed(5)})` }}
+        style={{ transform: `translate(${(L.ax - 720 * L.size).toFixed(2)}px, ${(L.ay - 545.5 * L.size).toFixed(2)}px) scale(${L.size.toFixed(5)})` }}
       />
+    </div>
+  )
+  // in front of the box: where people pass in, a light running along its bottom border
+  const skyFront = L && (
+    <div className="hm-sky hm-sky-front" style={{ height: L.pageH }} aria-hidden>
       <div ref={glintsRef} className="hm-layer hm-live" />
     </div>
   )

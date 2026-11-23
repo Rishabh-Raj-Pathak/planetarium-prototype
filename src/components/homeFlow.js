@@ -197,7 +197,7 @@ function flow(host, d, { c, core, dur, len, layers, ease, opacity, offset = 0, t
 }
 
 // ---- the engine ----
-export function startHomeFlow({ people, streams, traces, glints, geo, frozen = false, onArrive }) {
+export function startHomeFlow({ people, streams, traces, glints, box, geo, pointer = null, frozen = false, onArrive }) {
   const live = new Set()
   const timers = new Set()
   let dead = false
@@ -252,20 +252,32 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
     if (p) { const pa = p.animate(pill, opts); pa.currentTime = offset * opts.duration; track(pa) }
   }
 
-  // a soft light where someone passes into the box
+  // where someone passes into the box, its bottom border catches the light: a bright hair on the edge itself that
+  // spreads sideways and fades, with a soft bloom only below it. Never inside the box (Rishabh, Nov 23).
   const glint = (x) => {
     const now = performance.now()
-    if (now - lastGlint < 450 || hidden()) return
+    const b = box?.()
+    if (now - lastGlint < 450 || hidden() || !b) return
     lastGlint = now
-    const el = document.createElement('div')
-    el.className = 'hm-glint'
-    el.style.left = `${x - 90}px`
-    el.style.top = `${g.ay - 12}px`
-    glints.appendChild(el)
+    const host = glints.getBoundingClientRect(), r = b.getBoundingClientRect()
     const k = g.size
+    const edge = r.bottom - host.top - 0.5 // the border's centre line
+    const lo = r.left - host.left + 48 * k, hi = r.right - host.left - 48 * k // stay off the rounded corners
+    const cx = clamp(x, lo, hi)
+    const el = document.createElement('div')
+    el.className = 'hm-edge'
+    el.style.left = `${cx.toFixed(1)}px`
+    el.style.top = `${edge.toFixed(1)}px`
+    el.innerHTML = '<i class="hm-edge-line"></i><i class="hm-edge-bloom"></i>'
+    glints.appendChild(el)
+    // the light lands on the edge (quick), then runs out along it and lets go (slow): animation.md §1.5, §3 sheen
     track(el.animate(
-      [{ opacity: 0, transform: `scale(${0.5 * k},${k})` }, { opacity: 1, transform: `scale(${k},${k})`, offset: 0.3 }, { opacity: 0, transform: `scale(${1.25 * k},${k})` }],
-      { duration: 1100, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      [
+        { opacity: 0, transform: `scale(${0.35 * k},${k})` },
+        { opacity: 1, transform: `scale(${0.9 * k},${k})`, offset: 0.22, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+        { opacity: 0, transform: `scale(${1.6 * k},${k})` },
+      ],
+      { duration: 1400, easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)' },
     ), el)
   }
 
@@ -293,7 +305,7 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
   const pulseLoop = (k) => { firePulse(k); later(() => pulseLoop(k), rand(4200, 7800)) }
 
   // every strand lives: crisp threads, each carrying light up into the box (Sid, Nov 23)
-  const strands = streams ? startStrands(streams, g, map, frozen) : null
+  const strands = streams ? startStrands(streams, g, map, frozen, pointer) : null
 
   // start: the field is already full (people mid-journey); never an empty first frame.
   // Faces are decoded first, so nobody ever rises as an empty circle.
@@ -350,7 +362,7 @@ function strandList() {
   return out
 }
 
-function startStrands(host, g, map, frozen) {
+function startStrands(host, g, map, frozen, pointer) {
   const dpr = Math.min(2, window.devicePixelRatio || 1)
   const top = Math.floor(g.ay)
   const W = Math.ceil(g.w), H = Math.max(1, Math.ceil((g.pageH || g.h) - top))
@@ -412,9 +424,11 @@ function startStrands(host, g, map, frozen) {
   }
 
   // each strand's light runs on its own clock, so they never march in step
+  // Sid, Nov 23: the light ran up "way too fast". Each run now takes ~5.5-8 s (was 2.6-3.8 s) and starts again
+  // sooner, so the field stays as full while every light moves at about half the speed.
   const reroll = (s, first) => {
-    s.dur = rand(2.6, 3.8) * clamp(s.total / (520 * k), 0.8, 1.25)
-    s.period = s.dur + rand(0.3, 1.6)
+    s.dur = rand(5.6, 7.6) * clamp(s.total / (520 * k), 0.8, 1.25)
+    s.period = s.dur + rand(0.2, 1.1)
     s.amp = s.main ? rand(0.4, 0.85) : rand(0.2, 0.5)
     s.len = rand(200, 320) * k
     if (first) s.t = Math.random() * s.period
@@ -443,16 +457,49 @@ function startStrands(host, g, map, frozen) {
   const drain = 40 * k
   const wk = Math.max(1, k)
 
+  /* Sid, Nov 23: make the streams feel alive. The threads near the pointer catch its light: every thread passing
+     within R of the cursor brightens there, fading with distance (one radial gradient, all lit runs in one path,
+     two strokes). It eases in and out (lensA), so it reads as light gathering, not a spotlight snapping on. */
+  const R = 150 * Math.max(0.8, k)
+  let lensA = 0, lx = -1e4, ly = -1e4
+  const drawLens = () => {
+    if (lensA < 0.01) return
+    const R2 = R * R
+    ctx.beginPath()
+    let any = false
+    for (const s of strands) {
+      let open = false
+      for (let i = 0; i < s.n; i += 2) {
+        const dx = s.xs[i] - lx, dy = s.ys[i] - ly
+        if (dx * dx + dy * dy < R2) {
+          if (!open) { ctx.moveTo(s.xs[i], s.ys[i]); open = true; any = true } else ctx.lineTo(s.xs[i], s.ys[i])
+        } else open = false
+      }
+    }
+    if (!any) return
+    const gr = ctx.createRadialGradient(lx, ly, 0, lx, ly, R)
+    gr.addColorStop(0, 'rgba(214,232,255,1)')
+    gr.addColorStop(0.45, 'rgba(160,190,255,0.45)')
+    gr.addColorStop(1, 'rgba(140,160,255,0)')
+    ctx.strokeStyle = gr
+    ctx.globalAlpha = 0.18 * lensA
+    ctx.lineWidth = 4 * wk
+    ctx.stroke()
+    ctx.globalAlpha = 0.5 * lensA
+    ctx.lineWidth = 1 * wk
+    ctx.stroke()
+  }
+
   let clock = 0
   const draw = () => {
     ctx.clearRect(0, 0, W, H)
     ctx.globalCompositeOperation = 'lighter'
     ctx.lineCap = 'round'
-    const sw = clock % 7
+    const sw = clock % 10 // the swell rolls out every 10 s
     for (const s of strands) {
       if (s.t >= s.dur) continue
       const u = s.t / s.dur
-      const head = (0.3 * u + 0.7 * u * u) * (s.total + s.len) // gathers speed as it's drawn in
+      const head = (0.45 * u + 0.55 * u * u) * (s.total + s.len) // gathers speed as it's drawn in, gently
       const ph = sw - s.reach * 1.6
       const swell = ph > 0 && ph < 1.4 ? 1 + 0.35 * Math.sin((Math.PI * ph) / 1.4) ** 2 : 1
       const amp = Math.min(1, s.amp * swell)
@@ -478,6 +525,7 @@ function startStrands(host, g, map, frozen) {
         ctx.stroke()
       }
     }
+    drawLens()
     ctx.globalAlpha = 1
     ctx.globalCompositeOperation = 'source-over'
   }
@@ -489,6 +537,15 @@ function startStrands(host, g, map, frozen) {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0 // a hitch pauses instead of jumping
     last = now
     clock += dt
+    if (pointer) { // the lens follows the pointer with a little lag, and fades with it
+      const want = pointer.on && pointer.y > top - R ? 1 : 0
+      lensA += (want - lensA) * Math.min(1, dt * 2.2)
+      if (want) {
+        const f = lensA < 0.02 ? 1 : Math.min(1, dt * 6)
+        lx += (pointer.x - lx) * f
+        ly += (pointer.y - top - ly) * f
+      }
+    }
     for (const s of strands) {
       s.t += dt
       if (s.t >= s.period) { s.t -= s.period; reroll(s, false) }
