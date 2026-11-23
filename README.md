@@ -3,6 +3,8 @@
 Vite + React + Tailwind CSS. Front-end build of the "Running a study" flow from Figma
 (file j9h7YayoqfWXmBG8ajtVg3, page "Study test (explorations)").
 
+Deployed on Vercel (Vite preset): `npm run build`, output `dist`.
+
 ```
 npm install
 npm run dev
