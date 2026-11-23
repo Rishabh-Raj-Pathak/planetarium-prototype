@@ -62,14 +62,14 @@ function mappedPath(P, map, extend = 0) {
 }
 
 // ---- 1. people ----
-// lanes per side: [xt, xb, carries a tag]; the right side mirrors the left around x 720.
-// Tags only on lanes far enough apart that two never collide.
-const LEFT_LANES = [[652, 268, true], [628, 24, false], [604, -280, true], [690, 500, false]]
+// lanes per side: [xt, xb, carries a label]; the right side mirrors the left around x 720.
+// Every person carries their group's label (an empty avatar says nothing, Rishabh Nov 23).
+const LEFT_LANES = [[652, 268, true], [628, 24, true], [604, -280, true], [690, 500, true]]
 const LANES = [
   ...LEFT_LANES.map(([xt, xb, tag]) => ({ side: 'left', P: streamCurve(xt, xb), tag })),
   ...LEFT_LANES.map(([xt, xb, tag]) => ({ side: 'right', P: streamCurve(1440 - xt, 1440 - xb), tag })),
 ]
-const LANE_ORDER = [0, 4, 1, 5, 3, 7, 2, 6] // alternate sides
+const LANE_ORDER = [0, 4, 2, 6, 3, 7, 1, 5] // alternate sides; back-to-back arrivals on one side take paths far apart
 
 // audience groups as Planetarium names them (setup list + live audiences)
 export const GROUPS = [
@@ -85,7 +85,7 @@ function flierFrames(at, lane, dur, g) {
   const n = Math.ceil(dur * RATE)
   const av = [], pill = []
   let endX = g.ax
-  const m = 150 * g.size // labels stay clear of the screen edges
+  const m = 16 * g.size // labels show right up to the screen edges (only a sliver of fade there)
   const turn = lane.tag ? (lane.side === 'left' ? 4 : -4) : 0
   for (let i = 0; i <= n; i++) {
     const t = i / n
@@ -99,7 +99,7 @@ function flierFrames(at, lane, dur, g) {
     av.push({ transform: `translate3d(${(x - BASE / 2).toFixed(2)}px,${(y - BASE / 2).toFixed(2)}px,0) scale(${k.toFixed(4)}) perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${turn}deg)`, opacity: clamp(op, 0, 1).toFixed(3) })
     if (lane.tag) {
       // the pill keeps a readable size while its person shrinks with distance, and fades before the crowded centre
-      const pOp = smooth(0.05, 0.14, t) * smooth(600, 670, dy) * smooth(m, m + 80 * g.size, x) * smooth(g.w - m, g.w - m - 80 * g.size, x)
+      const pOp = smooth(0, 0.07, t) * smooth(600, 670, dy) * smooth(m, m + 40 * g.size, x) * smooth(g.w - m, g.w - m - 40 * g.size, x) // arrives with its person
       const want = Math.max(k, 0.8 * Math.max(g.size, 0.7))
       pill.push({ transform: `translateX(-50%) scale(${(want / k).toFixed(4)})`, opacity: pOp.toFixed(3) }) // multiplies with the person's own fade
     }
@@ -224,11 +224,12 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
 
     const el = document.createElement('div')
     el.className = 'hm-flier'
+    el.style.zIndex = String(100000 - laneI) // people further along draw above the ones behind: a label is never covered by the next person rising
     el.innerHTML = `<img alt="" src="${face}" draggable="false">`
     el.style.opacity = '0'
     let p = null
     if (lane.tag) {
-      const inner = (li % 4) === 0 // lane 0 / 4 run nearer the centre
+      const inner = (li % 4) === 0 || (li % 4) === 3 // lanes 0 and 3 run nearer the centre: blue / indigo; outer ones cyan / violet
       const tint = lane.side === 'left' ? (inner ? 'blue' : 'cyan') : (inner ? 'indigo' : 'violet')
       p = document.createElement('div')
       p.className = `hm-fpill hm-fpill-${tint}`
@@ -266,7 +267,7 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
 
   const peopleLoop = () => {
     if (!hidden()) spawnPerson()
-    later(peopleLoop, rand(1250, 1550))
+    later(peopleLoop, rand(1500, 1800))
   }
 
   // light running up one thread: a chain of soft elongated glows on that thread's exact curve, each a beat behind
