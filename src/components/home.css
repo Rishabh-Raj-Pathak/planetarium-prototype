@@ -47,11 +47,22 @@
 
 /* ---- hero ctn 77:930 ---- */
 .hm-hero { position: absolute; left: 240px; top: 136px; width: 960px; display: flex; flex-direction: column; align-items: center; }
-.hm-pill { display: flex; align-items: center; gap: 10px; min-width: 354px; height: 32px; box-sizing: border-box; padding: 4px 12px 4px 4px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font-size: 13px; line-height: 20px; color: #fff; white-space: nowrap; }
-.hm-pill-tag { padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); font-weight: 500; }
-.hm-offer, .hm-credits { display: flex; align-items: center; gap: 4px; }
-.hm-credits img { width: 14px; height: 14px; }
-.hm-pill-arrow { width: 12px; height: 12px; transform: rotate(-90deg); flex: none; }
+.hm-pill { position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 10px; height: 32px; box-sizing: border-box; padding: 4px 12px 4px 4px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font: inherit; font-size: 13px; line-height: 20px; color: #fff; white-space: nowrap; cursor: pointer; transition: border-color 200ms var(--ease-ui), background-color 200ms var(--ease-ui); }
+.hm-pill-tag { padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); font-weight: 500; transition: background-color 200ms var(--ease-ui); }
+.hm-offer { color: #9e9e9e; transition: color 200ms var(--ease-ui); }
+.hm-pill-arrow { width: 12px; height: 12px; flex: none; rotate: -90deg; transition: translate 280ms var(--ease-out); }
+/* hover (animation.md §1.13, §3): an instant small answer (a sheen crossing once), then the quiet chrome change */
+.hm-pill-sheen { position: absolute; z-index: -1; top: 0; bottom: 0; left: 0; width: 56%; pointer-events: none; opacity: 0; transform: translate3d(-110%, 0, 0); background: linear-gradient(100deg, rgba(150,200,255,0) 0%, rgba(150,200,255,0.10) 45%, rgba(200,180,255,0.10) 55%, rgba(200,180,255,0) 100%); }
+@media (hover: hover) {
+  .hm-pill:hover { border-color: rgba(255,255,255,0.18); background-color: rgba(255,255,255,0.06); }
+  .hm-pill:hover .hm-pill-tag { background-color: rgba(255,255,255,0.12); }
+  .hm-pill:hover .hm-offer { color: #fff; }
+  .hm-pill:hover .hm-pill-arrow { translate: 2px 0; } /* translate, not transform: transform would run in the rotated frame */
+  .hm-pill:hover .hm-pill-sheen { animation: hm-sheen 900ms var(--ease-out) both; }
+}
+.hm-pill:active { transform: scale(0.98); transition: transform 180ms var(--ease-ui); }
+@keyframes hm-sheen { 0% { opacity: 0; transform: translate3d(-110%, 0, 0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate3d(200%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .hm-pill:hover .hm-pill-sheen { animation: none; } .hm-pill:hover .hm-pill-arrow { translate: none; } }
 .hm-headline { margin: 24px 0 0; font-size: 64px; line-height: 72px; font-weight: 400; letter-spacing: -2.56px; color: #fff; white-space: nowrap; }
 .hm-subhead { margin: 16px 0 0; width: 600px; font-size: 18px; line-height: 28px; color: #9e9e9e; text-align: center; }
 
@@ -166,8 +177,8 @@
 .hm-hero { pointer-events: none; }
 .hm-hero > * { pointer-events: auto; }
 
-/* stream light: one soft elongated glow; the engine chains 8 along the curve (no blur filter, a gradient only) */
-.hm-drop { position: absolute; left: 0; top: 0; margin: 0; translate: -50% -50%; border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--c), var(--a)), rgba(var(--c), 0)); }
+/* live strands (homeFlow.js startStrands): the threads, and the light running up them */
+.hm-strands { position: absolute; left: 0; pointer-events: none; }
 
 /* ================= full-bleed sky ================= */
 .hm-sky { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; pointer-events: none; }
@@ -194,7 +205,7 @@
 .is-phone .hm-box { margin-top: 0; width: 100%; }
 .is-phone .hm-input textarea { white-space: normal; overflow: hidden; }
 @media (max-width: 440px) {
-  .hm-offer-lead, .hm-aud-status, .hm-count { display: none; }
+  .hm-aud-status { display: none; }
   .is-phone .hm-demo { display: none; }
 }
 

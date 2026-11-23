@@ -77,6 +77,13 @@ export const GROUPS = [
   'Home cooking', 'Men 35–44', 'Gym culture', 'Skincare', 'Women 55+', 'Family life', 'Investing', 'Men 25–34',
 ]
 export const FACES = Array.from({ length: 20 }, (_, i) => `/home/people/p${i + 1}.webp`)
+// Decode every face once, up front, and keep the images alive so the browser keeps them decoded: a person created
+// later paints its face on the first frame instead of rising as an empty circle (Sid, Nov 23).
+const faceKeep = []
+const facesReady = typeof Image === 'undefined' ? Promise.resolve() : Promise.race([
+  Promise.all(FACES.map((src) => { const im = new Image(); im.src = src; faceKeep.push(im); return im.decode().catch(() => {}) })),
+  new Promise((r) => setTimeout(r, 2500)), // never hold the page on a slow network
+])
 const BASE = 52 // flier box; scaled with depth and the page
 
 // Figma 113:491: sizes 52 @y792, 44 @704, 40 @658, 36 @620 → 30 + 32·depth. Labelled people lie flatter
@@ -122,8 +129,6 @@ const THREADS = [
   [872.5, 1627.1, '212,166,255'], [888.7, 1708, '195,122,255'], [892.9, 1801.8, '215,161,255'], [899.7, 1861.9, '216,159,255'],
   [909.3, 1945.7, '202,112,255'], [924.9, 2061.4, '219,156,255'],
 ]
-// lights mostly on the threads that are on screen (the far ones only show their tips)
-const LIT_THREADS = THREADS.filter(([, xb]) => xb > -220 && xb < 1660)
 
 // ---- 3. trace pulses (Figma 92:6 / 92:7 paths, oriented source → box); floors reach the screen edge ----
 export const TRACES = {
@@ -204,7 +209,6 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
   const g = geo() // fixed for this run; the page restarts the engine when the layout changes
   const map = (x, y) => [g.ax + (x - 720) * g.sx, g.ay + (y - 548) * g.sy]
   const laneAt = LANES.map((l) => mappedPath(l.P, map, 40 * g.size))
-  const threadAt = new Map()
 
   const later = (fn, ms) => { const id = setTimeout(() => { timers.delete(id); if (!dead) fn() }, ms); timers.add(id); return id }
   const track = (anim, el, done) => {
@@ -225,7 +229,7 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
     const el = document.createElement('div')
     el.className = 'hm-flier'
     el.style.zIndex = String(100000 - laneI) // people further along draw above the ones behind: a label is never covered by the next person rising
-    el.innerHTML = `<img alt="" src="${face}" draggable="false">`
+    el.innerHTML = `<img alt="" src="${face}" draggable="false" decoding="sync">`
     el.style.opacity = '0'
     let p = null
     if (lane.tag) {
@@ -270,54 +274,6 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
     later(peopleLoop, rand(1500, 1800))
   }
 
-  // light running up one thread: a chain of soft elongated glows on that thread's exact curve, each a beat behind
-  // the one before, so it bends like liquid. Narrow, so it reads as the thread itself lighting up.
-  const RIBBON = 12
-  const spawnStream = (offset = 0) => {
-    const [xt, xb, c] = LIT_THREADS[Math.floor(Math.random() * LIT_THREADS.length)]
-    const key = `${xt}|${xb}`
-    if (!threadAt.has(key)) threadAt.set(key, mappedPath(threadCurve(xt, xb), map))
-    const at = threadAt.get(key)
-    const total = at.total
-    const right = xb > 720
-    const core = right ? '222,208,255' : '200,232,255'
-    const peak = rand(0.75, 1)
-    const dur = rand(3.8, 5.6)
-    const L = rand(150, 220) * g.size
-    const n = Math.ceil(dur * 40)
-    const els = []
-    for (let i = 0; i < RIBBON; i++) {
-      const k = i / (RIBBON - 1) // 0 head → 1 tail
-      const w = (3 + 6 * k) * g.size, h = (30 + 26 * k) * g.size
-      const el = document.createElement('i')
-      el.className = 'hm-drop'
-      el.style.width = `${w.toFixed(1)}px`
-      el.style.height = `${h.toFixed(1)}px`
-      el.style.setProperty('--c', i < 2 ? core : c)
-      el.style.setProperty('--a', (0.42 * Math.pow(1 - k, 1.3) + 0.05).toFixed(3))
-      el.style.opacity = '0'
-      streams.appendChild(el)
-      els.push([el, (L * i) / (RIBBON - 1), []])
-    }
-    for (let f = 0; f <= n; f++) {
-      const t = f / n
-      const sE = 0.3 * t + 0.7 * t * t // gathers speed as it's drawn in
-      const head = sE * (total + L)
-      const o = peak * smooth(0, 0.18, t)
-      for (const [, lag, frames] of els) {
-        const d = head - lag
-        const [x, y, a] = at(d)
-        const op = o * smooth(0, 24, d) * (1 - smooth(total - 40 * g.size, total, d)) // grows out of the edge, drains under the box
-        frames.push({ transform: `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) rotate(${a.toFixed(2)}deg)`, opacity: op.toFixed(3) })
-      }
-    }
-    const opts = { duration: dur * 1000, easing: 'linear', fill: 'both' }
-    for (const [el, , frames] of els) { const an = el.animate(frames, opts); an.currentTime = offset * opts.duration; track(an, el) }
-  }
-  const streamLoop = () => {
-    if (!hidden()) spawnStream()
-    later(streamLoop, rand(700, 1050) / Math.max(1, g.sx / g.size)) // wider screens, more threads, a little more light
-  }
 
   // pulses along the traces (desktop only)
   const firePulse = (k, fast = false) => {
@@ -336,15 +292,21 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
   }
   const pulseLoop = (k) => { firePulse(k); later(() => pulseLoop(k), rand(4200, 7800)) }
 
-  // start: the field is already full (people mid-journey); never an empty first frame
-  for (let i = 0; i < 10; i++) spawnPerson(i / 10 + rand(-0.02, 0.02))
-  if (frozen) { // reduced motion: the people stand still mid-flow, nothing else runs
-    live.forEach((a) => a.pause())
-    return { fireSource: () => {}, stop: () => { dead = true; live.forEach((a) => a.cancel()) } }
+  // every strand lives: crisp threads, each carrying light up into the box (Sid, Nov 23)
+  const strands = streams ? startStrands(streams, g, map, frozen) : null
+
+  // start: the field is already full (people mid-journey); never an empty first frame.
+  // Faces are decoded first, so nobody ever rises as an empty circle.
+  const begin = () => {
+    if (dead) return
+    for (let i = 0; i < 10; i++) spawnPerson(i / 10 + rand(-0.02, 0.02))
+    if (frozen) { live.forEach((a) => a.pause()); return }
+    later(peopleLoop, 1200)
   }
-  for (let i = 0; i < 5; i++) spawnStream(Math.random())
-  later(peopleLoop, 1200)
-  later(streamLoop, 600)
+  facesReady.then(begin)
+  if (frozen) { // reduced motion: the people stand still mid-flow, nothing else runs
+    return { fireSource: () => {}, stop: () => { dead = true; strands?.stop(); live.forEach((a) => a.cancel()) } }
+  }
   if (traces) Object.keys(TRACES).filter((k) => !TRACES[k].wide || g.extras).forEach((k, i) => later(() => pulseLoop(k), 1400 + i * 900 + rand(0, 600)))
 
   // pause everything with the tab (CSS loops are paused by html.pl-hidden; Web Animations need this)
@@ -355,9 +317,201 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
     fireSource: (type) => { const k = SOURCE_TRACE[type]; if (k) firePulse(k, true) },
     stop: () => {
       dead = true
+      strands?.stop()
       timers.forEach(clearTimeout)
       document.removeEventListener('visibilitychange', onVis)
       live.forEach((a) => a.cancel())
+    },
+  }
+}
+
+// ---- 4. live strands ----
+/* Every fine thread (Figma 77:714, plus one between each pair so wide screens stay dense) is drawn crisp, and each
+   one carries light up into the box on its own clock. Sid, Nov 23: "the majority just looks like a blurred image";
+   he wanted each strand to animate and pulse up into the chat box.
+   Two canvases: the threads themselves, drawn once per layout, and the light, redrawn on one frame loop.
+   The light gathers speed as it's drawn in (animation.md §1.7: an exit accelerates) and drains under the box.
+   Every 7 s a soft swell rolls out from the centre and lifts all of them a little: the field breathes together.
+   The loop caps dt, allocates nothing, and stops with the tab (animation.md §10). */
+const STEP = 4 // px between resampled points
+const CHUNKS = 10 // a light's tail is drawn in this many pieces, fading toward the back
+
+function strandList() {
+  const out = []
+  for (let i = 0; i < THREADS.length; i++) {
+    const [xt, xb, c] = THREADS[i]
+    out.push({ xt, xb, c, main: true })
+    const n = THREADS[i + 1]
+    if (n) {
+      const a = c.split(',').map(Number), b = n[2].split(',').map(Number)
+      out.push({ xt: (xt + n[0]) / 2, xb: (xb + n[1]) / 2, c: a.map((v, j) => Math.round((v + b[j]) / 2)).join(','), main: false })
+    }
+  }
+  return out
+}
+
+function startStrands(host, g, map, frozen) {
+  const dpr = Math.min(2, window.devicePixelRatio || 1)
+  const top = Math.floor(g.ay)
+  const W = Math.ceil(g.w), H = Math.max(1, Math.ceil((g.pageH || g.h) - top))
+  const k = g.size
+  const make = (cls) => {
+    const c = document.createElement('canvas')
+    c.className = `hm-strands ${cls}`
+    c.width = Math.round(W * dpr)
+    c.height = Math.round(H * dpr)
+    c.style.top = `${top}px`
+    c.style.width = `${W}px`
+    c.style.height = `${H}px`
+    host.appendChild(c)
+    const cx = c.getContext('2d')
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    return [c, cx]
+  }
+  const [baseEl, base] = make('is-base')
+  const [lightEl, ctx] = make('is-light')
+
+  // resample each thread bottom → box at even steps, in canvas px; keep only threads that reach the screen
+  const strands = []
+  for (const s of strandList()) {
+    const at = mappedPath(threadCurve(s.xt, s.xb), map)
+    const n = Math.max(2, Math.ceil(at.total / STEP) + 1)
+    const xs = new Float32Array(n), ys = new Float32Array(n)
+    let onScreen = false
+    for (let i = 0; i < n; i++) {
+      const [x, y] = at(Math.min(at.total, i * STEP))
+      xs[i] = x
+      ys[i] = y - top
+      if (x > -20 && x < W + 20 && ys[i] > 0 && ys[i] < H) onScreen = true
+    }
+    if (!onScreen) continue
+    const right = s.xb > 720
+    strands.push({
+      xs, ys, n, total: at.total, main: s.main, rgb: s.c,
+      col: `rgb(${s.c})`,
+      core: right ? 'rgb(232,222,255)' : 'rgb(214,240,255)',
+      reach: Math.min(1, Math.abs(s.xb - 720) / 1400), // the swell reaches the outer threads last
+      t: 0, dur: 0, period: 0, amp: 0, len: 0,
+    })
+  }
+
+  // the threads: a hair of light each, brightest just under the box, gone at the bottom edge
+  for (const s of strands) {
+    const gr = base.createLinearGradient(0, s.ys[0], 0, s.ys[s.n - 1])
+    const a = s.main ? 1 : 0.6
+    gr.addColorStop(0, `rgba(${s.rgb},0)`)
+    gr.addColorStop(0.35, `rgba(${s.rgb},${(0.07 * a).toFixed(3)})`)
+    gr.addColorStop(0.85, `rgba(${s.rgb},${(0.16 * a).toFixed(3)})`)
+    gr.addColorStop(1, `rgba(${s.rgb},0)`)
+    base.strokeStyle = gr
+    base.lineWidth = s.main ? 1 : 0.75
+    base.beginPath()
+    base.moveTo(s.xs[0], s.ys[0])
+    for (let i = 1; i < s.n; i++) base.lineTo(s.xs[i], s.ys[i])
+    base.stroke()
+  }
+
+  // each strand's light runs on its own clock, so they never march in step
+  const reroll = (s, first) => {
+    s.dur = rand(2.6, 3.8) * clamp(s.total / (520 * k), 0.8, 1.25)
+    s.period = s.dur + rand(0.3, 1.6)
+    s.amp = s.main ? rand(0.4, 0.85) : rand(0.2, 0.5)
+    s.len = rand(200, 320) * k
+    if (first) s.t = Math.random() * s.period
+  }
+  strands.forEach((s) => reroll(s, true))
+
+  let px = 0, py = 0
+  const pointAt = (s, d) => { // writes px/py: the point d px along s (no allocation)
+    const f = d / STEP
+    const i = Math.min(s.n - 2, Math.max(0, Math.floor(f)))
+    const u = clamp(f - i, 0, 1)
+    px = s.xs[i] + (s.xs[i + 1] - s.xs[i]) * u
+    py = s.ys[i] + (s.ys[i + 1] - s.ys[i]) * u
+  }
+  const seg = (s, d0, d1) => {
+    if (d1 <= d0) return false
+    ctx.beginPath()
+    pointAt(s, d0)
+    ctx.moveTo(px, py)
+    const i1 = Math.min(s.n - 1, Math.floor(d1 / STEP))
+    for (let i = Math.ceil(d0 / STEP); i <= i1; i++) ctx.lineTo(s.xs[i], s.ys[i])
+    pointAt(s, d1)
+    ctx.lineTo(px, py)
+    return true
+  }
+  const drain = 40 * k
+  const wk = Math.max(1, k)
+
+  let clock = 0
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H)
+    ctx.globalCompositeOperation = 'lighter'
+    ctx.lineCap = 'round'
+    const sw = clock % 7
+    for (const s of strands) {
+      if (s.t >= s.dur) continue
+      const u = s.t / s.dur
+      const head = (0.3 * u + 0.7 * u * u) * (s.total + s.len) // gathers speed as it's drawn in
+      const ph = sw - s.reach * 1.6
+      const swell = ph > 0 && ph < 1.4 ? 1 + 0.35 * Math.sin((Math.PI * ph) / 1.4) ** 2 : 1
+      const amp = Math.min(1, s.amp * swell)
+      for (let c = CHUNKS - 1; c >= 0; c--) { // tail first, so the bright head lands on top
+        const d1 = Math.min(s.total, head - (s.len * c) / CHUNKS)
+        const d0 = Math.max(0, head - (s.len * (c + 1)) / CHUNKS)
+        const mid = (d0 + d1) / 2
+        const edge = smooth(0, 30 * k, mid) * (1 - smooth(s.total - drain, s.total, mid)) // grows out of the edge, drains under the box
+        const a = amp * (1 - c / CHUNKS) ** 2.2 * edge
+        if (a < 0.01 || !seg(s, d0, d1)) continue
+        ctx.globalAlpha = a * (c < 1 ? 0.9 : 0.7)
+        ctx.strokeStyle = c < 1 ? s.core : s.col
+        ctx.lineWidth = (c < 1 ? 1.4 : 1.1) * wk
+        ctx.stroke()
+      }
+      // a soft halo on the head only
+      const h1 = Math.min(s.total, head)
+      const he = smooth(0, 30 * k, h1) * (1 - smooth(s.total - drain, s.total, h1))
+      if (he > 0.02 && seg(s, Math.max(0, head - s.len * 0.22), h1)) {
+        ctx.globalAlpha = amp * 0.14 * he
+        ctx.strokeStyle = s.col
+        ctx.lineWidth = 5 * wk
+        ctx.stroke()
+      }
+    }
+    ctx.globalAlpha = 1
+    ctx.globalCompositeOperation = 'source-over'
+  }
+
+  let raf = 0, last = 0, stopped = false
+  const tick = (now) => {
+    raf = 0
+    if (stopped || document.hidden) return
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0 // a hitch pauses instead of jumping
+    last = now
+    clock += dt
+    for (const s of strands) {
+      s.t += dt
+      if (s.t >= s.period) { s.t -= s.period; reroll(s, false) }
+    }
+    draw()
+    raf = requestAnimationFrame(tick)
+  }
+  const onVis = () => {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0 } else if (!raf && !stopped) { last = 0; raf = requestAnimationFrame(tick) }
+  }
+
+  draw() // the first frame is already full of light
+  if (!frozen) {
+    raf = requestAnimationFrame(tick)
+    document.addEventListener('visibilitychange', onVis)
+  }
+  return {
+    stop: () => {
+      stopped = true
+      cancelAnimationFrame(raf)
+      document.removeEventListener('visibilitychange', onVis)
+      baseEl.remove()
+      lightEl.remove()
     },
   }
 }

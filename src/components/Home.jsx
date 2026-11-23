@@ -159,12 +159,11 @@ export default function Home({ onSignIn }) {
       raf = 0
       const w = el.clientWidth, h = el.clientHeight
       if (!PHONE(w, h)) {
-        // Figma 1280 (130:2) / 1440 (113:491) / 1920 (118:2): the content is never scaled, only centred;
+        // Figma 1280 (130:2) / 1440 (113:491) / 1920 (118:2): the content is never scaled up, only centred;
         // extra height goes 40% above it (1080 → +72). It shrinks only when it can't fit (under 1280 wide or
-        // ~860 tall) and grows only past 2200 wide, keeping the 1920 frame's proportions.
-        const fit = Math.min(1, w / 1280, h / 860)
-        const big = Math.min(w / 1920, h / 1080)
-        const s = w > 2200 && big > 1 ? Math.min(big, 1.75) : fit
+        // ~860 tall). Big monitors get more sky and more room around the content, never bigger type
+        // (Sid, Nov 23: scaling up read as "super blown up" on a 5K screen).
+        const s = Math.min(1, w / 1280, h / 860)
         const x0 = (w - W * s) / 2
         const y0 = Math.max(0, (h - H * s) * 0.4)
         const ay = y0 + 548 * s
@@ -371,18 +370,13 @@ export default function Home({ onSignIn }) {
 
   const heroText = (
     <>
-      <div className="hm-pill">
+      {/* Sid, Nov 23: fewer words, and it should answer the pointer. One offer, the arrow says it leads somewhere. */}
+      <button type="button" className="hm-pill" onClick={onSignIn}>
+        <span className="hm-pill-sheen" aria-hidden />
         <span className="hm-pill-tag">First test free</span>
-        <span className="hm-offer">
-          <span className="hm-muted hm-offer-lead">Up to 30 visitors or</span>
-          <span className="hm-credits">
-            <img alt="" src="/home/icons/credits.svg" />
-            <span>10,000</span>
-            <span className="hm-muted">credits</span>
-          </span>
-        </span>
+        <span className="hm-offer">Up to 30 visitors</span>
         <img alt="" className="hm-pill-arrow" src="/home/icons/arrow.svg" />
-      </div>
+      </button>
       <h1 className="hm-headline">Customer research in minutes</h1>
       <p className="hm-subhead">
         Ask an audience of behavioral twins, built from what real people do online. A clear answer comes back, with what to do next.
@@ -474,10 +468,11 @@ export default function Home({ onSignIn }) {
     </div>
   )
 
-  // the sky behind everything: light, stars, streams, light on the threads, people, tags
+  // the sky behind everything: light, stars, streams, light on the threads, people, tags.
+  // On tall screens the top light sits lower with the content; its top edge fades so it never shows as a line.
   const skyBack = L && (
     <div className="hm-sky" style={{ height: L.pageH }} aria-hidden>
-      <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={{ transform: `translate(${(L.ax - 720 * L.s).toFixed(2)}px, ${L.yTop.toFixed(2)}px) scale(${L.s.toFixed(5)})` }} />
+      <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={{ transform: `translate(${(L.ax - 720 * L.s).toFixed(2)}px, ${L.yTop.toFixed(2)}px) scale(${L.s.toFixed(5)})`, ...(L.yTop > 0 ? { maskImage: 'linear-gradient(180deg, transparent 0, #000 140px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 140px)' } : null) }} />
       <Stars L={L} />
       <img alt="" className="hm-art hm-skyart" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
       <div ref={streamsRef} className="hm-layer hm-live" />
