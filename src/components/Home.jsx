@@ -36,6 +36,14 @@ const SOURCES = [
   { id: 'study', label: 'Study', type: 'Study', x: 1168, y: 264, tint: 'violet' },
   { id: 'logo', label: 'Logo', type: 'Logo', x: 1232, y: 448, tint: 'violet' },
 ]
+// wide screens only (Figma 118:94, in 1440-frame coords): two on short lines into the Website / Study traces,
+// two sitting on the floor lines
+const EXTRA_SOURCES = [
+  { id: 'copy', label: 'Copy', type: 'Copy', x: -32, y: 356, tint: 'cyan' },
+  { id: 'concept', label: 'Concept', type: 'Concept', x: 8, y: 580, tint: 'cyan' },
+  { id: 'backlash', label: 'Backlash risk', type: 'Backlash risk', x: 1410, y: 356, tint: 'violet', w: 76 },
+  { id: 'spread', label: 'Spread', type: 'Spread', x: 1384, y: 580, tint: 'violet' },
+]
 
 // stars 105:2 (faint / mid / lit), [x, y, opacity]; left half is cyan-white, right half lavender-white.
 // They sit exactly where Figma puts them (stretched across the screen with the sky) and drift slowly sideways.
@@ -149,14 +157,22 @@ export default function Home({ onSignIn }) {
       raf = 0
       const w = el.clientWidth, h = el.clientHeight
       if (!PHONE(w, h)) {
-        const s = Math.min(Math.min(w / W, h / H), 1.75)
+        // Figma 1280 (130:2) / 1440 (113:491) / 1920 (118:2): the content is never scaled, only centred;
+        // extra height goes 40% above it (1080 → +72). It shrinks only when it can't fit (under 1280 wide or
+        // ~860 tall) and grows only past 2200 wide, keeping the 1920 frame's proportions.
+        const fit = Math.min(1, w / 1280, h / 860)
+        const big = Math.min(w / 1920, h / 1080)
+        const s = w > 2200 && big > 1 ? Math.min(big, 1.75) : fit
         const x0 = (w - W * s) / 2
-        const y0 = h > H * s ? Math.min((h - H * s) * 0.25, 120) : 0
+        const y0 = Math.max(0, (h - H * s) * 0.4)
         const ay = y0 + 548 * s
+        const view = w / s // visible width in frame px
         setL({
           mode: 'desk', w, h, pageH: h, s, x0, y0, size: s,
           ax: w / 2, ay, sx: Math.max(w / W, s), sy: Math.max(s, (h - ay) / 352), yTop: y0, kTop: s,
           left: -x0 / s, right: W + x0 / s, // the screen edges in frame coords (floor traces run to them)
+          navWide: view >= 1600, // 1920 frame: nav 1280 wide
+          extras: view >= 1680, // 1920 frame: Copy, Concept, Backlash risk, Spread join the test sources
         })
       } else {
         const box = boxWrapRef.current
@@ -319,7 +335,8 @@ export default function Home({ onSignIn }) {
 
   // ---- shared pieces ----
   const nav = (
-    <nav className="hm-nav">
+    // the nav stays pinned 16px from the top while the hero moves down with extra height (Figma 1920)
+    <nav className={`hm-nav ${L?.navWide ? 'is-wide' : ''}`} style={L?.mode === 'desk' ? { top: 16 - L.y0 / L.s } : undefined}>
       <div className="hm-nav-left">
         <div className="hm-logo">
           <img alt="" src="/home/icons/planetarium-mark.svg" />
@@ -444,7 +461,7 @@ export default function Home({ onSignIn }) {
   // the sky behind everything: light, stars, streams, light on the threads, people, tags
   const skyBack = L && (
     <div className="hm-sky" style={{ height: L.pageH }} aria-hidden>
-      <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={artStyle(L, { sy: L.kTop, top: L.yTop })} />
+      <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={{ transform: `translate(${(L.ax - 720 * L.s).toFixed(2)}px, ${L.yTop.toFixed(2)}px) scale(${L.s.toFixed(5)})` }} />
       <Stars L={L} />
       <img alt="" className="hm-art hm-skyart" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
       <div ref={streamsRef} className="hm-layer hm-live" />
@@ -476,31 +493,31 @@ export default function Home({ onSignIn }) {
               <img alt="" className="hm-art" src="/home/traces-right.svg" />
               <svg className="hm-floor" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden>
                 <defs>
-                  <linearGradient id="hm-floor-l" gradientUnits="userSpaceOnUse" x1={L.left} y1="0" x2="40" y2="0">
-                    <stop stopColor="#fff" stopOpacity="0" />
-                    <stop offset={Math.min(0.9, 160 / Math.max(1, 40 - L.left))} stopColor="#fff" stopOpacity="0.12" />
-                    <stop offset="1" stopColor="#fff" stopOpacity="0.12" />
+                  <linearGradient id="hm-copy" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="288" y2="0">
+                    <stop stopColor="#fff" stopOpacity="0.05" />
+                    <stop offset="1" stopColor="#fff" stopOpacity="0.16" />
                   </linearGradient>
-                  <linearGradient id="hm-floor-r" gradientUnits="userSpaceOnUse" x1="1400" y1="0" x2={L.right} y2="0">
-                    <stop stopColor="#fff" stopOpacity="0.12" />
-                    <stop offset={Math.max(0.1, 1 - 160 / Math.max(1, L.right - 1400))} stopColor="#fff" stopOpacity="0.12" />
-                    <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                  <linearGradient id="hm-backlash" gradientUnits="userSpaceOnUse" x1="1152" y1="0" x2="1424" y2="0">
+                    <stop stopColor="#fff" stopOpacity="0.16" />
+                    <stop offset="1" stopColor="#fff" stopOpacity="0.05" />
                   </linearGradient>
                 </defs>
-                {L.left < 40 && <path d={`M${L.left} 604.5H40.5`} stroke="url(#hm-floor-l)" />}
-                {L.right > 1400 && <path d={`M1399.5 604.5H${L.right}`} stroke="url(#hm-floor-r)" />}
+                {L.left < 40 && <path d={`M${L.left} 604.5H40.5`} stroke="#fff" strokeOpacity="0.12" />}
+                {L.right > 1400 && <path d={`M1399.5 604.5H${L.right}`} stroke="#fff" strokeOpacity="0.12" />}
+                {L.extras && <path d="M16 380.5H288" stroke="url(#hm-copy)" />}
+                {L.extras && <path d="M1152 380.5H1424" stroke="url(#hm-backlash)" />}
               </svg>
               <div ref={tracesRef} className="hm-layer hm-live" aria-hidden />
-              {SOURCES.map((s) => (
+              {[...SOURCES, ...(L.extras ? EXTRA_SOURCES : [])].map((s) => (
                 <button
                   key={s.id}
                   type="button"
                   className={`hm-source ${type === s.type ? 'is-on' : ''}`}
-                  style={{ left: s.x, top: s.y }}
+                  style={{ left: s.x, top: s.y, width: s.w }}
                   onClick={() => pickType(s.type, { fromSource: true })}
                 >
                   <span className={`hm-node hm-node-${s.tint}`}>
-                    <img alt="" src={`/home/icons/src-${s.id}.svg`} />
+                    <img alt="" className={s.w !== undefined || ['copy', 'concept', 'spread'].includes(s.id) ? 'is-fig' : ''} src={`/home/icons/src-${s.id}.svg`} />
                   </span>
                   <span className="hm-source-label">{s.label}</span>
                 </button>

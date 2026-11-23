@@ -134,7 +134,10 @@ export const TRACES = {
   logo: { d: () => 'M1232 472H1208C1200 472 1193.17 474.828 1187.51 480.485L1160.49 507.515C1154.83 513.172 1148 516 1140 516H1092', c: '178,45,255' },
   floorR: { d: (g) => `M${Math.max(1400, g.right).toFixed(1)} 604H1188C1180 604 1173.17 601.172 1167.51 595.515L1128.49 556.485C1122.83 550.828 1116 548 1108 548H1092`, c: '178,45,255' },
 }
-const SOURCE_TRACE = { Website: 'website', Ads: 'ad', Study: 'study', Logo: 'logo' }
+// wide screens (Figma 118:2): Copy / Backlash risk run a short line into the Website / Study traces
+TRACES.copy = { d: () => 'M16 380H288V400C288 408 290.828 414.828 296.485 420.485L303.515 427.515C309.172 433.172 316 436 324 436H348', c: '46,200,255', wide: true }
+TRACES.backlash = { d: () => 'M1424 380H1152V400C1152 408 1149.17 414.828 1143.51 420.485L1136.49 427.515C1130.83 433.172 1124 436 1116 436H1092', c: '178,45,255', wide: true }
+const SOURCE_TRACE = { Website: 'website', Ads: 'ad', Study: 'study', Logo: 'logo', Copy: 'copy', 'Backlash risk': 'backlash', Concept: 'floorL', Spread: 'floorR' }
 
 // light flowing inside an SVG path: three strokes share one head, the longer ones wider and fainter, so the tail bends
 // with the line. The head runs past the end and the tail drains into the box.
@@ -341,7 +344,7 @@ export function startHomeFlow({ people, streams, traces, glints, geo, frozen = f
   for (let i = 0; i < 5; i++) spawnStream(Math.random())
   later(peopleLoop, 1200)
   later(streamLoop, 600)
-  if (traces) Object.keys(TRACES).forEach((k, i) => later(() => pulseLoop(k), 1400 + i * 900 + rand(0, 600)))
+  if (traces) Object.keys(TRACES).filter((k) => !TRACES[k].wide || g.extras).forEach((k, i) => later(() => pulseLoop(k), 1400 + i * 900 + rand(0, 600)))
 
   // pause everything with the tab (CSS loops are paused by html.pl-hidden; Web Animations need this)
   const onVis = () => live.forEach((a) => (document.hidden ? a.pause() : a.play()))

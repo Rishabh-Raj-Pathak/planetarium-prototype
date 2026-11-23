@@ -39,7 +39,7 @@
 .hm-nav-right { display: flex; align-items: center; gap: 20px; }
 .hm-signin { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.85); transition: color 160ms var(--ease-ui); }
 .hm-demo { cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; padding: 6px 14px; border-radius: 16px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); }
-.hm-rim-catch { position: absolute; left: 359px; top: -1px; width: 400px; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.4) 50%, rgba(255,255,255,0)); pointer-events: none; }
+.hm-rim-catch { position: absolute; left: calc(50% - 201px); top: -1px; width: 400px; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.4) 50%, rgba(255,255,255,0)); pointer-events: none; }
 
 /* ---- bezel 77:929 ---- */
 .hm-bezel { position: absolute; left: 348px; top: 380px; width: 744px; height: 192px; border-radius: 32px; background: rgba(255,255,255,0.025); pointer-events: none; }
@@ -217,3 +217,7 @@
 .hm-fpill-blue { color: #96c8ff; background: linear-gradient(180deg, rgba(94,171,255,0.2), rgba(94,171,255,0.1)), rgba(14,14,14,0.88); }
 .hm-fpill-indigo { color: #aaaeff; background: linear-gradient(180deg, rgba(124,131,255,0.2), rgba(124,131,255,0.1)), rgba(14,14,14,0.88); }
 .hm-fpill-violet { color: #dc9fff; background: linear-gradient(180deg, rgba(178,45,255,0.2), rgba(178,45,255,0.1)), rgba(14,14,14,0.88); }
+
+/* Figma 1920 (118:2): wider nav, extra test sources whose icons sit at their own size at 80% */
+.hm-nav.is-wide { left: 80px; width: 1280px; }
+.hm-node img.is-fig { width: auto; height: auto; opacity: 0.8; }
