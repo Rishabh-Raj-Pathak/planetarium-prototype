@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow } from './homeFlow.js'
 import { startAura } from './homeAura.js'
+import { startStarTouch } from './homeStars.js'
 import './home.css'
 
 /* Landing page: Figma "hero exploration 6" (Planetarium - Website INTERNAL, 4niVRUV3fHhFLSLKdkE3Nt, node 77:643).
@@ -64,12 +65,12 @@ function seeded(n) { let a = n >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; l
 
 /* The sky (Sid, Nov 23: stars a touch brighter, no single drift direction, a small answer to the cursor).
    Two layers: the Figma stars, and a fainter filler layer behind them that keeps the sky evenly starry edge to edge.
-   Each layer is split into 6 groups; every group floats on its own slow random loop (3 waypoints, 70-120 s,
+   Each layer is split into 12 groups; every group floats on its own slow random loop (3 waypoints, 70-120 s,
    eased), so neighbouring stars wander apart in different directions and nothing marches one way. The far layer
    moves less: depth without 3D. The pointer tilts the whole sky a few px the other way (see Home: parallax).
    Compositor only: transform animations with fixed keyframes. Bright stars twinkle on their own tiny layers;
    lit ones carry the Figma glow (2px dot, 8px blur at 75%). */
-const GROUPS_N = 6
+const GROUPS_N = 12
 const BRIGHT = 1.25 // all star opacities, vs. Figma (Sid: "ever so slightly brighter")
 
 function Stars({ L, nearRef, farRef }) {
@@ -274,8 +275,7 @@ export default function Home({ onSignIn }) {
     return () => { flow.stop(); flowRef.current = null }
   }, [flowKey])
 
-  // Sid, Nov 23: the sky answers the cursor, slightly. The stars lean a few px away from the pointer (near 14,
-  // far 6), eased slowly so it feels like drifting, not tracking. The loop only runs while the sky is catching up.
+  // Sid, Nov 23: the sky answers the cursor. The stars lean away from the pointer (near 24, far 10), eased slowly so it feels like drifting, not tracking. The loop only runs while the sky is catching up.
   useEffect(() => {
     const root = wrapRef.current
     if (!root || still()) return
@@ -285,8 +285,8 @@ export default function Home({ onSignIn }) {
       cx += (tx - cx) * 0.045
       cy += (ty - cy) * 0.045
       const n = starsNearRef.current, f = starsFarRef.current
-      if (n) n.style.transform = `translate3d(${(cx * -14).toFixed(2)}px, ${(cy * -10).toFixed(2)}px, 0)`
-      if (f) f.style.transform = `translate3d(${(cx * -6).toFixed(2)}px, ${(cy * -4).toFixed(2)}px, 0)`
+      if (n) n.style.transform = `translate3d(${(cx * -24).toFixed(2)}px, ${(cy * -16).toFixed(2)}px, 0)`
+      if (f) f.style.transform = `translate3d(${(cx * -10).toFixed(2)}px, ${(cy * -7).toFixed(2)}px, 0)`
       if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.0015) raf = requestAnimationFrame(step)
     }
     const kick = () => { if (!raf) raf = requestAnimationFrame(step) }
@@ -302,7 +302,9 @@ export default function Home({ onSignIn }) {
     const onLeave = () => { pointer.on = false; tx = 0; ty = 0; kick() }
     root.addEventListener('pointermove', onMove, { passive: true })
     root.addEventListener('pointerleave', onLeave)
-    return () => { root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerleave', onLeave); cancelAnimationFrame(raf) }
+    // and each star near the cursor leans away from it and lights up, on its own spring (homeStars.js)
+    const touch = startStarTouch(root, () => root.querySelector('.hm-stars'), pointer)
+    return () => { root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerleave', onLeave); cancelAnimationFrame(raf); touch.stop() }
   }, [pointer])
 
   // focus light around the box border (homeAura.js). The page focuses the box itself on load, so the light waits

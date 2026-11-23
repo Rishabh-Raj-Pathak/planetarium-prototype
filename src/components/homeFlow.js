@@ -397,9 +397,11 @@ function startStrands(host, g, map, frozen, pointer) {
       if (x > -20 && x < W + 20 && ys[i] > 0 && ys[i] < H) onScreen = true
     }
     if (!onScreen) continue
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+    for (let i = 0; i < n; i++) { x0 = Math.min(x0, xs[i]); x1 = Math.max(x1, xs[i]); y0 = Math.min(y0, ys[i]); y1 = Math.max(y1, ys[i]) }
     const right = s.xb > 720
     strands.push({
-      xs, ys, n, total: at.total, main: s.main, rgb: s.c,
+      xs, ys, n, x0, x1, y0, y1, total: at.total, main: s.main, rgb: s.c,
       col: `rgb(${s.c})`,
       core: right ? 'rgb(232,222,255)' : 'rgb(214,240,255)',
       reach: Math.min(1, Math.abs(s.xb - 720) / 1400), // the swell reaches the outer threads last
@@ -468,6 +470,7 @@ function startStrands(host, g, map, frozen, pointer) {
     ctx.beginPath()
     let any = false
     for (const s of strands) {
+      if (lx < s.x0 - R || lx > s.x1 + R || ly < s.y0 - R || ly > s.y1 + R) continue // far from this thread
       let open = false
       for (let i = 0; i < s.n; i += 2) {
         const dx = s.xs[i] - lx, dy = s.ys[i] - ly
@@ -482,11 +485,8 @@ function startStrands(host, g, map, frozen, pointer) {
     gr.addColorStop(0.45, 'rgba(160,190,255,0.45)')
     gr.addColorStop(1, 'rgba(140,160,255,0)')
     ctx.strokeStyle = gr
-    ctx.globalAlpha = 0.18 * lensA
-    ctx.lineWidth = 4 * wk
-    ctx.stroke()
-    ctx.globalAlpha = 0.5 * lensA
-    ctx.lineWidth = 1 * wk
+    ctx.globalAlpha = 0.6 * lensA
+    ctx.lineWidth = 1.2 * wk
     ctx.stroke()
   }
 
