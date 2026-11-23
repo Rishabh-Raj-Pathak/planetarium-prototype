@@ -132,6 +132,8 @@ export default function Home({ onSignIn }) {
   const [type, setType] = useState('Website')
   const [file, setFile] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [menuPos, setMenuPos] = useState(null) // where the type menu opens, in page px (it lives on the top layer)
+  const menuRef = useRef(null)
   const [focused, setFocused] = useState(false)
   const [sending, setSending] = useState(false)
   const [pile, setPile] = useState(() => [1, 2, 3, 4].map((n) => ({ id: n, src: `/home/faces/bar-${n}.png`, ring: false })))
@@ -276,19 +278,30 @@ export default function Home({ onSignIn }) {
   // the product menu is a static Figma state ("pick Logo"); here its one selected row follows the chosen test
   useLayoutEffect(() => {
     if (!menuOpen) return
-    typeRef.current?.querySelectorAll('.pl-menu > div').forEach((row) => {
+    menuRef.current?.querySelectorAll('.pl-menu > div').forEach((row) => {
       row.classList.toggle('is-sel', row.querySelector('p')?.textContent?.trim() === type)
     })
-  }, [menuOpen, type])
+  }, [menuOpen, menuPos, type]) // menuPos: the menu only exists on its layer once it has a position
 
   useEffect(() => {
     if (!menuOpen) return
-    const onDown = (e) => { if (!typeRef.current?.contains(e.target)) setMenuOpen(false) }
+    const onDown = (e) => { if (!typeRef.current?.contains(e.target) && !menuRef.current?.contains(e.target)) setMenuOpen(false) }
     const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
     window.addEventListener('pointerdown', onDown)
     window.addEventListener('keydown', onKey)
     return () => { window.removeEventListener('pointerdown', onDown); window.removeEventListener('keydown', onKey) }
   }, [menuOpen])
+
+  // the menu opens on the page's top layer, so the light under the box can never sit on top of it
+  useLayoutEffect(() => {
+    if (!menuOpen) { setMenuPos(null); return }
+    const btn = typeRef.current, root = wrapRef.current
+    if (!btn || !root || !L) return
+    const b = btn.getBoundingClientRect(), r = root.getBoundingClientRect()
+    const k = L.mode === 'desk' ? L.s : 1
+    const left = Math.max(8, Math.min(b.left - r.left, r.width - 320 * k - 8))
+    setMenuPos({ left, top: b.bottom - r.top + root.scrollTop + 8 * k, k })
+  }, [menuOpen, L])
 
   const pickType = (t, { fromSource = false } = {}) => {
     setMenuOpen(false)
@@ -418,11 +431,6 @@ export default function Home({ onSignIn }) {
                 <span key={type} className="hm-swap">{type}</span>
                 <img alt="" src="/home/icons/chevron.svg" />
               </button>
-              {menuOpen && (
-                <div className="hm-menu pl-menu-pos">
-                  <TypeMenu onMenuClick={onMenuClick} />
-                </div>
-              )}
             </div>
           </div>
           <div className="hm-send-group">
@@ -441,7 +449,7 @@ export default function Home({ onSignIn }) {
                 alt=""
                 src={f.src}
                 className={`${f.ring ? 'is-ring' : ''} ${i === 4 ? 'is-leaving' : ''} ${f.id > 4 ? 'is-new' : ''}`}
-                style={{ transform: `translate3d(${i * 16}px,0,0)`, zIndex: i }}
+                style={{ transform: `translate3d(${Math.min(i, 3) * 16}px,0,0)`, zIndex: i === 4 ? 0 : i + 1 }}
               />
             ))}
           </span>
@@ -455,6 +463,14 @@ export default function Home({ onSignIn }) {
           <img alt="" src="/home/icons/chevron.svg" />
         </span>
       </button>
+    </div>
+  )
+
+  const typeMenu = menuOpen && menuPos && (
+    <div ref={menuRef} className="hm-menu" style={{ left: menuPos.left, top: menuPos.top, transform: `scale(${menuPos.k})` }}>
+      <div className="pl-menu-pos">
+        <TypeMenu onMenuClick={onMenuClick} />
+      </div>
     </div>
   )
 
@@ -532,6 +548,7 @@ export default function Home({ onSignIn }) {
             </div>
           )}
           {skyFront}
+          {typeMenu}
         </>
       )}
 
@@ -549,6 +566,7 @@ export default function Home({ onSignIn }) {
             </div>
           </div>
           {skyFront}
+          {typeMenu}
         </div>
       )}
     </div>

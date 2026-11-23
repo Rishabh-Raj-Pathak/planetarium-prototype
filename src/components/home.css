@@ -69,7 +69,7 @@
 .hm-attach.is-on { border-color: rgba(255,255,255,0.32); }
 .hm-type { display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08); background: transparent; cursor: pointer; font: inherit; font-size: 13px; line-height: 20px; color: #fff; }
 .hm-type img { width: 12px; height: 12px; }
-.hm-menu { position: absolute; left: 0; top: calc(100% + 8px); z-index: 5; }
+.hm-menu { position: absolute; z-index: 10; transform-origin: 0 0; }
 .hm-send-group { display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 20px; }
 .hm-send { display: flex; align-items: center; justify-content: center; width: 44px; height: 32px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid rgba(127,224,255,0.9); background: linear-gradient(183.8deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%); box-shadow: 0 6px 20px rgba(1,96,222,0.45), 0 4px 8px rgba(0,0,0,0.4), inset 0 8px 14px rgba(29,159,214,0.5), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 2px 6px rgba(255,255,255,0.55); cursor: pointer; }
 .hm-send img { width: 16px; height: 16px; position: relative; }
@@ -82,7 +82,8 @@
 .hm-faces img { position: absolute; left: -2px; top: -2px; width: 28px; height: 28px; border-radius: 50%; transition: transform 460ms var(--ease-out), opacity 320ms var(--ease-ui); }
 .hm-faces img.is-ring { left: 0; top: 0; width: 24px; height: 24px; box-shadow: 0 0 0 2px #121212; }
 .hm-faces img.is-leaving { opacity: 0; }
-.hm-faces img.is-new { animation: hm-face-in 520ms var(--ease-pop-soft, cubic-bezier(0.3, 1.4, 0.5, 1)) both; }
+.hm-faces img.is-new { animation: hm-face-in 520ms var(--ease-pop-soft, cubic-bezier(0.3, 1.4, 0.5, 1)) backwards; } /* backwards, not both: a held fill would pin opacity at 1 and the leaving face would never fade */
+.hm-faces { overflow: visible; }
 @keyframes hm-face-in { from { opacity: 0; scale: 0.4; } to { opacity: 1; scale: 1; } }
 .hm-aud-label { display: flex; align-items: baseline; gap: 4px; font-size: 13px; line-height: 20px; white-space: nowrap; }
 .hm-aud-groups { color: #fff; font-weight: 500; }
@@ -192,7 +193,6 @@
 .hm-bezel.hm-bezel-flow { left: -12px; top: -12px; right: -12px; bottom: -12px; width: auto; height: auto; }
 .is-phone .hm-box { margin-top: 0; width: 100%; }
 .is-phone .hm-input textarea { white-space: normal; overflow: hidden; }
-.is-phone .hm-menu { left: -44px; }
 @media (max-width: 440px) {
   .hm-offer-lead, .hm-aud-status, .hm-count { display: none; }
   .is-phone .hm-demo { display: none; }
