@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './audiences.css'
 import AudiencesOrbit, { AudiencesSky } from './AudiencesOrbit.jsx'
+import AudiencesRoom from './AudiencesRoom.jsx'
 import { AUDIENCES, PILE, still, rng } from './audiencesData.js'
 import LayoutSwitch, { useSectionLayout } from './LayoutSwitch.jsx'
 
@@ -374,23 +375,24 @@ function AudiencesPicker() {
 const LAYOUTS = [
   { id: '1', label: 'Layout 1', hint: 'Pick or describe, then ask' },
   { id: '2', label: 'Layout 2', hint: 'Audiences in orbit' },
+  { id: '3', label: 'Layout 3', hint: 'Your question, the room answers' },
 ]
 export default function Audiences({ onAsk }) {
   const [layout, setLayout] = useSectionLayout('audiences', LAYOUTS)
   return (
-    <section className={`au-root ${layout === '2' ? 'is-orbit' : ''}`}>
-      {layout === '2' && <AudiencesSky />}
+    <section className={`au-root ${layout === '2' ? 'is-orbit' : ''} ${layout === '3' ? 'is-room' : ''}`}>
+      {(layout === '2' || layout === '3') && <AudiencesSky />}
       <LayoutSwitch options={LAYOUTS} value={layout} onChange={setLayout} />
       <div className="au-inner">
         <header className="au-header">
           <h2 className="au-heading">Ask the people you’re building for</h2>
           <p className="au-subhead">
-            {layout === '2'
+            {layout !== '1'
               ? 'Every audience is a group of behavioral twins, built from what real people post, watch and buy online.'
               : 'Every audience is a group of behavioral twins, built from what real people post, watch and buy online. Pick one, or describe the people you need.'}
           </p>
         </header>
-        {layout === '2' ? <AudiencesOrbit onAsk={onAsk} /> : <AudiencesPicker />}
+        {layout === '2' ? <AudiencesOrbit onAsk={onAsk} /> : layout === '3' ? <AudiencesRoom onAsk={onAsk} /> : <AudiencesPicker />}
       </div>
     </section>
   )
