@@ -39,7 +39,7 @@ function studyFromParams() {
 const STUDY_LIVE = studyFromParams()
 // decoded before the run starts, so the first frames never wait on a bitmap
 const STAGE_IMAGES = [
-  `${F}/floor.webp`, `${F}/contact-shadow.webp`, `${F}/orbits.webp`, `${F}/loader-orbit.png`, `${F}/loader-head.webp`, `${F}/loader-track.svg`,
+  `${F}/floor-outer.webp`, `${F}/floor-seat.webp`, `${F}/step-done.svg`, `${F}/step-progress.svg`, `${F}/contact-shadow.webp`, `${F}/orbits.webp`, `${F}/loader-orbit.png`, `${F}/loader-head.webp`, `${F}/loader-track.svg`,
   STUDY_LIVE.logo.src, ...STUDY.groups.map((g) => `${F}/faces/p${g.face}.webp`), ...STUDY.brands.map((b) => b.logo),
 ]
 
@@ -227,7 +227,7 @@ export default function LogoFlow() {
                 </div>
                 <div className="flex gap-[16px] items-center">
                   <p className="text-[12px] leading-[16px] text-[#9e9e9e]">You can leave this page. It keeps running.</p>
-                  <button type="button" className="lf-btn">Stop run</button>
+                  <button type="button" className="lf-btn lf-btn-danger"><img alt="" src="/figma/logo-flow/stop-run.svg" className="size-[16px]" />Stop run</button>
                 </div>
               </div>
             </div>

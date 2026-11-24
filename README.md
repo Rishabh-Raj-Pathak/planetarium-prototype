@@ -36,8 +36,16 @@ Results with the headline. Overview in the sidebar leaves the page while it keep
 - `geometry.js` (rings, seats by depth, step ring, levels, moon orbits), `timeline.js` (the run as timed events;
   the state at any moment is the events so far, so leaving and coming back just works), `RunStage.jsx`.
 - Motion is transform and opacity only: ring fills are two rotating half rings, levels rise as layers clipped at
-  their own footprint, the step ring grows in fading stretches while the head glides. Results is built in idle
-  time under the stage so it opens at once. Faces are Person/Face variants baked to 128px WebP.
+  their own footprint, the dotted step ring brightens in fading stretches. Results is built hidden under the stage
+  after the headline types, so it opens at once. Faces are Person/Face variants baked to 128px WebP.
+- The stage is alive (Nov 25, Rishabh: "make it look like a simulation is going on"), each motion with a reason:
+  the groups orbit their logo at 3°/s like the landing page's audiences (`orbit.js`: Web Animations sampled round
+  the ellipse, one shared clock, so it keeps turning while React works); a ripple runs across the floor when a new
+  question goes out; a seat nods as its answer lands; a spark runs the step ring to where progress is while answers
+  arrive (none when nothing lands); moons sway on their orbits; markers ride the outer rail; the sky is the landing
+  page's star engine (`homeStars.js`). Hover a seat: the system eases to a stop and says who they are and how far.
+  Rate changes use `updatePlaybackRate` in 4 steps: setting `playbackRate` every frame on ~30 running animations
+  cost ~120ms a frame.
 
 ## Large screens
 

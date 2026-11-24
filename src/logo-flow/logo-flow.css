@@ -13,7 +13,7 @@
 .lf-panel-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; border-radius: 12px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.12) transparent; }
 
 .lf-abs { position: absolute; display: block; max-width: none; }
-.lf-full { left: 0; top: 0; width: 1042px; height: 792px; }
+.lf-full { left: 0; top: 0; width: 1042px; height: 792px; pointer-events: none; }
 .lf-noevents { pointer-events: none; }
 
 /* ---------- chrome on the run page ---------- */
@@ -22,11 +22,14 @@
 .lf-btn { display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06); color: #fff; font: 500 14px/18px 'Geist', sans-serif; cursor: pointer; transition: background-color 160ms var(--ease-ui); }
 @media (hover: hover) { .lf-btn:hover { background: rgba(255,255,255,0.09); } }
 .lf-btn:active { transform: scale(0.98); }
+/* Settings/Button danger (Figma 3777:13633) */
+.lf-btn-danger { gap: 6px; border: 0; background: rgba(255,107,107,0.1); color: #ff6b6b; }
+@media (hover: hover) { .lf-btn-danger:hover { background: rgba(255,107,107,0.16); } }
 
 /* ---------- stage ---------- */
 .lf-stage-root { position: absolute; inset: 0; }
 .lf-sky { position: absolute; inset: 0; pointer-events: none; }
-.lf-star { position: absolute; width: 2px; height: 2px; background: #fff; }
+.lf-sky canvas { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .lf-stage { position: absolute; width: 1042px; height: 792px; }
 
 /* status: one line, where the headline will type */
@@ -35,7 +38,11 @@
 .lf-title-slot { position: relative; height: 36px; }
 .lf-title-swap { position: relative; }
 .lf-title-swap.lf-out { position: absolute; left: 0; top: 0; }
-.lf-meta { display: flex; gap: 16px; align-items: flex-start; font-size: 14px; line-height: 18px; white-space: nowrap; }
+.lf-meta { display: flex; gap: 8px; align-items: center; font-size: 14px; line-height: 18px; white-space: nowrap; }
+/* Settings/Pill: blue for the time left, yellow when it runs long (Figma 3871:17359, 3871:17383) */
+.lf-status-pill { display: inline-flex; align-items: center; height: 20px; box-sizing: border-box; padding: 0 8px; border: 1px solid rgba(255,255,255,0.12); border-radius: 36px; color: #5eabff; font-size: 12px; line-height: 16px; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(94,171,255,0.18), rgba(94,171,255,0.08)); box-shadow: 0 1px 1px rgba(0,0,0,0.3); }
+.lf-status-pill.is-yellow { color: #f5c400; background: linear-gradient(180deg, rgba(245,196,0,0.22), rgba(245,196,0,0.12)); }
 .lf-left-slot { position: relative; display: inline-block; }
 .lf-left-swap { display: inline-block; }
 .lf-left-swap.lf-out { position: absolute; left: 0; top: 0; }
@@ -54,8 +61,14 @@
 @keyframes lf-fade-out { from { opacity: 1; } to { opacity: 0; } }
 
 /* seats: answer ring (2px), black disc with a 1px outside hairline and deep shadows, the face 3px in */
-.lf-seat { position: absolute; left: 0; top: 0; }
+.lf-seats { position: absolute; inset: 0; z-index: 400; pointer-events: none; }
+.lf-seat { position: absolute; left: 0; top: 0; pointer-events: auto; }
+.lf-seat-depth { position: absolute; inset: 0; }
+.lf-nod { position: absolute; inset: 0; }
 .lf-deal { position: absolute; inset: 0; transform-origin: 50% 60%; }
+/* hovered: its hairline brightens (an opacity fade on a ring of its own) */
+.lf-hover-ring { position: absolute; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(255,255,255,0.72); opacity: 0; transition: opacity 160ms var(--ease-ui); }
+.lf-seat.is-hover .lf-hover-ring { opacity: 1; }
 .lf-seat-body { position: absolute; inset: 0; transition: opacity 320ms var(--ease-ui); }
 .lf-ring { position: absolute; left: 0; top: 0; }
 .lf-disc { position: absolute; border-radius: 50%; background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,0.32), 0 8px 16px rgba(0,0,0,0.8), 0 2px 4px rgba(0,0,0,0.6); }
@@ -65,6 +78,13 @@
 .lf-seats.is-dim { opacity: 0.48; }
 .lf-seats { transition: opacity 500ms var(--ease-ui); }
 
+/* floor: a question going out runs across the floor; markers ride the outer rail */
+.lf-ripple { position: absolute; box-sizing: border-box; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.45); opacity: 0; pointer-events: none; }
+.lf-marker-dot { position: absolute; left: 0; top: 0; width: 2px; height: 2px; background: #fff; opacity: 0; }
+/* the spark that runs the step ring while answers land */
+.lf-spark { position: absolute; left: 0; top: 0; width: 10px; height: 10px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(circle, #fff 0, #fff 1.5px, rgba(255,255,255,0.5) 2.5px, rgba(255,255,255,0) 5px); }
+
 /* step ring */
 .lf-fade { opacity: 0; transition: opacity 360ms var(--ease-ui); }
 .lf-fade.is-on { opacity: 1; }
@@ -72,15 +92,16 @@
 .lf-orbits { opacity: 0.002; }
 .lf-piece { animation: lf-fade-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .lf-piece-done { animation: lf-fade-out 360ms cubic-bezier(0.4, 0, 1, 1) both; }
-.lf-head { position: absolute; left: 0; top: 0; width: 12px; height: 12px; }
-.lf-head-dot { position: absolute; inset: 0; border-radius: 50%; box-sizing: border-box; background: #fff; border: 2px solid #000; box-shadow: 0 2px 4px rgba(0,0,0,0.6); transition: opacity 300ms var(--ease-ui); }
-.lf-head-hollow { background: #000; border-color: #fff; }
-.lf-head-dot.is-off { opacity: 0; }
 
 /* label pills on the floor (step labels, level labels) */
 .lf-step-label { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); }
 .lf-pill { position: relative; display: flex; gap: 6px; align-items: center; height: 26px; padding: 0 10px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; background: linear-gradient(180deg, #212126, #141417); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 16px rgba(0,0,0,0.8); font-size: 12px; line-height: 16px; white-space: nowrap; }
-.lf-step-label .lf-pill:has(.lf-dot) { padding-left: 8px; }
+/* step pills: icon 14 (Figma 3890:18181): a green tick, a turning spinner, a dashed circle */
+.lf-pill-step { padding: 0 10px 0 8px; }
+.lf-step-icon { display: block; width: 14px; height: 14px; flex: none; }
+.lf-step-next { box-sizing: border-box; border: 1px dashed rgba(255,255,255,0.12); border-radius: 7px; }
+.lf-spinner { animation: lf-spin8 960ms steps(8, end) infinite; }
+@keyframes lf-spin8 { to { transform: rotate(360deg); } }
 .lf-dot { display: block; width: 6px; height: 6px; border-radius: 50%; flex: none; }
 .lf-level-label { transform: translate(-50%, -100%); opacity: 0; transition: opacity 260ms var(--ease-ui); }
 .lf-level-label.is-below { transform: translate(-50%, 0); }
@@ -104,6 +125,11 @@
 .lf-moon { position: absolute; z-index: 480; border-radius: 50%; background: #000; opacity: 0; display: flex; align-items: center; justify-content: center;
   box-shadow: 0 0 0 1px rgba(255,255,255,0.24), 0 8px 16px rgba(0,0,0,0.8), 0 2px 4px rgba(0,0,0,0.6); }
 .lf-moon img { display: block; }
+/* each moon drifts to and fro along its orbit: the wrapper turns round the planet, the moon and label turn back */
+.lf-sway { position: absolute; width: 0; height: 0; transform-origin: 0 0; animation: lf-sway 8000ms cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+.lf-unsway { animation: lf-unsway 8000ms cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+@keyframes lf-sway { from { rotate: -2.4deg; } to { rotate: 2.4deg; } }
+@keyframes lf-unsway { from { rotate: 2.4deg; } to { rotate: -2.4deg; } }
 .lf-moon-label { display: flex; gap: 4px; align-items: baseline; font-size: 12px; line-height: 16px; white-space: nowrap; opacity: 0; }
 
 /* quotes: one at a time, right by the seat that said it */
@@ -190,7 +216,7 @@
   .lf-in, .lf-card-in, .lf-quote-in .lf-quote, .lf-callout .lf-quote, .lf-pop-in, .lf-count-pop, .lf-piece { animation: lf-fade-in 200ms linear both; }
   .lf-out, .lf-card-out, .lf-quote-out .lf-quote, .lf-piece-done { animation: lf-fade-out 160ms linear both; }
   .lf-bar { animation: none; }
-  .lf-loader.is-on .lf-loader-spin, .lf-caret.is-done { animation: none; }
+  .lf-loader.is-on .lf-loader-spin, .lf-caret.is-done, .lf-sway, .lf-unsway, .lf-spinner { animation: none; }
   .lf-loader { transform: none; }
 }
 
