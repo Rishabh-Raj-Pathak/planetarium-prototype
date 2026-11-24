@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import Audiences from './Audiences.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
 import { startAura } from './homeAura.js'
@@ -195,6 +196,16 @@ export default function Home({ onSignIn }) {
     return () => clearTimeout(t)
   }, [layoutKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  const seamRef = useRef(null)
+  useEffect(() => {
+    const root = wrapRef.current
+    if (!root) return
+    const on = () => { if (seamRef.current) seamRef.current.style.opacity = Math.min(1, root.scrollTop / 160).toFixed(3) }
+    root.addEventListener('scroll', on, { passive: true })
+    on()
+    return () => root.removeEventListener('scroll', on)
+  }, [L?.mode])
+
   const Lref = useRef(L)
   Lref.current = L
   const typeNow = useRef(type)
@@ -235,7 +246,7 @@ export default function Home({ onSignIn }) {
       pointer.y = e.clientY - r.top + root.scrollTop
       pointer.on = e.pointerType !== 'touch'
       // a person under the pointer turns and answers, unless the pointer is on a control or the content
-      const busy = e.target.closest?.('button, textarea, a, .hm-box, .hm-nav, .hm-menu, .hm-headline, .hm-subhead')
+      const busy = e.target.closest?.('button, textarea, a, .hm-box, .hm-nav, .hm-menu, .hm-headline, .hm-subhead, .au-root')
       flowRef.current?.hoverAt(pointer.on && !busy ? pointer.x : null, pointer.y)
     }
     const onLeave = () => { pointer.on = false; flowRef.current?.hoverAt(null) }
@@ -597,6 +608,11 @@ export default function Home({ onSignIn }) {
           )}
           {skyFront}
           {typeMenu}
+          {/* the next section starts where the first screen ends; the page scrolls into it */}
+          {/* once the page scrolls, the first screen's bottom edge fades into the next section (no hard cut
+              through the streams); unscrolled, the first screen looks exactly like Figma */}
+          {L && <div ref={seamRef} className="hm-seam" style={{ top: L.pageH - 240 }} aria-hidden />}
+          {L && <div className="hm-below" style={{ top: L.pageH }}><Audiences /></div>}
         </>
       )}
 
@@ -617,6 +633,7 @@ export default function Home({ onSignIn }) {
           {typeMenu}
         </div>
       )}
+      {phone && <Audiences />}
     </div>
   )
 }

@@ -1,0 +1,166 @@
+/* "Ask the people you're building for", Figma 185:2 (audiences 1280). Values copied from the frame.
+   Motion: transform + opacity only (stroke-dashoffset on the small ring/line SVGs). No glows. */
+
+.au-root { --au-ease: cubic-bezier(0.22, 1, 0.36, 1); --au-hover: 520ms cubic-bezier(0.25, 0.1, 0.25, 1); position: relative; z-index: 3; background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; padding: 128px 24px 120px; }
+.au-inner { max-width: 1120px; margin: 0 auto; }
+.au-muted { color: #9e9e9e; }
+
+/* header 185:6 */
+.au-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; }
+.au-heading { margin: 0; width: 400px; font-size: 48px; line-height: 56px; font-weight: 400; letter-spacing: -1.92px; text-wrap: balance; }
+.au-subhead { margin: 0; width: 480px; font-size: 18px; line-height: 28px; color: #9e9e9e; text-wrap: pretty; }
+
+/* window 185:9: hero bezel glass, neutral stroke */
+.au-window { position: relative; display: grid; grid-template-columns: 416px minmax(0, 1fr); gap: 8px; margin-top: 56px; padding: 8px; border-radius: 24px; background: rgba(17,17,20,0.72); }
+.au-window::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.08)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+
+/* picker 185:10 */
+.au-picker { display: flex; flex-direction: column; justify-content: space-between; min-height: 568px; box-sizing: border-box; padding: 24px; border-radius: 16px; background: rgba(255,255,255,0.03); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.05); }
+.au-picker-top { display: flex; flex-direction: column; gap: 24px; }
+.au-input { position: relative; display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; box-sizing: border-box; border-radius: 12px; background: rgba(255,255,255,0.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.10); cursor: text; transition: background-color var(--au-hover); }
+.au-input svg { flex: none; }
+.au-input input { flex: 1; min-width: 0; height: 20px; border: 0; outline: 0; padding: 0; background: transparent; font: inherit; font-size: 14px; line-height: 20px; color: #fff; caret-color: #5eabff; }
+.au-input input::placeholder { color: #6b6b6b; }
+.au-input:focus-within { background: rgba(255,255,255,0.06); }
+/* while it types by itself the real caret is hidden and the Figma caret (2x18 #5EABFF) blinks after the text */
+.au-input.is-typing input { caret-color: transparent; field-sizing: content; flex: none; max-width: 300px; }
+.au-caret { width: 2px; height: 18px; margin-left: -8px; background: #5eabff; animation: au-blink 1s steps(1) infinite; }
+@keyframes au-blink { 0%, 100% { opacity: 1 } 50% { opacity: 0 } }
+
+.au-matches { display: flex; flex-direction: column; gap: 8px; }
+.au-label { font-size: 12px; line-height: 16px; color: #9e9e9e; }
+.au-rows { display: flex; flex-direction: column; gap: 4px; }
+.au-row { position: relative; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: 10px; background: transparent; box-shadow: inset 0 0 0 1px transparent; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: background-color var(--au-hover), opacity var(--au-hover); }
+@media (hover: hover) { .au-row:hover { background: rgba(255,255,255,0.03); } }
+.au-row.is-on { background: rgba(255,255,255,0.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); }
+.au-row.is-far { opacity: 0.56; }
+.au-pile { display: flex; flex: none; width: 56px; }
+.au-pile img { width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 1px #141416; }
+.au-pile img + img { margin-left: -8px; }
+.au-row-text { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.au-row-name { font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.au-row-count { font-size: 12px; line-height: 16px; color: #e6e6e6; font-variant-numeric: tabular-nums; }
+.au-check { flex: none; animation: au-pop 360ms var(--au-ease) both; }
+.au-note { margin: 0; font-size: 12px; line-height: 16px; color: #9e9e9e; }
+
+/* asking stage 185:86 */
+.au-stage { position: relative; min-height: 568px; border-radius: 16px; overflow: hidden; }
+.au-sky { position: absolute; left: 50%; top: 0; width: 680px; height: 568px; margin-left: -340px; pointer-events: none; }
+.au-sky i { position: absolute; width: 2px; height: 2px; background: #fff; }
+.au-sky i.is-tw { animation: au-tw 5s ease-in-out infinite; }
+@keyframes au-tw { 0%, 100% { opacity: 0.12 } 50% { opacity: 0.6 } }
+
+.au-asked { position: absolute; left: 24px; right: 24px; top: 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 26px; z-index: 2; }
+.au-question { display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; min-width: 0; animation: au-rise 520ms var(--au-ease) both; }
+.au-question > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.au-sender { font-size: 13px; }
+/* audience tag = hero group pill (185:92) */
+.au-tag { --t: 46,200,255; --tc: #77dbff; flex: none; height: 26px; padding: 4px 10px; box-sizing: border-box; border-radius: 12px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tc); white-space: nowrap; background: linear-gradient(180deg, rgba(var(--t),0.2), rgba(var(--t),0.1)), rgba(14,14,14,0.88); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.3); animation: au-rise 520ms 80ms var(--au-ease) both; }
+.au-tag-blue { --t: 94,171,255; --tc: #96c8ff; }
+.au-tag-indigo { --t: 120,128,255; --tc: #aaaeff; }
+.au-tag-violet { --t: 178,45,255; --tc: #dc9fff; }
+
+.au-crowd { position: absolute; left: 50%; top: 0; width: 680px; height: 568px; margin-left: -340px; }
+.au-lines { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.au-line { fill: none; stroke-width: 1; stroke-linecap: round; opacity: 0; transition: stroke-dashoffset 640ms var(--au-ease), opacity 400ms ease; }
+.au-line.is-on { opacity: 1; }
+.au-line-yes { stroke: rgba(75,214,154,0.36); }
+.au-line-no { stroke: rgba(255,153,84,0.36); }
+.au-line-unsure { stroke: rgba(255,255,255,0.16); }
+
+.au-person { position: absolute; width: 56px; height: 56px; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; animation: au-seat 560ms var(--au-ease) var(--in) backwards; transition: opacity var(--au-hover), transform 260ms var(--au-ease); }
+.au-person img { position: absolute; left: 4px; top: 4px; width: 48px; height: 48px; border-radius: 50%; }
+.au-ring { position: absolute; inset: 0; transform: rotate(-90deg); overflow: visible; }
+.au-ring circle { fill: none; stroke-width: 2; }
+.au-ring-wait { stroke: rgba(255,255,255,0.08); stroke-dasharray: 2 4; }
+.au-ring-ans { stroke-dasharray: 100 100; stroke-dashoffset: 100; transition: stroke-dashoffset 520ms var(--au-ease); }
+.au-yes .au-ring-ans { stroke: #4bd69a; }
+.au-unsure .au-ring-ans { stroke: rgba(255,255,255,0.24); }
+.au-no .au-ring-ans { stroke: #ff9954; }
+.au-person.is-landed .au-ring-ans { stroke-dashoffset: 0; }
+.au-person.is-landed img { animation: au-nod 420ms var(--au-ease); }
+@media (hover: hover) { .au-person:hover { transform: scale(1.06); } }
+.au-person.is-hover { transform: scale(1.06); z-index: 1; }
+
+/* only one answer: the rest step back, that answer's constellation comes forward */
+.au-stage[class*='is-only-'] .au-person { opacity: 0.2; }
+.au-stage.is-only-yes .au-yes, .au-stage.is-only-unsure .au-unsure, .au-stage.is-only-no .au-no { opacity: 1; }
+.au-stage[class*='is-only-'] .au-line.is-on { opacity: 0.16; }
+.au-stage.is-only-yes .au-line-yes.is-on, .au-stage.is-only-unsure .au-line-unsure.is-on, .au-stage.is-only-no .au-line-no.is-on { opacity: 1; stroke-width: 1.5; }
+.au-stage[class*='is-only-'] .au-bubble:not(.is-hover) { opacity: 0; transform: translateY(4px); }
+
+/* answer bubbles 185:132 / 185:135 */
+.au-bubble { position: absolute; z-index: 2; display: flex; flex-direction: column; gap: 2px; max-width: 200px; padding: 10px 12px; box-sizing: border-box; border-radius: 12px; background: #1a1a1a; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 4px 12px rgba(0,0,0,0.4); pointer-events: none; opacity: 0; transform: translateY(6px) scale(0.96); transition: opacity 360ms ease, transform 420ms var(--au-ease); }
+.au-bubble.is-on { opacity: 1; transform: none; }
+/* the hovered person's bubble sits above their face, centred */
+.au-bubble.is-hover { width: max-content; max-width: 220px; translate: -50% 0; transform-origin: center bottom; transition: none; animation: au-rise 260ms var(--au-ease) both; }
+.au-bubble-left { transform-origin: right center; }
+.au-bubble-right { transform-origin: left center; }
+.au-bubble-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.au-bubble-group { font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+.au-g-left { color: #77dbff; }
+.au-g-right { color: #dc9fff; }
+.au-bubble-quote { font-size: 13px; line-height: 18px; color: #e6e6e6; text-wrap: pretty; }
+.au-said { font-size: 12px; line-height: 16px; }
+.au-said-yes { color: #4bd69a; }
+.au-said-unsure { color: #e6e6e6; }
+.au-said-no { color: #ff9954; }
+
+/* result 185:138 */
+.au-result { position: absolute; left: 24px; right: 24px; bottom: 24px; z-index: 2; display: flex; flex-direction: column; }
+.au-result-head { display: flex; align-items: center; justify-content: space-between; height: 24px; }
+.au-takeaway { font-size: 16px; line-height: 24px; }
+.au-meta { font-size: 12px; line-height: 16px; white-space: nowrap; }
+.au-answers { color: #e6e6e6; font-variant-numeric: tabular-nums; }
+.au-bar { display: flex; gap: 2px; height: 8px; margin-top: 16px; border-radius: 4px; background: rgba(255,255,255,0.04); }
+.au-seg { flex-basis: 0; height: 8px; padding: 0; border: 0; border-radius: 4px; cursor: pointer; transform-origin: left center; transition: transform 720ms var(--au-ease), opacity var(--au-hover); }
+.au-seg-yes { background: #4bd69a; }
+.au-seg-unsure { background: rgba(255,255,255,0.16); }
+.au-seg-no { background: #ff9954; }
+.au-result .au-bar:has(.au-seg:hover) .au-seg:not(:hover), .au-stage[class*='is-only-'] .au-seg:not(.is-on) { opacity: 0.32; }
+.au-legend { display: flex; gap: 24px; margin-top: 16px; }
+.au-leg { display: flex; align-items: baseline; gap: 4px; height: 20px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; }
+.au-leg-val { font-variant-numeric: tabular-nums; }
+.au-leg-yes .au-leg-val { color: #4bd69a; }
+.au-leg-unsure .au-leg-val { color: #e6e6e6; }
+.au-leg-no .au-leg-val { color: #ff9954; }
+.au-leg .au-muted { transition: color var(--au-hover); }
+@media (hover: hover) { .au-leg:hover .au-muted { color: #fff; } }
+.au-leg.is-pinned .au-muted { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,0.32); }
+
+.au-root button:focus { outline: none; }
+.au-root button:focus-visible { outline: 1px solid rgba(255,255,255,0.32); outline-offset: 2px; }
+
+@keyframes au-seat { from { opacity: 0; transform: translateY(10px) scale(0.86) } to { opacity: 1; transform: none } }
+@keyframes au-nod { 0% { transform: scale(1) } 40% { transform: scale(1.08) } 100% { transform: scale(1) } }
+@keyframes au-rise { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+@keyframes au-pop { from { opacity: 0; transform: scale(0.6) } to { opacity: 1; transform: none } }
+
+/* narrower screens: header stacks under 1080, window stacks under 960 (stage keeps its 680 sky, centred) */
+@media (max-width: 1079px) {
+  .au-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+  .au-heading, .au-subhead { width: auto; max-width: 560px; }
+}
+@media (max-width: 959px) {
+  .au-root { padding: 80px 16px 80px; }
+  .au-heading { font-size: 36px; line-height: 44px; letter-spacing: -1.44px; }
+  .au-subhead { font-size: 16px; line-height: 24px; }
+  .au-window { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
+  .au-picker { min-height: 0; gap: 24px; }
+  .au-stage { min-height: 568px; }
+}
+@media (max-width: 720px) {
+  .au-crowd, .au-sky { transform: scale(0.7); transform-origin: 50% 40%; }
+  .au-stage { min-height: 480px; }
+  .au-question > span:last-child { white-space: normal; }
+  .au-asked { height: auto; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .au-legend { gap: 16px; }
+  .au-bubble:not(.is-hover) { display: none; }
+  .au-result-head { flex-direction: column; align-items: flex-start; height: auto; gap: 4px; }
+  .au-stage { min-height: 520px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-person, .au-person.is-landed img, .au-question, .au-tag, .au-check, .au-sky i.is-tw, .au-caret { animation: none; }
+  .au-line, .au-ring-ans, .au-seg, .au-bubble { transition: none; }
+}
