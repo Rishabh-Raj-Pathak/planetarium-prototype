@@ -22,6 +22,23 @@ Front-end only: no backend. All state lives in the client (`src/App.jsx`).
 
 `src/figma/*` is converted from Figma (`tools/figma2jsx.py`), `src/components/*` is hand-built from Figma values.
 
+## Logo study run (`/logo-flow`)
+
+Its own page, not part of the landing flow (alias `/logo-setup`; `vercel.json` rewrites both to the SPA).
+"While the study runs" from Figma section 3710:13321 on the Study test page, with the dev handoff 3827:13952:
+the logo as a planet, one seat per group, the step ring on the floor, a live card and one quote at a time.
+It plays the run compressed to ~27s (seats fill, first feelings, brand moons, trust levels, write-up), then opens
+Results with the headline. Overview in the sidebar leaves the page while it keeps running (run badge, ready toast).
+
+- `src/logo-flow/study.js`: the template's data in one object (logo, groups with faces, questions, counts per beat).
+  Swap the logo or the groups and the stage follows. Review links: `?t=16000` (start 16s in), `?state=long`
+  (If it runs long), `?view=overview`, `?groups=8` or `?groups=16` (11 seats + a +N seat), `?logo=<url>&disc=light`.
+- `geometry.js` (rings, seats by depth, step ring, levels, moon orbits), `timeline.js` (the run as timed events;
+  the state at any moment is the events so far, so leaving and coming back just works), `RunStage.jsx`.
+- Motion is transform and opacity only: ring fills are two rotating half rings, levels rise as layers clipped at
+  their own footprint, the step ring grows in fading stretches while the head glides. Results is built in idle
+  time under the stage so it opens at once. Faces are Person/Face variants baked to 128px WebP.
+
 ## Large screens
 
 - The study card, setup stage and start screen are fluid from 1100 to ~2300 CSS px. Overview, Data and Report were exported

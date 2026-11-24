@@ -1,0 +1,7 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Brand/Logo tile">
+<rect width="20" height="20" rx="6" fill="#191C1F"/>
+<rect x="0.5" y="0.5" width="19" height="19" rx="5.5" stroke="white" stroke-opacity="0.12"/>
+<path id="Mark" d="M14.4566 7.4783C14.4566 5.5604 12.8949 4 10.9752 4H5.212V5.93025H10.7011C11.5699 5.93025 12.2896 6.6128 12.3055 7.45175C12.3135 7.87175 12.1557 8.26825 11.8615 8.56795C11.5672 8.86785 11.1741 9.0331 10.7544 9.0331H8.6161C8.5796 9.03311 8.54459 9.04761 8.51876 9.07341C8.49294 9.09921 8.4784 9.1342 8.47835 9.1707V10.8862C8.47835 10.9155 8.48735 10.9433 8.50435 10.9668L12.1323 16H14.788L11.1516 10.953C12.9829 10.8611 14.4566 9.3224 14.4566 7.4783ZM7.44715 6.96145H5.212V16H7.4472L7.44715 6.96145Z" fill-rule="evenodd" clip-rule="evenodd" fill="white"/>
+</g>
+</svg>

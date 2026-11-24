@@ -1,0 +1,203 @@
+/* /logo-flow (Figma 3710:13321). Values copied from the frames; motion from animation.md.
+   Only transform and opacity animate; no var() inside @keyframes; static shadows only. */
+
+.lf-app { position: fixed; inset: 0; display: flex; background: #0e0e0e; min-width: 1100px; min-height: 680px; overflow: hidden; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; }
+.lf-content { position: relative; flex: 1 1 0; min-width: 0; height: 100%; padding: 4px; }
+.lf-panel { position: relative; width: 100%; height: 100%; border-radius: 12px; overflow: hidden; background: #0c0c0d; }
+.lf-panel.is-results { background: #131313; }
+.lf-view { position: absolute; inset: 0; }
+.lf-view-run { z-index: 1; background: #0c0c0d; border-radius: 12px; }
+.lf-view-under { z-index: 0; pointer-events: none; }
+.lf-view-top { z-index: 2; }
+.lf-results-bg { background: #131313; }
+.lf-panel-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; border-radius: 12px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.12) transparent; }
+
+.lf-abs { position: absolute; display: block; max-width: none; }
+.lf-full { left: 0; top: 0; width: 1042px; height: 792px; }
+.lf-noevents { pointer-events: none; }
+
+/* ---------- chrome on the run page ---------- */
+.lf-topbar { position: absolute; left: 0; right: 0; top: 0; height: 62px; display: flex; gap: 6px; align-items: center; padding: 16px 20px 12px; font-size: 14px; line-height: 18px; white-space: nowrap; z-index: 1000; }
+.lf-footer { position: absolute; left: 40px; right: 40px; bottom: 20px; height: 36px; display: flex; align-items: center; justify-content: space-between; z-index: 1000; white-space: nowrap; }
+.lf-btn { display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06); color: #fff; font: 500 14px/18px 'Geist', sans-serif; cursor: pointer; transition: background-color 160ms var(--ease-ui); }
+@media (hover: hover) { .lf-btn:hover { background: rgba(255,255,255,0.09); } }
+.lf-btn:active { transform: scale(0.98); }
+
+/* ---------- stage ---------- */
+.lf-stage-root { position: absolute; inset: 0; }
+.lf-sky { position: absolute; inset: 0; pointer-events: none; }
+.lf-star { position: absolute; width: 2px; height: 2px; background: #fff; }
+.lf-stage { position: absolute; width: 1042px; height: 792px; }
+
+/* status: one line, where the headline will type */
+.lf-status { position: absolute; left: 40px; top: 94px; z-index: 1000; display: flex; flex-direction: column; gap: 8px; }
+.lf-title { margin: 0; font-family: 'Archivo', sans-serif; font-weight: 600; font-size: 28px; line-height: 36px; letter-spacing: -1.68px; font-variation-settings: "wdth" 100; color: #fff; white-space: pre; min-height: 36px; }
+.lf-title-slot { position: relative; height: 36px; }
+.lf-title-swap { position: relative; }
+.lf-title-swap.lf-out { position: absolute; left: 0; top: 0; }
+.lf-meta { display: flex; gap: 16px; align-items: flex-start; font-size: 14px; line-height: 18px; white-space: nowrap; }
+.lf-left-slot { position: relative; display: inline-block; }
+.lf-left-swap { display: inline-block; }
+.lf-left-swap.lf-out { position: absolute; left: 0; top: 0; }
+.lf-caret { display: block; width: 2px; height: 28px; background: #5eabff; }
+.lf-caret.is-done { animation: lf-blink 1060ms steps(1, end) infinite; }
+@keyframes lf-blink { 50% { opacity: 0; } }
+
+/* generic swap: in decelerates, out is its own shorter accelerating move */
+.lf-in { animation: lf-in 260ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
+.lf-out { animation: lf-out 160ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
+@keyframes lf-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+@keyframes lf-out { to { opacity: 0; transform: translate3d(0, -4px, 0); } }
+.lf-fade-in { animation: lf-fade-in 220ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 40ms both; }
+.lf-fade-out { animation: lf-fade-out 160ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
+@keyframes lf-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lf-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+/* seats: answer ring (2px), black disc with a 1px outside hairline and deep shadows, the face 3px in */
+.lf-seat { position: absolute; left: 0; top: 0; }
+.lf-deal { position: absolute; inset: 0; transform-origin: 50% 60%; }
+.lf-seat-body { position: absolute; inset: 0; transition: opacity 320ms var(--ease-ui); }
+.lf-ring { position: absolute; left: 0; top: 0; }
+.lf-disc { position: absolute; border-radius: 50%; background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,0.32), 0 8px 16px rgba(0,0,0,0.8), 0 2px 4px rgba(0,0,0,0.6); }
+.lf-face { position: absolute; display: block; border-radius: 50%; }
+.lf-empty { position: absolute; border-radius: 50%; box-sizing: border-box; background: rgba(0,0,0,0.4); border: 1px dashed rgba(255,255,255,0.24); transition: opacity 200ms var(--ease-ui); }
+.lf-empty.is-gone { opacity: 0 !important; }
+.lf-seats.is-dim { opacity: 0.48; }
+.lf-seats { transition: opacity 500ms var(--ease-ui); }
+
+/* step ring */
+.lf-fade { opacity: 0; transition: opacity 360ms var(--ease-ui); }
+.lf-fade.is-on { opacity: 1; }
+/* the orbits stay drawn at a trace while hidden, so their bitmap is on the GPU before the moons arrive */
+.lf-orbits { opacity: 0.002; }
+.lf-piece { animation: lf-fade-in 560ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lf-piece-done { animation: lf-fade-out 360ms cubic-bezier(0.4, 0, 1, 1) both; }
+.lf-head { position: absolute; left: 0; top: 0; width: 12px; height: 12px; }
+.lf-head-dot { position: absolute; inset: 0; border-radius: 50%; box-sizing: border-box; background: #fff; border: 2px solid #000; box-shadow: 0 2px 4px rgba(0,0,0,0.6); transition: opacity 300ms var(--ease-ui); }
+.lf-head-hollow { background: #000; border-color: #fff; }
+.lf-head-dot.is-off { opacity: 0; }
+
+/* label pills on the floor (step labels, level labels) */
+.lf-step-label { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); }
+.lf-pill { position: relative; display: flex; gap: 6px; align-items: center; height: 26px; padding: 0 10px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; background: linear-gradient(180deg, #212126, #141417); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 16px rgba(0,0,0,0.8); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.lf-step-label .lf-pill:has(.lf-dot) { padding-left: 8px; }
+.lf-dot { display: block; width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.lf-level-label { transform: translate(-50%, -100%); opacity: 0; transition: opacity 260ms var(--ease-ui); }
+.lf-level-label.is-below { transform: translate(-50%, 0); }
+.lf-level-label.is-on { opacity: 1; }
+.lf-level-label .lf-pill > span:nth-child(n+3) { margin-left: 0; }
+
+/* the logo planet: matte disc, lit top edge, deep shadow */
+.lf-planet { position: absolute; width: 144px; height: 144px; box-sizing: border-box; border-radius: 72px; border: 1px solid rgba(255,255,255,0.2);
+  background: radial-gradient(72px 72px at 50% 68%, rgba(255,255,255,0.07), rgba(255,255,255,0) 100%), #141416;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 6px rgba(0,0,0,0.5), 0 32px 32px rgba(0,0,0,0.8); }
+.lf-planet.is-light { background: radial-gradient(72px 72px at 50% 32%, rgba(255,255,255,0.9), rgba(255,255,255,0) 100%), #e6e6ea; border-color: rgba(0,0,0,0.12); box-shadow: inset 0 1px 0 #fff, 0 6px 6px rgba(0,0,0,0.5), 0 32px 32px rgba(0,0,0,0.8); }
+.lf-logo-box { position: absolute; left: 31px; top: 31px; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; }
+.lf-logo { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 24px rgba(0,0,0,0.45)); }
+.lf-loader { position: absolute; width: 172px; height: 172px; opacity: 0; transform: scale(0.94); transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out); pointer-events: none; }
+.lf-loader.is-on { opacity: 1; transform: none; }
+.lf-loader-spin { position: absolute; inset: 0; }
+.lf-loader.is-on .lf-loader-spin { animation: lf-spin 1400ms linear infinite; }
+@keyframes lf-spin { to { transform: rotate(360deg); } }
+
+/* brand moons: black bezel, outside hairline, the brand's own tile */
+.lf-moon { position: absolute; z-index: 480; border-radius: 50%; background: #000; opacity: 0; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.24), 0 8px 16px rgba(0,0,0,0.8), 0 2px 4px rgba(0,0,0,0.6); }
+.lf-moon img { display: block; }
+.lf-moon-label { display: flex; gap: 4px; align-items: baseline; font-size: 12px; line-height: 16px; white-space: nowrap; opacity: 0; }
+
+/* quotes: one at a time, right by the seat that said it */
+.lf-quote { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 10px 14px 12px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.16); border-radius: 14px;
+  background: linear-gradient(180deg, #212126, #141417); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 14px rgba(0,0,0,0.5), 0 24px 32px rgba(0,0,0,0.7); white-space: nowrap; }
+.lf-quote-above { transform-origin: 50% 100%; }
+.lf-quote-below { transform-origin: 50% 0; }
+.lf-quote-left { transform-origin: 100% 50%; }
+.lf-quote-who { display: flex; gap: 8px; align-items: center; font-size: 12px; line-height: 16px; color: rgba(255,255,255,0.56); }
+.lf-quote-pill { display: flex; align-items: center; height: 20px; box-sizing: border-box; padding: 0 8px; border: 1px solid rgba(255,255,255,0.12); border-radius: 36px; color: #ff9954;
+  background: linear-gradient(180deg, rgba(255,153,84,0.16), rgba(255,153,84,0.06)); box-shadow: 0 1px 1px rgba(0,0,0,0.3); }
+.lf-quote-text { margin: 0; font-size: 14px; line-height: 18px; color: #fff; }
+.lf-quote-in .lf-quote { animation: lf-quote-pop 240ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.lf-quote-out .lf-quote { animation: lf-quote-fade 180ms cubic-bezier(0.4, 0, 1, 1) both; }
+.lf-callout .lf-quote { animation: lf-quote-pop 240ms cubic-bezier(0.3, 1.4, 0.5, 1) 120ms both; }
+@keyframes lf-quote-pop { from { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes lf-quote-fade { to { opacity: 0; transform: translate3d(0, -4px, 0); } }
+
+/* live card */
+.lf-card-slot { position: absolute; right: 40px; top: 94px; width: 320px; z-index: 1000; }
+.lf-card { position: relative; display: flex; flex-direction: column; gap: 16px; padding: 20px 12px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.16); border-radius: 16px; overflow: hidden;
+  background: linear-gradient(180deg, #212126, #141417); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 8px 14px rgba(0,0,0,0.5), 0 24px 32px rgba(0,0,0,0.7); }
+.lf-card-q { display: flex; flex-direction: column; gap: 4px; padding: 0 8px; white-space: nowrap; }
+.lf-card-q p { margin: 0; }
+.lf-card-in { animation: lf-in 280ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
+.lf-card-out { animation: lf-out 160ms cubic-bezier(0.4, 0, 1, 1) both; pointer-events: none; }
+.lf-words { display: flex; flex-wrap: wrap; gap: 0 4px; align-items: center; }
+.lf-word { display: flex; gap: 6px; align-items: center; padding: 6px 6px 6px 8px; border-radius: 8px; }
+.lf-word-big { font-weight: 500; font-size: 22px; line-height: 20px; }
+.lf-word-small { font-weight: 500; font-size: 14px; line-height: 18px; }
+.lf-marker { display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04)); box-shadow: 0 1px 1px rgba(0,0,0,0.3); font-weight: 500; font-size: 12px; line-height: 16px; }
+.lf-pop-in { animation: lf-pop 280ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.lf-count-pop { animation: lf-pop 260ms cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+@keyframes lf-pop { from { opacity: 0.2; transform: scale(0.8); } to { opacity: 1; transform: none; } }
+.lf-bar { height: 8px; border-radius: 4px; flex: none; transform-origin: 0 50%; animation: lf-bar 460ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes lf-bar { from { transform: scaleX(0); } to { transform: none; } }
+
+/* ---------- sidebar ---------- */
+.lf-sidebar { position: relative; width: 230px; height: 100%; flex: none; display: flex; flex-direction: column; }
+.lf-sidebar p { margin: 0; }
+.lf-chip { background: rgba(255,255,255,0.02); box-shadow: inset 0 0 0 1.222px rgba(253,253,255,0.04), 0 4.889px 9.778px rgba(0,0,0,0.08), 0 2.444px 4.889px rgba(0,0,0,0.12), 0 1.222px 2.444px rgba(0,0,0,0.16); }
+.lf-newtest { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.06); box-shadow: 0 2px 4px -1px rgba(0,0,0,0.08), 0 1px 1px -1px rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.12); }
+.lf-selected { background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04)); border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 4px 12px rgba(0,0,0,0.35), 0 1px 2px rgba(0,0,0,0.35); }
+.lf-row-btn { cursor: pointer; transition: background-color 160ms var(--ease-ui); }
+@media (hover: hover) { .lf-row-btn:not(.lf-selected):hover { background-color: rgba(255,255,255,0.04); } }
+.lf-shimmer-text { background-image: linear-gradient(90deg, #fff 0%, #fff 18%, rgba(255,255,255,0.4) 45%, #fff 72%, #fff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- overview ---------- */
+.lf-page-title { font-family: 'Archivo', sans-serif; font-weight: 600; font-size: 28px; line-height: 36px; letter-spacing: -1.68px; font-variation-settings: "wdth" 100; color: #fff; }
+.lf-page-title p { margin: 0; }
+.lf-composer { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.04); box-sizing: border-box;
+  box-shadow: 0 4.889px 4.889px rgba(0,0,0,0.08), 0 2.444px 2.444px rgba(0,0,0,0.12), 0 1.222px 1.222px rgba(0,0,0,0.16), 0 220px 44px rgba(0,0,0,0.02), 0 124px 37px rgba(0,0,0,0.08), 0 55px 27.5px rgba(0,0,0,0.13), 0 14px 15px rgba(0,0,0,0.15); }
+.lf-composer p { margin: 0; }
+.lf-send { position: relative; display: flex; align-items: center; height: 28px; padding: 0 13.5px; box-sizing: border-box; border: 1.5px solid rgba(127,224,255,0.9); border-radius: 999px; opacity: 0.4;
+  background: linear-gradient(183.58deg, #010818 4.4%, #0160de 54.3%, #4fd1ff 109.5%);
+  box-shadow: inset 0 8px 14px rgba(29,159,214,0.5), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 2px 6px rgba(255,255,255,0.55), 0 0 1px #000, 0 4px 4px rgba(0,0,0,0.4); }
+.lf-list { display: flex; flex-direction: column; width: 100%; overflow: hidden; border-radius: 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.06); }
+.lf-list p, .lf-view p { margin: 0; }
+.lf-tag { display: flex; align-items: center; justify-content: center; height: 20px; box-sizing: border-box; padding: 0 8px; border: 1px solid rgba(255,255,255,0.12); border-radius: 36px; font-size: 12px; line-height: 16px; white-space: nowrap; box-shadow: 0 1px 1px rgba(0,0,0,0.3); }
+
+/* ---------- ready toast (Figma 3728:15540) ---------- */
+.lf-toast { position: fixed; right: 24px; bottom: 24px; z-index: 3000; display: flex; gap: 12px; align-items: center; padding: 10px 12px; box-sizing: border-box; overflow: hidden;
+  background: #1c1c1c; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.24); animation: lf-toast-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lf-toast p { margin: 0; }
+.lf-toast-action { padding: 0; border: 0; background: none; color: #fff; font: 500 14px/18px 'Geist', sans-serif; cursor: pointer; white-space: nowrap; }
+.lf-toast-track { position: absolute; left: -1px; right: -1px; bottom: -1px; height: 2px; background: rgba(255,255,255,0.06); }
+.lf-toast-timer { position: absolute; left: -1px; right: -1px; bottom: -1px; height: 2px; background: rgba(255,255,255,0.4); transform-origin: 0 50%; animation: lf-toast-timer 8000ms linear both; }
+@media (hover: hover) { .lf-toast:hover .lf-toast-timer { animation-play-state: paused; } }
+@keyframes lf-toast-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+@keyframes lf-toast-timer { from { transform: none; } to { transform: scaleX(0); } }
+
+/* ---------- prototype control (not part of the design) ---------- */
+/* sits in the empty middle of the run page's footer row */
+.lf-proto { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 2000; display: flex; gap: 2px; padding: 2px; border-radius: 999px;
+  background: rgba(22,22,24,0.92); border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 4px 12px rgba(0,0,0,0.4); opacity: 0.72; transition: opacity 200ms var(--ease-ui); }
+@media (hover: hover) { .lf-proto:hover { opacity: 1; } }
+.lf-proto button { display: flex; gap: 6px; align-items: center; height: 26px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: #9e9e9e; font: 400 12px/16px 'Geist', sans-serif; cursor: pointer; transition: color 160ms var(--ease-ui), background-color 160ms var(--ease-ui); }
+.lf-proto button.is-on { color: #fff; background: rgba(255,255,255,0.08); }
+@media (hover: hover) { .lf-proto button:hover { color: #fff; } }
+
+/* reduced motion: each step shows where it ends; swaps become short crossfades */
+@media (prefers-reduced-motion: reduce) {
+  .lf-in, .lf-card-in, .lf-quote-in .lf-quote, .lf-callout .lf-quote, .lf-pop-in, .lf-count-pop, .lf-piece { animation: lf-fade-in 200ms linear both; }
+  .lf-out, .lf-card-out, .lf-quote-out .lf-quote, .lf-piece-done { animation: lf-fade-out 160ms linear both; }
+  .lf-bar { animation: none; }
+  .lf-loader.is-on .lf-loader-spin, .lf-caret.is-done { animation: none; }
+  .lf-loader { transform: none; }
+}
+
+/* the +N seat when a study has more than 12 groups */
+.lf-more { display: flex; align-items: center; justify-content: center; background: #1b1b1e; color: rgba(255,255,255,0.85); font: 500 12px/16px 'Geist', sans-serif; }
+
+/* Results sections below the first screen skip layout and paint until they are scrolled near */
+.lf-cv { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+/* built ahead under the stage without painting it; it paints once, when it opens */
+.lf-view-under { visibility: hidden; }

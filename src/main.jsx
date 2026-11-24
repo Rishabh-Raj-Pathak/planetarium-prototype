@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
@@ -6,8 +6,13 @@ import { startReveal } from './components/reveal.js'
 
 startReveal()
 
+// /logo-flow (alias /logo-setup): the logo study run on its own page; everything else is the app as before
+const LogoFlow = lazy(() => import('./logo-flow/LogoFlow.jsx'))
+const route = window.location.pathname.replace(/\/+$/, '')
+const isLogoFlow = route === '/logo-flow' || route === '/logo-setup'
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {isLogoFlow ? <Suspense fallback={null}><LogoFlow /></Suspense> : <App />}
   </StrictMode>,
 )

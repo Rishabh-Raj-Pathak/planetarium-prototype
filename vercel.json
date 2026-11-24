@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/logo-flow", "destination": "/index.html" },
+    { "source": "/logo-flow/", "destination": "/index.html" },
+    { "source": "/logo-setup", "destination": "/index.html" },
+    { "source": "/logo-setup/", "destination": "/index.html" }
+  ]
+}
