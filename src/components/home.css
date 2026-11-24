@@ -309,12 +309,32 @@
    "The question drops into Planetarium": heroDrop.js scrubs it with the page's ScrollTimeline (WAAPI, compositor).
    Here: the orbit section is see-through (no seam), the hero's own fade-outs stand down while the drop runs, and
    the beam the question falls down. */
-.hm-floorlight { position: absolute; inset: 0; }
-.hm-floorfade { position: absolute; left: 0; right: 0; bottom: 0; height: 36%; opacity: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14,14,14,0) 0%, rgba(14,14,14,0.7) 50%, #0e0e0e 100%); }
+.hm-floorlight, .hm-streams { position: absolute; inset: 0; }
+/* desktop: the sky clips sideways only. Its bottom is no longer a cut: the painted streams end on a soft foot (below)
+   and the threads' light canvas reaches down to the orbit's planet. A straight clip there showed as a line across the
+   page once the hero started to sink (Rishabh, Nov 24). */
+.hm-root:not(.is-phone) .hm-sky { overflow: clip visible; }
+.hm-root:not(.is-phone) .hm-streams { isolation: isolate; }
+.hm-root:not(.is-phone) .hm-streams-art { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 160px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 160px), transparent); }
+.hm-streams-foot { -webkit-mask-image: linear-gradient(180deg, transparent calc(100% - 160px), #000); mask-image: linear-gradient(180deg, transparent calc(100% - 160px), #000); mix-blend-mode: plus-lighter; }
 .hm-root:has(.au-root.is-orbit) .hm-seam { display: none; }
 .hm-root.is-drop .hm-scene > .hm-stage,
 .hm-root.is-drop .hm-scene > .hm-sky { animation: none; }
-/* one crisp 1px line, bright under the box and fading out before it reaches the planet (no glow, no dome) */
-.hm-beam { position: absolute; left: 0; top: 0; z-index: 0; width: 1px; height: 0; opacity: 0; pointer-events: none;
-  background: linear-gradient(180deg, rgba(119,219,255,0.9) 0%, rgba(150,200,255,0.55) 45%, rgba(170,174,255,0.24) 80%, rgba(170,174,255,0) 100%); }
-.hm-root:not(.is-drop) .hm-beam { display: none; }
+
+/* the pod (heroDrop.js): the falling question after the box hands over. A rounded rectangle built from two bars and
+   four discs, each only ever scaled and moved (compositor), with a 1px rim from the same pieces behind it. It rounds
+   into a pill, then a ball whose surface is a twin of the orbit's planet (.ao-planet), mark included. */
+.hm-pod { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; pointer-events: none; }
+.hm-root:not(.is-drop) .hm-pod { display: none; }
+.hm-pod-p { position: absolute; left: 0; top: 0; width: 100px; height: 100px; transform-origin: 0 0; background: #151518; }
+.hm-pod-p.is-disc { width: 200px; height: 200px; border-radius: 50%; }
+.hm-pod-p.is-rim { background: #34343a; } /* about the box's own hairline over its fill */
+.hm-pod-twin { position: absolute; left: -92px; top: -92px; width: 184px; height: 184px; display: flex; align-items: center; justify-content: center; border-radius: 50%; opacity: 0; isolation: isolate;
+  background: radial-gradient(100% 100% at 50% 32%, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0) 60%), #141416;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 0 0 1px rgba(255,255,255,0.08), 0 40px 80px rgba(0,0,0,0.8), 0 8px 16px rgba(0,0,0,0.5); }
+.hm-pod-twin::before { content: ''; position: absolute; inset: 0; border-radius: 50%; opacity: 0.1; z-index: -1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* one sky behind the whole page (Home.jsx PageStars): moved at half the scroll speed by the page's ScrollTimeline */
+.hm-pagesky { position: absolute; left: 0; top: 0; width: 100%; z-index: 0; pointer-events: none; }
+.hm-pagesky canvas { position: absolute; left: 0; top: 0; }

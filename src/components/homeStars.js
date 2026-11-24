@@ -36,7 +36,7 @@ function sprite(rgb, size, stops) {
 }
 
 /* stars: [{ x, y, o, kind (0 faint, 1 mid, 2 lit), far, rgb }] in sky px; pointer: { x, y, on } in sky px */
-export function startStarSky(host, { stars, w, h, pointer, still = false }) {
+export function startStarSky(host, { stars, w, h, pointer, still = false, halfRate = false }) {
   const dpr = Math.min(2, window.devicePixelRatio || 1)
   const cv = document.createElement('canvas')
   cv.className = 'hm-starsky'
@@ -182,7 +182,7 @@ export function startStarSky(host, { stars, w, h, pointer, still = false }) {
     }
   }
 
-  let raf = 0, last = 0, stopped = false, paused = false
+  let raf = 0, last = 0, stopped = false, paused = false, touched = false, frameN = 0
   const tick = (now) => {
     raf = 0
     if (stopped || paused || document.hidden) return
@@ -192,7 +192,9 @@ export function startStarSky(host, { stars, w, h, pointer, still = false }) {
     // lean: eased toward the pointer, frame-rate independent (animation.md 5.5 follow, tau 0.37 s)
     const on = !!pointer?.on
     const tx0 = on ? Math.max(-1, Math.min(1, pointer.x / (w / 2) - 1)) : 0
-    const ty0 = on ? Math.max(-1, Math.min(1, pointer.y / (Math.min(h, window.innerHeight) / 2) - 1)) : 0
+    // a page-tall sky (Home.jsx PageStars) passes the pointer's height on screen as vy: the lean follows the screen
+    const vy = pointer?.vy ?? pointer?.y ?? 0
+    const ty0 = on ? Math.max(-1, Math.min(1, vy / (Math.min(h, window.innerHeight) / 2) - 1)) : 0
     const k = 1 - Math.exp(-dt / 0.37)
     lx += (tx0 - lx) * k
     ly += (ty0 - ly) * k
@@ -214,10 +216,13 @@ export function startStarSky(host, { stars, w, h, pointer, still = false }) {
           }
         }
       }
-      if (th || s.sh > 0.001 || Math.abs(s.sx) > 0.02 || Math.abs(s.sy) > 0.02 || Math.abs(s.vx) > 0.02 || Math.abs(s.vy) > 0.02) step(s, tx, ty, th, dt)
+      if (th || s.sh > 0.001 || Math.abs(s.sx) > 0.02 || Math.abs(s.sy) > 0.02 || Math.abs(s.vx) > 0.02 || Math.abs(s.vy) > 0.02) { step(s, tx, ty, th, dt); touched = true }
       else { s.sx = s.sy = s.sh = s.vx = s.vy = s.vh = 0 } // home: exactly on its path
     }
-    draw()
+    // a big, quiet sky (Home.jsx PageStars) redraws every other frame while nothing is being touched: the drift is
+    // under 0.3 px a frame, so it looks the same, and the canvas costs half as much
+    if (!halfRate || touched || Math.abs(lx - tx0) > 0.01 || Math.abs(ly - ty0) > 0.01 || (frameN++ & 1) === 0) draw()
+    touched = false
     raf = requestAnimationFrame(tick)
   }
   const onVis = () => {

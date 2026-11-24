@@ -204,7 +204,7 @@ function flow(host, d, { c, core, dur, len, layers, ease, opacity, offset = 0, t
 }
 
 // ---- the engine ----
-export function startHomeFlow({ people, streams, traces, glints, cards, box, geo, ask, pointer = null, frozen = false, onArrive }) {
+export function startHomeFlow({ people, streams, traces, glints, cards, box, geo, ask, pointer = null, frozen = false, onArrive, drop = null }) {
   const live = new Set()
   const timers = new Set()
   let dead = false
@@ -411,7 +411,7 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
   const pulseLoop = (k) => { firePulse(k); later(() => pulseLoop(k), rand(4200, 7800)) }
 
   // every strand lives: crisp threads, each carrying light up into the box (Sid, Nov 23)
-  const strands = streams ? startStrands(streams, g, map, frozen, pointer) : null
+  const strands = streams ? startStrands(streams, g, map, frozen, pointer, drop) : null
 
   // start: the field is already full (people mid-journey); never an empty first frame.
   // Faces are decoded first, so nobody ever rises as an empty circle.
@@ -474,30 +474,68 @@ function strandList() {
   return out
 }
 
-function startStrands(host, g, map, frozen, pointer) {
+/* Hero -> orbit (heroDrop.js, Nov 24, Rishabh: the lines that rise when the box falls should be detailed and carry on
+   straight up). On desktop the strands also gather: as the page scrolls, every thread straightens, from the centre
+   outwards, into one tight column of hairlines that runs straight up out of the top of the screen and down into the
+   Planetarium planet. The light keeps running up the threads the whole time, so the column is alive, never a
+   squeezed bitmap. heroDrop writes how far along that is (drop.geo); this loop reads the scroll each frame and only
+   reshapes while it changes. After the question lands the column lets go: its foot lifts away and it fades. */
+const LAGMAX = 0.3 // outer threads start gathering this much later than the centre ones
+const PROFILE_FAN = [[0, 0], [0.35, 0.07], [0.85, 0.16], [1, 0]] // alpha along a thread, bottom (0) to top (1)
+const PROFILE_COL = [[0, 0], [0.05, 0.17], [0.6, 0.15], [1, 0.05]]
+const GRAD_AT = [0, 0.05, 0.35, 0.6, 0.85, 1]
+const profileAt = (P, t) => {
+  for (let i = 1; i < P.length; i++) if (t <= P[i][0]) { const [a, va] = P[i - 1], [b, vb] = P[i]; return va + ((vb - va) * (t - a)) / (b - a) }
+  return P[P.length - 1][1]
+}
+
+function startStrands(host, g, map, frozen, pointer, drop = null) {
   const dpr = Math.min(2, window.devicePixelRatio || 1)
-  const top = Math.floor(g.ay)
-  const W = Math.ceil(g.w), H = Math.max(1, Math.ceil((g.pageH || g.h) - top))
+  const pageH = g.pageH || g.h
+  const gathers = !!drop && g.mode === 'desk'
+  // the light canvas: on desktop it covers the whole sky and runs on below it (the column reaches the planet in the
+  // next section); phones keep the band under the box. The static threads stay on their own small canvas.
+  // (desktop strands are kept in sky px, top = 0; the light canvas itself is only as tall as it needs to be: the
+  // band under the box at rest, like before, and the whole sky plus the way down to the planet while the drop runs.
+  // A canvas costs its full area every frame, so it never stays big for nothing.)
+  const top = gathers ? 0 : Math.floor(g.ay)
+  const baseTop = Math.floor(g.ay)
+  const W = Math.ceil(g.w), H = gathers ? Math.ceil(pageH + 0.4 * g.h) : Math.max(1, Math.ceil(pageH - top))
+  const restTop = Math.floor(g.ay) - 4, restH = Math.ceil(pageH + 0.12 * g.h) - restTop
   const k = g.size
-  const make = (cls) => {
+  const kk = Math.max(0.85, k)
+  const make = (cls, y, h) => {
     const c = document.createElement('canvas')
     c.className = `hm-strands ${cls}`
     c.width = Math.round(W * dpr)
-    c.height = Math.round(H * dpr)
-    c.style.top = `${top}px`
+    c.height = Math.round(h * dpr)
+    c.style.top = `${y}px`
     c.style.width = `${W}px`
-    c.style.height = `${H}px`
+    c.style.height = `${h}px`
     host.appendChild(c)
     const cx = c.getContext('2d')
     cx.setTransform(dpr, 0, 0, dpr, 0, 0)
     return [c, cx]
   }
-  const [baseEl, base] = make('is-base')
-  const [lightEl, ctx] = make('is-light')
+  const [baseEl, base] = make('is-base', baseTop, Math.max(1, Math.ceil(pageH - baseTop)))
+  const [lightEl, ctx] = make('is-light', gathers ? restTop : top, gathers ? restH : H)
+  let cTop = gathers ? restTop : top, cH = gathers ? restH : H
+  if (gathers) ctx.setTransform(dpr, 0, 0, dpr, 0, -restTop * dpr)
+  const fit = (tall) => { // desktop only: switch the light canvas between the band and the full column
+    const nt = tall ? 0 : restTop, nh = tall ? H : restH
+    if (nt === cTop && nh === cH) return
+    cTop = nt; cH = nh
+    lightEl.height = Math.round(nh * dpr) // (resizing clears it and resets its state)
+    lightEl.style.top = `${nt}px`
+    lightEl.style.height = `${nh}px`
+    ctx.setTransform(dpr, 0, 0, dpr, 0, -nt * dpr)
+  }
 
   // resample each thread bottom → box at even steps, in canvas px; keep only threads that reach the screen
+  // (on desktop all of them: the ones that start off screen still join the column)
   const strands = []
-  for (const s of strandList()) {
+  const list = strandList()
+  list.forEach((s, j) => {
     const at = mappedPath(threadCurve(s.xt, s.xb), map)
     const n = Math.max(2, Math.ceil(at.total / STEP) + 1)
     const xs = new Float32Array(n), ys = new Float32Array(n)
@@ -508,20 +546,26 @@ function startStrands(host, g, map, frozen, pointer) {
       ys[i] = y - top
       if (x > -20 && x < W + 20 && ys[i] > 0 && ys[i] < H) onScreen = true
     }
-    if (!onScreen) continue
+    if (!onScreen && !gathers) return
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
     for (let i = 0; i < n; i++) { x0 = Math.min(x0, xs[i]); x1 = Math.max(x1, xs[i]); y0 = Math.min(y0, ys[i]); y1 = Math.max(y1, ys[i]) }
     const right = s.xb > 720
+    // its place in the column: left to right as in the fan, packed tighter toward the middle
+    const u = (2 * j) / (list.length - 1) - 1
     strands.push({
       xs, ys, n, x0, x1, y0, y1, total: at.total, main: s.main, rgb: s.c,
+      fx: Float32Array.from(xs), fy: Float32Array.from(ys), fanTotal: at.total, step: STEP,
+      fb: [x0, x1, y0, y1], e: 0, grad: null,
+      off: Math.sign(u) * Math.pow(Math.abs(u), 1.3) * 23 * kk, lag: LAGMAX * Math.pow(Math.abs(u), 1.2),
       col: `rgb(${s.c})`,
       core: right ? 'rgb(232,222,255)' : 'rgb(214,240,255)',
       reach: Math.min(1, Math.abs(s.xb - 720) / 1400), // the swell reaches the outer threads last
       t: 0, dur: 0, period: 0, amp: 0, len: 0,
     })
-  }
+  })
 
   // the threads: a hair of light each, brightest just under the box, gone at the bottom edge
+  base.setTransform(dpr, 0, 0, dpr, 0, (top - baseTop) * dpr) // the strands are in light-canvas px
   for (const s of strands) {
     const gr = base.createLinearGradient(0, s.ys[0], 0, s.ys[s.n - 1])
     const a = s.main ? 1 : 0.6
@@ -605,7 +649,7 @@ function startStrands(host, g, map, frozen, pointer) {
 
   let px = 0, py = 0
   const pointAt = (s, d) => { // writes px/py: the point d px along s (no allocation)
-    const f = d / STEP
+    const f = d / s.step
     const i = Math.min(s.n - 2, Math.max(0, Math.floor(f)))
     const u = clamp(f - i, 0, 1)
     px = s.xs[i] + (s.xs[i + 1] - s.xs[i]) * u
@@ -616,11 +660,97 @@ function startStrands(host, g, map, frozen, pointer) {
     ctx.beginPath()
     pointAt(s, d0)
     ctx.moveTo(px, py)
-    const i1 = Math.min(s.n - 1, Math.floor(d1 / STEP))
-    for (let i = Math.ceil(d0 / STEP); i <= i1; i++) ctx.lineTo(s.xs[i], s.ys[i])
+    const i1 = Math.min(s.n - 1, Math.floor(d1 / s.step))
+    for (let i = Math.ceil(d0 / s.step); i <= i1; i++) ctx.lineTo(s.xs[i], s.ys[i])
     pointAt(s, d1)
     ctx.lineTo(px, py)
     return true
+  }
+
+  // ---- the gather (desktop, heroDrop.js) ----
+  let gNow = 0, relNow = 0, sPrev = NaN, colX = g.ax, colBot = H, viewTop = 0
+  const readDrop = () => {
+    const D = gathers ? drop.geo : null
+    if (!D) { sPrev = NaN; if (gNow === 0 && relNow === 0) return false; gNow = 0; relNow = 0; return true }
+    const s = D.root.scrollTop
+    if (s === sPrev) return false
+    sPrev = s
+    gNow = D.g(s)
+    relNow = D.rel(s)
+    colX = D.x
+    colBot = Math.min(H - 8, D.bot(s) - top) // the planet's centre, where the column ends
+    viewTop = D.viewTop(s) - top // the top of the screen, in canvas px
+    return true
+  }
+  const reshape = () => {
+    // letting go: the foot of the column lifts off the planet and leaves through the top of the screen, faster as it goes
+    const yb = colBot + (viewTop - 80 - colBot) * relNow * relNow
+    const yt = -40 - top
+    const len = Math.max(1, yb - yt)
+    for (const s of strands) {
+      const e0 = clamp((gNow - s.lag) / (1 - LAGMAX), 0, 1)
+      const e = e0 * e0 * (3 - 2 * e0)
+      if (e === 0 && s.e === 0) continue
+      s.e = e
+      s.grad = null
+      if (e === 0) {
+        s.xs.set(s.fx); s.ys.set(s.fy); s.step = STEP; s.total = s.fanTotal
+        ;[s.x0, s.x1, s.y0, s.y1] = s.fb
+        continue
+      }
+      const n1 = s.n - 1
+      let x0 = Infinity, x1 = -Infinity
+      for (let i = 0; i < s.n; i++) {
+        const cy = yb - (len * i) / n1
+        // near its foot the column narrows into the planet
+        const tp = 0.18 + 0.82 * smooth(0, 320 * kk, yb - cy)
+        const x = s.fx[i] + (colX + s.off * tp - s.fx[i]) * e
+        s.xs[i] = x
+        s.ys[i] = s.fy[i] + (cy - s.fy[i]) * e
+        if (x < x0) x0 = x
+        if (x > x1) x1 = x
+      }
+      s.x0 = x0; s.x1 = x1
+      s.y0 = Math.min(s.ys[n1], s.ys[0]); s.y1 = Math.max(s.ys[n1], s.ys[0])
+      s.step = STEP + (len / n1 - STEP) * e
+      s.total = s.step * n1
+    }
+  }
+  // a thread's hairline, alpha along its length: the fan's profile, turning into the column's as it straightens
+  const gradFor = (s) => {
+    const gr = ctx.createLinearGradient(0, s.ys[0], 0, s.ys[s.n - 1] + 0.01)
+    const a = s.main ? 1 : 0.6
+    for (const t of GRAD_AT) gr.addColorStop(t, `rgba(${s.rgb},${(a * (profileAt(PROFILE_FAN, t) + (profileAt(PROFILE_COL, t) - profileAt(PROFILE_FAN, t)) * s.e)).toFixed(3)})`)
+    return gr
+  }
+  // the column's soft core: cyan on its left, violet on its right, fading as it climbs (drawn stretched, made once)
+  const core = (() => {
+    const c = document.createElement('canvas')
+    c.width = 64; c.height = 128
+    const x = c.getContext('2d')
+    const across = x.createLinearGradient(0, 0, 64, 0)
+    across.addColorStop(0, 'rgba(46,200,255,0)')
+    across.addColorStop(0.3, 'rgba(90,190,255,0.5)')
+    across.addColorStop(0.5, 'rgba(170,190,255,0.9)')
+    across.addColorStop(0.7, 'rgba(170,120,255,0.5)')
+    across.addColorStop(1, 'rgba(178,45,255,0)')
+    x.fillStyle = across
+    x.fillRect(0, 0, 64, 128)
+    x.globalCompositeOperation = 'destination-in'
+    const up = x.createLinearGradient(0, 0, 0, 128) // top of the sprite = top of the column
+    up.addColorStop(0, 'rgba(0,0,0,0.12)')
+    up.addColorStop(0.45, 'rgba(0,0,0,0.85)')
+    up.addColorStop(0.94, 'rgba(0,0,0,1)')
+    up.addColorStop(1, 'rgba(0,0,0,0)')
+    x.fillStyle = up
+    x.fillRect(0, 0, 64, 128)
+    return c
+  })()
+  let baseOp = 1, lightOp = 1
+  const setOp = (el, v, was) => {
+    if (Math.abs(v - was) < 0.002 && !(v !== was && (v === 0 || v === 1))) return was
+    el.style.opacity = v === 1 ? '' : v.toFixed(3)
+    return v
   }
   const drain = 40 * k
   const wk = Math.max(1, k)
@@ -657,11 +787,35 @@ function startStrands(host, g, map, frozen, pointer) {
   }
 
   let clock = 0, dtNow = 0
-  const persp = (y) => 0.55 + 0.75 * clamp(y / H, 0, 1) // 0.55 at the box, 1.3 at the bottom edge
+  const ayc = g.ay - top, fanH = Math.max(1, pageH - g.ay)
+  const persp = (y) => 0.55 + 0.75 * clamp((y - ayc) / fanH, 0, 1) // 0.55 at the box, 1.3 at the bottom edge
   const draw = () => {
-    ctx.clearRect(0, 0, W, H)
+    ctx.clearRect(0, cTop, W, cH)
+    if (lightOp === 0) return // the column has gone: nothing to draw until the page scrolls back
     ctx.globalCompositeOperation = 'lighter'
     ctx.lineCap = 'round'
+    if (gNow > 0) {
+      // gathering: the threads are drawn here, live (the static ones underneath fade out as these come in)
+      const ta = smooth(0, 0.12, gNow)
+      ctx.globalAlpha = ta
+      for (const s of strands) {
+        if (!s.grad) s.grad = gradFor(s)
+        ctx.strokeStyle = s.grad
+        ctx.lineWidth = s.main ? 1 : 0.75
+        ctx.beginPath()
+        ctx.moveTo(s.xs[0], s.ys[0])
+        for (let i = 1; i < s.n; i++) ctx.lineTo(s.xs[i], s.ys[i])
+        ctx.stroke()
+      }
+      // the column's soft core, once most threads have closed in
+      const ca = smooth(0.35, 1, gNow)
+      if (ca > 0.01) {
+        const yb = colBot + (viewTop - 80 - colBot) * relNow * relNow
+        const yt = -40 - top, wg = 112 * kk
+        ctx.globalAlpha = 0.22 * ca
+        ctx.drawImage(core, colX - wg / 2, yt, wg, Math.max(1, yb - yt))
+      }
+    }
     const sw = clock % 10 // the swell rolls out every 10 s
     for (const s of strands) {
       if (s.t >= s.dur) continue
@@ -669,7 +823,7 @@ function startStrands(host, g, map, frozen, pointer) {
       const head = (0.45 * u + 0.55 * u * u) * (s.total + s.len) // gathers speed as it's drawn in, gently
       const ph = sw - s.reach * 1.6
       const swell = ph > 0 && ph < 1.4 ? 1 + 0.35 * Math.sin((Math.PI * ph) / 1.4) ** 2 : 1
-      const amp = Math.min(1, s.amp * swell)
+      const amp = Math.min(1, s.amp * swell) * (1 - 0.35 * s.e) // in the column the lights overlap: each one quieter
       for (let c = CHUNKS - 1; c >= 0; c--) { // tail first, so the bright head lands on top
         const d1 = Math.min(s.total, head - (s.len * c) / CHUNKS)
         const d0 = Math.max(0, head - (s.len * (c + 1)) / CHUNKS)
@@ -678,7 +832,7 @@ function startStrands(host, g, map, frozen, pointer) {
         const a = amp * (1 - c / CHUNKS) ** 2.2 * edge
         if (a < 0.01) continue
         pointAt(s, mid)
-        const pw = persp(py)
+        const pw = persp(py) + (0.85 - persp(py)) * s.e // the column is one depth: no perspective taper
         if (!seg(s, d0, d1)) continue
         ctx.globalAlpha = a * (c < 1 ? 0.95 : 0.72)
         ctx.strokeStyle = s.cols[c]
@@ -693,12 +847,12 @@ function startStrands(host, g, map, frozen, pointer) {
           pointAt(s, h1)
           ctx.globalAlpha = amp * 0.12 * he
           ctx.strokeStyle = s.cols[CHUNKS - 1]
-          ctx.lineWidth = 5 * wk * persp(py)
+          ctx.lineWidth = 5 * wk * (persp(py) + (0.85 - persp(py)) * s.e)
           ctx.stroke()
         }
         // the head itself: bloom sprite (and a lens flare on darts), sized by depth
         pointAt(s, h1)
-        const hx = px, hy = py, pw = persp(hy)
+        const hx = px, hy = py, pw = persp(hy) + (0.85 - persp(hy)) * s.e
         const r = (s.dart ? 13 : s.main ? 9 : 6) * wk * pw
         ctx.globalAlpha = amp * he * (s.dart ? 0.7 : 0.45)
         ctx.drawImage(blooms[s.side], hx - r, hy - r, r * 2, r * 2)
@@ -717,7 +871,7 @@ function startStrands(host, g, map, frozen, pointer) {
       // the moment a run drains under the box, the intake line flickers there
       if (!s.fed && head >= s.total - drain * 0.5) {
         s.fed = true
-        if (s.amp > 0.55) {
+        if (s.amp > 0.55 && gNow === 0) { // (once the box sets off there is nothing at the intake to flicker on)
           const i = inI++ % IN
           inX[i] = s.xs[s.n - 1]; inY[i] = s.ys[s.n - 1]; inL[i] = 0.55; inA[i] = s.amp; inS[i] = s.side
         }
@@ -737,7 +891,7 @@ function startStrands(host, g, map, frozen, pointer) {
       if (inL[i] <= 0) continue
       const f = inL[i] / 0.55
       const e = f > 0.8 ? (1 - f) / 0.2 : f / 0.8 // quick in, slow out
-      ctx.globalAlpha = 0.5 * inA[i] * e
+      ctx.globalAlpha = 0.5 * inA[i] * e * (1 - smooth(0, 0.04, gNow))
       const r = 10 * wk
       ctx.drawImage(flares[inS[i]], inX[i] - r * 2.4, inY[i] - r * 0.4, r * 4.8, r * 0.8)
     }
@@ -775,6 +929,9 @@ function startStrands(host, g, map, frozen, pointer) {
       s.t += dt
       if (s.t >= s.period) { s.t -= s.period; reroll(s, false) }
     }
+    if (readDrop()) { if (gathers) fit(gNow > 0 || relNow > 0); reshape() }
+    baseOp = setOp(baseEl, 1 - smooth(0, 0.12, gNow), baseOp)
+    lightOp = setOp(lightEl, 1 - smooth(0.3, 1, relNow), lightOp)
     dtNow = dt
     stepParticles(dt)
     draw()

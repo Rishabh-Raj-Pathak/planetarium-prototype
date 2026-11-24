@@ -53,6 +53,15 @@ function makeStars(w, h) {
   }
   return out
 }
+// the Planetarium mark on the planet; heroDrop's falling ball wears the same one (Home.jsx .hm-pod-twin)
+export function PlanetMark() {
+  return (
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path fillRule="evenodd" clipRule="evenodd" fill="#fff" fillOpacity="0.88" d="M12.8275 22.6291C14.4809 21.533 14.3722 20.1096 15.3479 18.69L15.3894 18.6638C16.2182 18.1536 17.1998 17.9729 18.1061 17.6162C19.8259 16.9394 21.0506 15.2545 21.4789 13.5013C21.8762 11.8604 21.6053 10.1289 20.7258 8.68787C19.7654 7.12325 18.421 6.3697 16.7136 5.85257C13.4743 4.87128 15.2591 0.920329 11.1625 1.21573C5.29115 1.88558 1.9122 7.60234 2.3864 13.2092C2.78645 17.9395 7.56779 23.8876 12.8275 22.6291ZM15.8801 6.5672C15.6107 5.63328 14.8883 5.50822 14.0332 5.58959C12.9424 5.81916 11.6948 6.29407 10.9525 7.1372C7.67459 10.8599 8.42797 15.1092 12.3066 17.709C15.4692 19.184 16.0908 17.841 16.3544 14.728C16.5786 12.0793 16.5737 9.14198 15.8801 6.5672Z" />
+    </svg>
+  )
+}
+
 export function AudiencesSky() {
   const hostRef = useRef(null)
   useEffect(() => {
@@ -62,6 +71,9 @@ export function AudiencesSky() {
     const pointer = { x: 0, y: 0, on: false }
     let sky = null, timer = 0, visible = false, key = ''
     const build = () => {
+      // desktop landing page, orbit layout: the section is see-through and one sky runs behind the hero and it
+      // (Home.jsx PageStars), so no second one. The room layout is opaque and keeps its own.
+      if (host.closest('.hm-root.has-pagesky') && section.classList.contains('is-orbit')) { sky?.stop(); sky = null; key = ''; return }
       const w = section.clientWidth, h = section.clientHeight
       if (!w || !h || `${w}x${h}` === key) return
       key = `${w}x${h}`
@@ -73,6 +85,9 @@ export function AudiencesSky() {
     ro.observe(section)
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sky?.pause(!visible) })
     io.observe(section)
+    // the layout switch keeps this mounted between orbit and room: rebuild when the section's layout class changes
+    const mo = new MutationObserver(() => { key = ''; build() })
+    mo.observe(section, { attributes: true, attributeFilter: ['class'] })
     const move = (e) => {
       if (e.pointerType === 'touch') return
       const r = host.getBoundingClientRect()
@@ -84,7 +99,7 @@ export function AudiencesSky() {
     section.addEventListener('pointermove', move)
     section.addEventListener('pointerleave', out)
     return () => {
-      ro.disconnect(); io.disconnect(); clearTimeout(timer)
+      ro.disconnect(); io.disconnect(); mo.disconnect(); clearTimeout(timer)
       section.removeEventListener('pointermove', move)
       section.removeEventListener('pointerleave', out)
       sky?.stop()
@@ -199,8 +214,11 @@ export default function AudiencesOrbit({ onAsk }) {
         rippleRef.current.style.transform = `rotate(${tilt.toFixed(3)}deg) scale(${(1 + 5.4 * ease(r)).toFixed(4)}, ${((1 + 5.4 * ease(r)) * sq).toFixed(4)})`
         rippleRef.current.style.opacity = (scroller && open > 0 && r < 1 ? 0.7 * Math.min(1, open * 8) * (1 - r) : 0).toFixed(3)
       }
-      // the planet takes the question in: it grows out of the landing card's size with a small overshoot
-      if (planetRef.current) {
+      // the planet takes the question in: it grows out of the landing card's size with a small overshoot.
+      // When the hero's drop runs, the planet's scale and opacity are heroDrop's (it hands over from the falling ball).
+      if (planetRef.current && scroller?.dataset.dropPlanet) {
+        if (planetRef.current.style.scale) planetRef.current.style.scale = ''
+      } else if (planetRef.current) {
         const p = scroller ? Math.min(1, open / 0.4) : 1
         const back = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2) // ease-out-back
         planetRef.current.style.scale = (0.72 + 0.28 * back).toFixed(4)
@@ -229,7 +247,13 @@ export default function AudiencesOrbit({ onAsk }) {
         const depth = (Math.sin(r) + 1) / 2
         const front = Math.sin(r) > 0
         const sz = b.size * (b.kind === 'far' ? 0.75 + 0.25 * depth : 0.8 + 0.2 * depth)
-        const op = (b.kind === 'far' ? 0.2 + 0.2 * depth : 0.6 + 0.4 * depth) * Math.min(1, grow * 1.6)
+        // while the system opens they come out from behind the planet: hidden over its disc, fading in as they clear
+        // its edge (Nov 24: spinning out across the planet's face read as a pile of avatars on the mark). Once open,
+        // nothing changes: the inner orbit still passes in front of the planet as before.
+        const outward = Math.min(1, Math.max(0, (Math.hypot(u, v) - 92 + b.size * 0.15) / (b.size * 0.9)))
+        const settled = Math.min(1, Math.max(0, (grow - 0.6) / 0.4))
+        const clear = Math.max(outward, settled * settled * (3 - 2 * settled))
+        const op = (b.kind === 'far' ? 0.2 + 0.2 * depth : 0.6 + 0.4 * depth) * Math.min(1, grow * 1.6) * clear * clear * (3 - 2 * clear)
         node.style.transform = `translate3d(${(x - b.size / 2).toFixed(2)}px, ${(y - b.size / 2).toFixed(2)}px, 0) scale(${(sz / b.size).toFixed(4)})`
         node.style.opacity = op.toFixed(3)
         node.style.zIndex = front ? 30 + Math.round(depth * 20) : 1 + Math.round(depth * 10)
@@ -391,9 +415,7 @@ export default function AudiencesOrbit({ onAsk }) {
           onPointerLeave={leave}
           onClick={tap('planet', -1)}
         >
-          <svg width="56" height="56" viewBox="0 0 24 24" fill="none" aria-hidden>
-            <path fillRule="evenodd" clipRule="evenodd" fill="#fff" fillOpacity="0.88" d="M12.8275 22.6291C14.4809 21.533 14.3722 20.1096 15.3479 18.69L15.3894 18.6638C16.2182 18.1536 17.1998 17.9729 18.1061 17.6162C19.8259 16.9394 21.0506 15.2545 21.4789 13.5013C21.8762 11.8604 21.6053 10.1289 20.7258 8.68787C19.7654 7.12325 18.421 6.3697 16.7136 5.85257C13.4743 4.87128 15.2591 0.920329 11.1625 1.21573C5.29115 1.88558 1.9122 7.60234 2.3864 13.2092C2.78645 17.9395 7.56779 23.8876 12.8275 22.6291ZM15.8801 6.5672C15.6107 5.63328 14.8883 5.50822 14.0332 5.58959C12.9424 5.81916 11.6948 6.29407 10.9525 7.1372C7.67459 10.8599 8.42797 15.1092 12.3066 17.709C15.4692 19.184 16.0908 17.841 16.3544 14.728C16.5786 12.0793 16.5737 9.14198 15.8801 6.5672Z" />
-          </svg>
+          <PlanetMark />
         </button>
 
         {BODIES.map((b, idx) => {

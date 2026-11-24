@@ -1,6 +1,7 @@
 import { startHeroDrop } from './heroDrop.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Audiences from './Audiences.jsx'
+import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
 import { startAura } from './homeAura.js'
@@ -92,6 +93,93 @@ function Stars({ L, pointer }) {
   return <div ref={hostRef} className="hm-stars" aria-hidden />
 }
 
+/* One sky for the whole page on desktop (Rishabh, Nov 24: the stars looked like they stopped and the next section
+   started another sky). The hero's stars (Figma 105:2 + the filler) and the same sky on down the page are drawn on
+   one canvas behind both sections. It moves at half the scroll speed, the parallax the hero always had, on the
+   page's ScrollTimeline (compositor), so the stars carry on unbroken under the orbit. Phones keep their own skies. */
+function pageStarList(L, h) {
+  const star = (x, y, o, kind, far) => ({ x, y, o, kind, far, rgb: starColor(x, L.w) })
+  const rnd = seeded(11)
+  const n = Math.round(36 * Math.max(1, L.w / 1440))
+  const out = [
+    ...Array.from({ length: n }, () => star(rnd() * L.w, rnd() * (L.ay + 40), 0.12 + rnd() * 0.14, 0, true)),
+    ...FAINT.map(([x, y, o]) => star(skyX(L, x), skyY(L, y), o, 0, false)),
+    ...MID.map(([x, y, o]) => star(skyX(L, x), skyY(L, y), o, 1, false)),
+    ...LIT.map(([x, y, o]) => star(skyX(L, x), skyY(L, y), o, 2, false)),
+  ]
+  // below the box: the orbit section's density (90 a 1440x900 screen), same mix of faint, mid and lit
+  const r = seeded(31)
+  const y0 = L.ay + 40
+  const m = Math.round(((L.w * Math.max(0, h - y0)) / (1440 * 900)) * 90)
+  for (let i = 0; i < m; i++) {
+    const x = r() * L.w, y = y0 + r() * (h - y0), q = r()
+    const kind = q < 0.04 ? 2 : q < 0.2 ? 1 : 0
+    let o = kind === 2 ? 0.7 + r() * 0.2 : kind === 1 ? 0.36 + r() * 0.2 : 0.12 + r() * 0.18
+    // on the first screen the streams fan out under the box: stars there sit further back
+    if (y < L.pageH && Math.abs(x - L.ax) < 160 + (y - L.ay) * 2.4) o *= 0.45
+    out.push(star(x, y, o, kind, kind === 0 && r() < 0.5))
+  }
+  return out
+}
+function PageStars({ L, rootRef }) {
+  const hostRef = useRef(null)
+  useEffect(() => {
+    const host = hostRef.current, root = rootRef.current
+    if (!host || !root || !L) return
+    const pointer = { x: 0, y: 0, vy: 0, on: false }
+    let sky = null, anim = null, key = '', timer = 0, onScroll = null
+    const build = () => {
+      const V = root.clientHeight, M = Math.max(0, root.scrollHeight - V)
+      // tall enough to fill the screen at the very bottom of the page, and never past it (no extra scroll)
+      const h = Math.round(V + 0.5 * M)
+      const next = `${L.w}x${h}x${M}`
+      if (next === key) return
+      key = next
+      sky?.stop(); anim?.cancel(); anim = null
+      if (onScroll) { root.removeEventListener('scroll', onScroll); onScroll = null }
+      host.style.height = `${h}px`
+      sky = startStarSky(host, { stars: pageStarList(L, h), w: L.w, h, pointer, still: still(), halfRate: true })
+      if (still() || M < 1) return
+      const kf = [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(0,${(0.5 * M).toFixed(1)}px,0)` }]
+      let tl = null
+      try { if (typeof window.ScrollTimeline === 'function') tl = new window.ScrollTimeline({ source: root, axis: 'block' }) } catch { tl = null }
+      if (tl) anim = host.animate(kf, { timeline: tl, fill: 'both', easing: 'linear', rangeStart: '0px', rangeEnd: `${M}px` })
+      else {
+        anim = host.animate(kf, { duration: 1000, fill: 'both', easing: 'linear' })
+        anim.pause()
+        onScroll = () => { anim.currentTime = Math.min(1, root.scrollTop / M) * 1000 }
+        root.addEventListener('scroll', onScroll, { passive: true })
+        onScroll()
+      }
+    }
+    const soon = () => { clearTimeout(timer); timer = setTimeout(build, sky ? 200 : 0) }
+    const ro = new ResizeObserver(soon)
+    ro.observe(root)
+    const below = root.querySelector('.hm-below')
+    if (below) ro.observe(below.firstElementChild || below)
+    // the stars answer the pointer like the hero's did: in canvas px for the touch, screen px for the lean
+    const move = (e) => {
+      const rr = root.getBoundingClientRect(), hr = host.getBoundingClientRect()
+      pointer.x = e.clientX - rr.left
+      pointer.y = e.clientY - hr.top
+      pointer.vy = e.clientY - rr.top
+      pointer.on = e.pointerType !== 'touch'
+    }
+    const leave = () => { pointer.on = false }
+    root.addEventListener('pointermove', move, { passive: true })
+    root.addEventListener('pointerleave', leave)
+    build()
+    return () => {
+      clearTimeout(timer); ro.disconnect()
+      root.removeEventListener('pointermove', move)
+      root.removeEventListener('pointerleave', leave)
+      if (onScroll) root.removeEventListener('scroll', onScroll)
+      anim?.cancel(); sky?.stop()
+    }
+  }, [L, rootRef])
+  return <div ref={hostRef} className="hm-pagesky" aria-hidden />
+}
+
 // a 1440x900 Figma render placed on the sky: horizontally stretched by sx around the box centre
 const artStyle = (L, { sy, top }) => ({
   transform: `translate(${(L.ax - 720 * L.sx).toFixed(2)}px, ${top.toFixed(2)}px) scale(${L.sx.toFixed(5)}, ${sy.toFixed(5)})`,
@@ -117,6 +205,8 @@ export default function Home({ onSignIn }) {
   const flowRef = useRef(null)
   // where the pointer is, in sky px; read by the stream light (homeFlow.js) and the star parallax
   const pointer = useRef({ x: 0, y: 0, on: false }).current
+  // hero -> orbit: heroDrop.js writes the column's geometry here, the stream light (homeFlow.js) reads it each frame
+  const drop = useRef({ geo: null }).current
   const [L, setL] = useState(null) // layout + sky mapping
   const [flowKey, setFlowKey] = useState('')
   const [text, setText] = useState(() => (still() ? EXAMPLES.Website : ''))
@@ -235,7 +325,7 @@ export default function Home({ onSignIn }) {
       if (next === sig) return
       sig = next
       stop(); stop = () => {}
-      if (orbit) stop = startHeroDrop(root, { L })
+      if (orbit) stop = startHeroDrop(root, { L, drop })
     }
     const soon = () => { clearTimeout(t); t = setTimeout(build, 120) }
     const ro = new ResizeObserver(soon)
@@ -266,6 +356,7 @@ export default function Home({ onSignIn }) {
       box: () => boxRef.current, // the border light finds the box's real bottom edge when it fires
       geo: () => Lref.current,
       pointer,
+      drop,
       frozen: still(),
       onArrive: (src) => {
         // a group that reached the box joins the face pile, at most every 3.2 s so the bar stays calm
@@ -584,17 +675,22 @@ export default function Home({ onSignIn }) {
   // On tall screens the top light sits lower with the content; its top edge fades so it never shows as a line.
   const skyBack = L && (
     <div className="hm-sky" style={{ height: L.pageH }} aria-hidden>
-      <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={{ transform: `translate(${(L.ax - 720 * L.s).toFixed(2)}px, ${L.yTop.toFixed(2)}px) scale(${L.s.toFixed(5)})`, ...(L.yTop > 0 ? { maskImage: 'linear-gradient(180deg, transparent 0, #000 140px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 140px)' } : null) }} />
-      <Stars L={L} pointer={pointer} />
-      {/* the light floor (streams + their running light): on the way to the audiences orbit it gathers into the
-          beam the question falls down (heroDrop.js) */}
+      <img alt="" className="hm-art hm-skyart hm-toplight" src="/home/light.webp" style={{ transform: `translate(${(L.ax - 720 * L.s).toFixed(2)}px, ${L.yTop.toFixed(2)}px) scale(${L.s.toFixed(5)})`, ...(L.yTop > 0 ? { maskImage: 'linear-gradient(180deg, transparent 0, #000 140px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 140px)' } : null) }} />
+      {/* desktop: the stars are one sky for the whole page (PageStars); phones keep them here */}
+      {phone && <Stars L={L} pointer={pointer} />}
+      {/* the light floor: the painted streams (plus their soft tail below the fold) and the live threads. On the way
+          to the audiences orbit the threads gather into the column the question falls down (heroDrop.js) */}
       <div className="hm-floorlight">
-        <img alt="" className="hm-art hm-skyart" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
+        {/* desktop: the painted streams' last 160px are split in two, a soft masked foot and its exact complement added
+            back on top (plus-lighter), so at rest it is the Figma render pixel for pixel. Once the page scrolls the
+            complement fades (heroDrop.js) and the bottom edge that rises into view is soft, never a straight cut
+            (Rishabh, Nov 24: "this random line appears at the bottom"). */}
+        <div className="hm-streams">
+          <img alt="" className="hm-art hm-skyart hm-streams-art" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
+          {!phone && <img alt="" className="hm-art hm-skyart hm-streams-foot" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />}
+        </div>
         <div ref={streamsRef} className="hm-layer hm-live" />
       </div>
-      {/* the page colour rising at the sky's bottom edge once it starts to sink, so the gathering light never shows
-          the edge it is cut at (heroDrop.js scrubs it in over the first ~12% of a screen) */}
-      <div className="hm-floorfade" />
       <div ref={peopleRef} className="hm-layer hm-live" />
       {/* the light the box lets out underneath. It sits behind the box, its bright line moved onto the bottom border
           (Figma's line is 2.5px inside it), so the light shows on the edge and below it, never inside the box */}
@@ -615,7 +711,8 @@ export default function Home({ onSignIn }) {
   )
 
   return (
-    <div ref={wrapRef} className={`hm-root ${phone ? 'is-phone' : ''}`}>
+    <div ref={wrapRef} className={`hm-root ${phone ? 'is-phone' : ''} ${L && !phone ? 'has-pagesky' : ''}`}>
+      {L && !phone && <PageStars L={L} rootRef={wrapRef} />}
       {/* the nav is sticky: pinned 16px from the top of the screen the whole way down (Figma position at rest) */}
       {L && (
         <div className="hm-dock">
@@ -628,8 +725,6 @@ export default function Home({ onSignIn }) {
         <>
           {L && <div ref={sceneRef} className="hm-scene" style={{ height: L.pageH }}>
           {skyBack}
-          {/* the beam the question falls down on its way into the orbit's planet (heroDrop.js places and scrubs it) */}
-          <div className="hm-beam" aria-hidden />
           {L && (
             <div className="hm-stage" style={{ transform: `translate(${L.x0}px, ${L.y0}px) scale(${L.s})` }}>
               {/* details 77:654: traces (floors run on to the screen edges), pulses, test sources */}
@@ -676,6 +771,13 @@ export default function Home({ onSignIn }) {
               ))}
 
               <div className={`hm-bezel ${focused ? 'is-focus' : ''}`} />
+              {/* the question on its way down: the box hands its shape to this pod, which rounds into a pill, then a
+                  ball whose surface becomes the planet's (heroDrop.js). Rim pieces first, so the fill sits on them. */}
+              <div className="hm-pod" aria-hidden>
+                {['a', 'b', '0', '1', '2', '3'].map((p) => <i key={`r${p}`} className={`hm-pod-p is-rim ${p === 'a' || p === 'b' ? '' : 'is-disc'}`} data-p={p} />)}
+                {['a', 'b', '0', '1', '2', '3'].map((p) => <i key={`f${p}`} className={`hm-pod-p ${p === 'a' || p === 'b' ? '' : 'is-disc'}`} data-p={p} />)}
+                <span className="hm-pod-twin"><PlanetMark /></span>
+              </div>
               <div className="hm-hero">
                 {heroText}
                 {box}
