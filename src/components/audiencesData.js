@@ -2,7 +2,7 @@
 
 export const AUDIENCES = [
   {
-    id: 'home', name: 'Home cooking and recipes', count: '40,857', tint: 'cyan',
+    id: 'home', about: 'post recipes and react to dishes', name: 'Home cooking and recipes', count: '40,857', tint: 'cyan',
     describe: 'People who cook dinner at home',
     keys: ['cook', 'cooking', 'dinner', 'recipe', 'recipes', 'food', 'home', 'meal', 'meals', 'kitchen', 'eat'],
     question: 'Would you pay $4 a month for a recipe app?', split: [58, 24, 18], takeaway: 'Most would pay for it',
@@ -11,7 +11,7 @@ export const AUDIENCES = [
     no: [['Men 45–54', 'I just search for recipes, free.'], ['Retired', 'My cookbooks still work fine.']],
   },
   {
-    id: 'family', name: 'Family life and mom content', count: '40,996', tint: 'blue',
+    id: 'family', about: 'talk school runs and family plans', name: 'Family life and mom content', count: '40,996', tint: 'blue',
     describe: 'Parents juggling school runs',
     keys: ['parent', 'parents', 'mom', 'moms', 'mum', 'dad', 'family', 'kids', 'children', 'school', 'baby'],
     question: 'Would a shared family calendar help your week?', split: [64, 22, 14], takeaway: 'Most want it',
@@ -20,7 +20,7 @@ export const AUDIENCES = [
     no: [['Dads 45–54', 'We already use the group chat.'], ['Single parents', 'One more app to check, no.']],
   },
   {
-    id: 'gym', name: 'Gym culture and fitness debates', count: '24,548', tint: 'indigo',
+    id: 'gym', about: 'argue about splits and supplements', name: 'Gym culture and fitness debates', count: '24,548', tint: 'indigo',
     describe: 'People who train four times a week',
     keys: ['gym', 'fitness', 'train', 'training', 'workout', 'lift', 'run', 'running', 'sport', 'health', 'week'],
     question: 'Would you swap your trainer for an AI coach?', split: [31, 27, 42], takeaway: 'Most would keep their trainer',
@@ -29,7 +29,7 @@ export const AUDIENCES = [
     no: [['Women 35–44', 'My trainer keeps me honest.'], ['Lifters', 'A screen can’t spot my squat.'], ['Coaches', 'People quit apps, not people.']],
   },
   {
-    id: 'side', name: 'Side hustles and remote income', count: '11,041', tint: 'violet',
+    id: 'side', about: 'build an income on the side', name: 'Side hustles and remote income', count: '11,041', tint: 'violet',
     describe: 'Freelancers with a side business',
     keys: ['side', 'hustle', 'freelance', 'freelancers', 'remote', 'income', 'business', 'money', 'work', 'creator', 'founders'],
     question: 'Would you pay 2% to get invoices paid on time?', split: [47, 33, 20], takeaway: 'Half would pay for it',
@@ -38,7 +38,7 @@ export const AUDIENCES = [
     no: [['Developers', 'My contracts already fix this.'], ['Women 35–44', '2% is my whole margin.']],
   },
   {
-    id: 'global', name: 'Global news, finance and investing', count: '9,907', tint: 'blue',
+    id: 'global', about: 'follow markets and world news', name: 'Global news, finance and investing', count: '9,907', tint: 'blue',
     describe: 'People who read the markets daily',
     keys: ['news', 'finance', 'investing', 'invest', 'investors', 'stocks', 'markets', 'market', 'money', 'crypto', 'daily'],
     question: 'Would you trust an AI summary of earnings calls?', split: [39, 35, 26], takeaway: 'Split, leaning yes',
@@ -47,7 +47,7 @@ export const AUDIENCES = [
     no: [['Men 55–64', 'The tone matters, not the text.'], ['Analysts', 'I need the numbers, not a vibe.']],
   },
   {
-    id: 'skin', name: 'Skincare and dermatology questions', count: '24,107', tint: 'violet',
+    id: 'skin', about: 'ask about routines and breakouts', name: 'Skincare and dermatology questions', count: '24,107', tint: 'violet',
     describe: 'People who ask about acne online',
     keys: ['skin', 'skincare', 'acne', 'derm', 'dermatology', 'beauty', 'face', 'routine', 'serum', 'glow'],
     question: 'Would you send a photo to get a routine picked?', split: [54, 18, 28], takeaway: 'Most would try it',

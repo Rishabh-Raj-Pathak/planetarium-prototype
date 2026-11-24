@@ -97,21 +97,9 @@ export function AudiencesSky() {
 // Planetarium" and the Amazon October sale check: forecast vs reported, 1.5 points apart on average).
 const ICON = { stroke: '#9E9E9E', strokeWidth: 1.25, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }
 const PROOF = [
-  {
-    title: '100+ real people per audience',
-    sub: 'Modelled on what they post and react to',
-    icon: <svg width="16" height="16" viewBox="0 0 16 16" {...ICON}><circle cx="6" cy="4.5" r="2.5" /><path d="M1.5 13c.4-2.4 2.2-4 4.5-4s4.1 1.6 4.5 4" /><path d="M10.5 2.2a2.5 2.5 0 0 1 0 4.6M12 9.3c1.3.5 2.2 1.9 2.5 3.7" /></svg>,
-  },
-  {
-    title: 'Answers in about a minute',
-    sub: 'Change the idea and ask again',
-    icon: <svg width="16" height="16" viewBox="0 0 16 16" {...ICON}><circle cx="8" cy="8" r="6.5" /><path d="M8 4.5V8l2.5 1.5" /></svg>,
-  },
-  {
-    title: '1.5 points from real results',
-    sub: 'Our Amazon October sale forecast',
-    icon: <svg width="16" height="16" viewBox="0 0 16 16" {...ICON}><circle cx="8" cy="8" r="6.5" /><circle cx="8" cy="8" r="3.5" /><circle cx="8" cy="8" r="0.75" fill="#9E9E9E" /></svg>,
-  },
+  { title: 'Built from 100+ real people per audience', icon: <svg width="16" height="16" viewBox="0 0 16 16" {...ICON}><circle cx="6" cy="4.5" r="2.5" /><path d="M1.5 13c.4-2.4 2.2-4 4.5-4s4.1 1.6 4.5 4" /><path d="M10.5 2.2a2.5 2.5 0 0 1 0 4.6M12 9.3c1.3.5 2.2 1.9 2.5 3.7" /></svg> },
+  { title: 'Answers in about a minute', icon: <svg width="16" height="16" viewBox="0 0 16 16" {...ICON}><circle cx="8" cy="8" r="6.5" /><path d="M8 4.5V8l2.5 1.5" /></svg> },
+  { title: 'Within 1.5 points of real results', icon: <svg width="16" height="16" viewBox="0 0 16 16" {...ICON}><circle cx="8" cy="8" r="6.5" /><circle cx="8" cy="8" r="3.5" /><circle cx="8" cy="8" r="0.75" fill="#9E9E9E" /></svg> },
 ]
 
 const ease = (t) => 1 - Math.pow(1 - t, 3)
@@ -231,6 +219,8 @@ export default function AudiencesOrbit({ onAsk }) {
       if (card && f) {
         let px = CX, py = CY, half = 92
         if (f.kind !== 'planet') { const p = bodyRefs.current[f.idx]?.__pos; if (p) { px = p.x; py = p.y; half = p.sz / 2 } }
+        // the card is counter-scaled to real size (.ao-card-z) around the side facing its body, so placing it by its
+        // unscaled box keeps that side exactly 12px off the body
         const cw = card.offsetWidth, ch = card.offsetHeight
         // beside the body, centred on it; the side away from the planet; kept inside the system
         let cx, cy
@@ -244,6 +234,9 @@ export default function AudiencesOrbit({ onAsk }) {
         cx = Math.min(W + m - cw - 8, Math.max(8 - m, cx))
         cy = Math.min(H - ch - 8, Math.max(8, cy))
         card.style.transform = `translate3d(${Math.round(cx)}px, ${Math.round(cy)}px, 0)`
+        // the card grows out of the side facing its body (animation.md: things come from somewhere)
+        const fromLeft = f.kind === 'planet' ? null : cx > px
+        card.dataset.side = f.kind === 'planet' ? 'top' : fromLeft ? 'left' : 'right'
       }
     }
 
@@ -310,28 +303,13 @@ export default function AudiencesOrbit({ onAsk }) {
     }
     const b = BODIES[cf.idx]
     if (b.kind === 'group') {
+      // Nov 24 (Rishabh: still reads as a product card): no question, no answer bar, no faces (the bezel already
+      // shows them). A floating label: who they are, and in one line how many real people it's built from.
       const a = b.a
       return (
         <div className="ao-card ao-card-group">
-          <span className="ao-who ao-step">
-            <span className="ao-name">{a.name}</span>
-            <span className="ao-count">
-              <span className="ao-pile" aria-hidden>
-                {PILE[a.id].map((n) => <img key={n} alt="" src={`/home/people/p${n}.webp`} />)}
-              </span>
-              <span>{a.count}</span>
-              <span className="ao-muted">people</span>
-            </span>
-          </span>
-          <span className="ao-said ao-step">
-            <span className="ao-q">{a.question}</span>
-            <span className="ao-split" aria-hidden>
-              <i className="ao-seg ao-seg-yes" style={{ flexGrow: a.split[0] }} />
-              <i className="ao-seg ao-seg-unsure" style={{ flexGrow: a.split[1] }} />
-              <i className="ao-seg ao-seg-no" style={{ flexGrow: a.split[2] }} />
-            </span>
-            <span className="ao-a"><span className="ao-yes">{a.split[0]}%</span> <span>said yes</span></span>
-          </span>
+          <span className="ao-name ao-step">{a.name}</span>
+          <span className="ao-line ao-step"><span className="ao-count-n">{a.count} people</span> who {a.about}</span>
         </div>
       )
     }
@@ -427,7 +405,7 @@ export default function AudiencesOrbit({ onAsk }) {
 
         {card && (
           <div ref={cardRef} className={`ao-card-pos ${shown.out ? 'is-out' : ''}`} key={`${cf.kind}-${cf.idx}`} onClick={(e) => e.stopPropagation()} onPointerEnter={() => clearTimeout(leaveTimer.current)} onPointerLeave={leave}>
-            {card}
+            <div className="ao-card-z" style={{ scale: (1 / scale).toFixed(4) }}>{card}</div>
           </div>
         )}
       </div>
@@ -439,10 +417,7 @@ export default function AudiencesOrbit({ onAsk }) {
       {PROOF.map((p) => (
         <li key={p.title} className="ao-proof-item">
           <span className="ao-proof-icon" aria-hidden>{p.icon}</span>
-          <span className="ao-proof-text">
-            <span className="ao-proof-title">{p.title}</span>
-            <span className="ao-proof-sub">{p.sub}</span>
-          </span>
+          <span className="ao-proof-title">{p.title}</span>
         </li>
       ))}
     </ul>

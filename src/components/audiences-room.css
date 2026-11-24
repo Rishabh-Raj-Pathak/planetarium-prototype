@@ -97,14 +97,14 @@
    gradient edge white -> cyan, so it reads as a quieter sibling of the blue primary (160:73) */
 .ar-cta-wrap { position: absolute; left: 0; right: 0; top: 592px; display: flex; flex-direction: column; align-items: center; gap: 32px; transform-origin: 50% 0; scale: calc(1 / var(--s, 1)); }
 /* the CTA keeps its real size when the stage scales down to fit a short screen (the button never shrinks) */
-.ar-cta { position: relative; display: flex; align-items: center; gap: 10px; height: 56px; padding: 11px 11px 11px 27px; box-sizing: border-box; border: 1px solid transparent; border-radius: 28px; cursor: pointer; isolation: isolate;
+.ar-cta { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 5px 5px 5px 19px; box-sizing: border-box; border: 1px solid transparent; border-radius: 20px; cursor: pointer; isolation: isolate;
   background:
     linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0) 50%) padding-box,
     linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22)) padding-box,
     linear-gradient(#111114, #111114) padding-box,
     linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06) 50%, rgba(79,209,255,0.45)) border-box;
-  color: #fff; font: inherit; font-size: 16px; line-height: 24px; font-weight: 500;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -6px 16px rgba(79,209,255,0.22), 0 24px 48px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);
+  color: #fff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -4px 12px rgba(79,209,255,0.22), 0 16px 32px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5);
   transition: transform var(--au-hover); }
 .ar-cta::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(46,139,255,0.16)); opacity: 0; transition: opacity var(--au-hover); }
 /* Moving gradient (Nov 24): a band of blue/cyan light drifts left to right along the bottom of the pill and over its
@@ -119,7 +119,7 @@
   animation: ar-cta-flow 6s linear infinite; will-change: transform; }
 @keyframes ar-cta-flow { from { transform: translate3d(-33.3334%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
 .ar-cta-arrow { display: flex; transition: transform var(--au-hover); }
-@media (hover: hover) { .ar-cta:hover { transform: translateY(-1px); } .ar-cta:hover::after { opacity: 1; } .ar-cta:hover .ar-cta-arrow { transform: translateX(3px); } }
+@media (hover: hover) { .ar-cta:hover { transform: translateY(-1px); } .ar-cta:hover::after { opacity: 1; } .ar-cta:hover .ar-cta-arrow { transform: translateX(2px); } }
 .ar-cta:active { transform: scale(0.98); transition-duration: 180ms; }
 .ar-links { display: flex; gap: 32px; }
 .ar-link { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; color: #9e9e9e; font: inherit; font-size: 14px; line-height: 20px; transition: color var(--au-hover); }

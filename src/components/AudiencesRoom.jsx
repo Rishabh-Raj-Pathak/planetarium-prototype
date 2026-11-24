@@ -406,7 +406,7 @@ export function AskCta({ className, onAsk, links = true, children }) {
         <span className="ar-cta-flow" aria-hidden><span /></span>
         <span>Ask them</span>
         <span className="ar-cta-arrow" aria-hidden>
-          <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff" fillOpacity="0.08" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
+          <svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff" fillOpacity="0.08" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
         </span>
       </button>
       {children}

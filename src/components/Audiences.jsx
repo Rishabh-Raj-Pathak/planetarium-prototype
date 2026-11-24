@@ -425,7 +425,7 @@ const LAYOUTS = [
   { id: 'picker', label: 'Layout 3', hint: 'Pick or describe, then ask' },
 ]
 export default function Audiences({ onAsk }) {
-  const [layout, setLayout] = useSectionLayout('audiences', LAYOUTS)
+  const [layout, setLayout] = useSectionLayout('audiences-v2', LAYOUTS) // v2 key (Nov 24): everyone lands on layout 1 again
   return (
     <section className={`au-root ${layout === 'orbit' ? 'is-orbit' : ''} ${layout === 'room' ? 'is-room' : ''}`}>
       {(layout === 'orbit' || layout === 'room') && <AudiencesSky />}
