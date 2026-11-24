@@ -108,6 +108,7 @@ export default function AudiencesOrbit({ onAsk }) {
   const wrapRef = useRef(null)
   const bodyRefs = useRef([])
   const ringsRef = useRef(null)
+  const rippleRef = useRef(null)
   const markerRefs = useRef([])
   const cardRef = useRef(null)
   const planetRef = useRef(null)
@@ -157,15 +158,22 @@ export default function AudiencesOrbit({ onAsk }) {
     const ang = BODIES.map((b) => b.deg)
     let speed = reduced ? 0 : 1, tilt = TILT, squash = 1, intro = reduced ? 1 : 0, introStart = 0
     let raf = 0, last = 0
-    // Hero -> this section (Sid, Nov 24: "cooler and smoother, rn it's just an overlay"). The system opens with the
-    // scroll instead of on a timer: it starts as one flat horizon line (where the hero's light floor flattened to,
-    // home.css), the line opens and tilts into the rails, the groups spin out of the planet, and the planet rises
-    // through the line. Scrubbed, so it runs backwards too. Without a scroller (or reduced motion) it plays on time.
+    // Hero -> this section (Sid, Nov 24: "cooler and smoother, rn it's just an overlay"). The hero's question falls
+    // into the planet (heroDrop.js, which writes where that happens as data-drop-open-start/end on the page). From
+    // there the system opens with the scroll: the planet takes the question in, a ripple runs out along the orbit
+    // plane, the rails bloom out of the planet and the groups spin out after it. Scrubbed, so it runs backwards too.
+    // Without the drop (other browsers' fallback, reduced motion) it opens as the section scrolls in, or on time.
     const scroller = reduced ? null : el.closest('.hm-root')
     let open = scroller ? 0 : 1
     const readOpen = () => {
-      const r = el.getBoundingClientRect(), vh = window.innerHeight
-      open = Math.min(1, Math.max(0, (vh * 0.94 - r.top) / (vh * 0.58)))
+      const d = scroller.dataset
+      if (d.dropOpenStart) {
+        const a = +d.dropOpenStart, b = +d.dropOpenEnd
+        open = Math.min(1, Math.max(0, (scroller.scrollTop - a) / (b - a)))
+      } else {
+        const r = el.getBoundingClientRect(), vh = window.innerHeight
+        open = Math.min(1, Math.max(0, (vh * 0.94 - r.top) / (vh * 0.58)))
+      }
       if (!raf && !reduced) { last = performance.now(); raf = requestAnimationFrame(frame) }
     }
     if (scroller) { scroller.addEventListener('scroll', readOpen, { passive: true }); readOpen() }
@@ -176,15 +184,27 @@ export default function AudiencesOrbit({ onAsk }) {
     io.observe(el)
 
     const place = () => {
-      const o = scroller ? ease(open) : 1 // the horizon opening (1 = fully open)
-      const tl = tilt * o, sq = squash * (0.02 + 0.98 * o)
-      const t = (tl * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t)
-      if (ringsRef.current) ringsRef.current.style.transform = `rotate(${tl.toFixed(3)}deg) scaleY(${sq.toFixed(4)})`
-      // the planet rises through the line as it opens
+      const o = scroller ? ease(open) : 1 // the system opening (1 = fully open)
+      const sq = squash
+      const t = (tilt * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t)
+      // the rails bloom out of the planet: they start at the planet's size and grow to their own
+      const bloom = 0.22 + 0.78 * o
+      if (ringsRef.current) {
+        ringsRef.current.style.transform = `rotate(${tilt.toFixed(3)}deg) scale(${bloom.toFixed(4)}, ${(bloom * sq).toFixed(4)})`
+        ringsRef.current.style.opacity = Math.min(1, o * 1.6).toFixed(3)
+      }
+      // the ripple when the question lands: one ring running out along the plane, gone before the rails settle
+      if (rippleRef.current) {
+        const r = Math.min(1, open / 0.62)
+        rippleRef.current.style.transform = `rotate(${tilt.toFixed(3)}deg) scale(${(1 + 5.4 * ease(r)).toFixed(4)}, ${((1 + 5.4 * ease(r)) * sq).toFixed(4)})`
+        rippleRef.current.style.opacity = (scroller && open > 0 && r < 1 ? 0.7 * Math.min(1, open * 8) * (1 - r) : 0).toFixed(3)
+      }
+      // the planet takes the question in: it grows out of the landing card's size with a small overshoot
       if (planetRef.current) {
-        planetRef.current.style.translate = `0 ${((1 - o) * 64).toFixed(1)}px`
-        planetRef.current.style.scale = (0.82 + 0.18 * o).toFixed(4)
-        planetRef.current.style.opacity = Math.min(1, o * 1.6).toFixed(3)
+        const p = scroller ? Math.min(1, open / 0.4) : 1
+        const back = 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2) // ease-out-back
+        planetRef.current.style.scale = (0.72 + 0.28 * back).toFixed(4)
+        planetRef.current.style.opacity = Math.min(1, p * 2.2).toFixed(3)
       }
       const ki = scroller ? Math.max(0, open * 1.25 - 0.25) : intro
       const k = ease(ki)
@@ -358,6 +378,7 @@ export default function AudiencesOrbit({ onAsk }) {
             <ellipse cx={CX} cy={CY} rx="300" ry="100" strokeOpacity="0.26" />
             <ellipse cx={CX} cy={CY} rx="292" ry="92" strokeOpacity="0.07" />
           </g>
+          <ellipse ref={rippleRef} className="ao-ripple" cx={CX} cy={CY} rx="104" ry="38" />
         </svg>
         {MARKERS.map((m, k) => <i key={k} ref={(el) => { markerRefs.current[k] = el }} className="ao-marker" aria-hidden />)}
 

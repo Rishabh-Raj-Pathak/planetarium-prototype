@@ -17,6 +17,8 @@
 .ao-rings { position: absolute; inset: 0; overflow: visible; pointer-events: none; filter: drop-shadow(0 8px 6px rgba(0,0,0,0.9)); }
 .ao-rings-g { transform-origin: 560px 288px; transform: rotate(-14deg); }
 .ao-rings ellipse { fill: none; stroke: url(#ao-rail); stroke-width: 1; vector-effect: non-scaling-stroke; }
+/* the ripple when the hero's question lands in the planet (AudiencesOrbit.jsx place()) */
+.ao-rings .ao-ripple { transform-origin: 560px 288px; opacity: 0; stroke: #96c8ff; }
 
 /* the planet: matte disc, soft top light, fine grain, the Planetarium mark */
 .ao-planet { position: absolute; left: 468px; top: 196px; z-index: 20; display: flex; align-items: center; justify-content: center; width: 184px; height: 184px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;

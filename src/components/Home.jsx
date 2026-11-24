@@ -1,3 +1,4 @@
+import { startHeroDrop } from './heroDrop.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Audiences from './Audiences.jsx'
 import TypeMenu from './TypeMenu.jsx'
@@ -217,6 +218,36 @@ export default function Home({ onSignIn }) {
     on()
     return () => root.removeEventListener('scroll', on)
   }, [L?.mode])
+
+  // Hero -> audiences orbit: the question drops into Planetarium (heroDrop.js). Rebuilt when the layout, the
+  // section below (layout switch, orbit fit) or the page height changes; the paths are sampled for one layout.
+  useEffect(() => {
+    const root = wrapRef.current
+    if (!root || !L || L.mode !== 'desk' || still()) return
+    const below = root.querySelector('.hm-below')
+    let stop = () => {}, t = 0, sig = ''
+    const build = () => {
+      t = 0
+      const orbit = root.querySelector('.au-root.is-orbit .ao-planet')
+      const pr = orbit?.getBoundingClientRect()
+      const at = pr ? `${Math.round(pr.left + pr.width / 2)},${Math.round(pr.top + pr.height / 2 + root.scrollTop)}` : '-'
+      const next = `${at}|${root.scrollHeight}|${root.clientWidth}|${root.clientHeight}`
+      if (next === sig) return
+      sig = next
+      stop(); stop = () => {}
+      if (orbit) stop = startHeroDrop(root, { L })
+    }
+    const soon = () => { clearTimeout(t); t = setTimeout(build, 120) }
+    const ro = new ResizeObserver(soon)
+    if (below) ro.observe(below.firstElementChild || below)
+    // the layout switch (section class + its children); not the orbit's hover classes
+    const mo = new MutationObserver(soon)
+    if (below) mo.observe(below, { subtree: true, childList: true })
+    if (below?.firstElementChild) mo.observe(below.firstElementChild, { attributes: true, attributeFilter: ['class'] })
+    document.fonts?.ready.then(soon)
+    build()
+    return () => { clearTimeout(t); ro.disconnect(); mo.disconnect(); stop() }
+  }, [L])
 
   const Lref = useRef(L)
   Lref.current = L
@@ -555,13 +586,14 @@ export default function Home({ onSignIn }) {
     <div className="hm-sky" style={{ height: L.pageH }} aria-hidden>
       <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={{ transform: `translate(${(L.ax - 720 * L.s).toFixed(2)}px, ${L.yTop.toFixed(2)}px) scale(${L.s.toFixed(5)})`, ...(L.yTop > 0 ? { maskImage: 'linear-gradient(180deg, transparent 0, #000 140px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 140px)' } : null) }} />
       <Stars L={L} pointer={pointer} />
-      {/* the light floor (streams + their running light): on the way to the audiences orbit it flattens into the
-          horizon line the orbit opens from (home.css, scroll timeline) */}
+      {/* the light floor (streams + their running light): on the way to the audiences orbit it gathers into the
+          beam the question falls down (heroDrop.js) */}
       <div className="hm-floorlight">
         <img alt="" className="hm-art hm-skyart" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
         <div ref={streamsRef} className="hm-layer hm-live" />
       </div>
-      {/* the page colour rising from the hero's bottom while it scrolls away, so the hero never ends on a hard edge */}
+      {/* the page colour rising at the sky's bottom edge once it starts to sink, so the gathering light never shows
+          the edge it is cut at (heroDrop.js scrubs it in over the first ~12% of a screen) */}
       <div className="hm-floorfade" />
       <div ref={peopleRef} className="hm-layer hm-live" />
       {/* the light the box lets out underneath. It sits behind the box, its bright line moved onto the bottom border
@@ -596,6 +628,8 @@ export default function Home({ onSignIn }) {
         <>
           {L && <div ref={sceneRef} className="hm-scene" style={{ height: L.pageH }}>
           {skyBack}
+          {/* the beam the question falls down on its way into the orbit's planet (heroDrop.js places and scrubs it) */}
+          <div className="hm-beam" aria-hidden />
           {L && (
             <div className="hm-stage" style={{ transform: `translate(${L.x0}px, ${L.y0}px) scale(${L.s})` }}>
               {/* details 77:654: traces (floors run on to the screen edges), pulses, test sources */}

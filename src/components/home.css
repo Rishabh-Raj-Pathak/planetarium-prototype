@@ -306,28 +306,15 @@
 @media (prefers-reduced-motion: reduce) { .hm-nav { transition: none; } }
 
 /* ================= scroll: hero -> audiences orbit (Sid, Nov 24: "cooler and smoother, rn it's just an overlay") =====
-   No dark sheet sliding over the hero any more. The orbit section is see-through: as the page scrolls, the hero
-   content lifts away, the fan of light under the box flattens toward the horizon (scaleY from its bottom edge) and
-   fades as it gets thin, the sky dims out, and the orbit below opens from that flat line (AudiencesOrbit.jsx).
-   Picker and room layouts keep the old seam (their section is opaque). */
-.hm-floorlight { position: absolute; inset: 0; transform-origin: 50% 100%; }
-/* the sky clips (overflow hidden makes it a scroll container), so the light floor names the page's timeline */
-.hm-root { scroll-timeline: --hm-page block; }
+   "The question drops into Planetarium": heroDrop.js scrubs it with the page's ScrollTimeline (WAAPI, compositor).
+   Here: the orbit section is see-through (no seam), the hero's own fade-outs stand down while the drop runs, and
+   the beam the question falls down. */
+.hm-floorlight { position: absolute; inset: 0; }
+.hm-floorfade { position: absolute; left: 0; right: 0; bottom: 0; height: 36%; opacity: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14,14,14,0) 0%, rgba(14,14,14,0.7) 50%, #0e0e0e 100%); }
 .hm-root:has(.au-root.is-orbit) .hm-seam { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .hm-root:has(.au-root.is-orbit) .hm-floorlight { will-change: scale, opacity; animation: hm-floor-flat linear both; animation-timeline: --hm-page; animation-range: 0 64vh; }
-    .hm-root:has(.au-root.is-orbit) .hm-scene > .hm-sky:not(.hm-sky-front) { animation-name: hm-sky-out; }
-  }
-}
-.hm-floorfade { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; opacity: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14,14,14,0) 0%, rgba(14,14,14,0.6) 40%, #0e0e0e 80%); }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .hm-root:has(.au-root.is-orbit) .hm-floorfade { animation: hm-fade-in linear both; animation-timeline: --hm-page; animation-range: 0 30vh; }
-    .hm-root:has(.au-root.is-orbit) .hm-entry { animation: hm-fade-out linear both; animation-timeline: --hm-page; animation-range: 8vh 56vh; }
-  }
-}
-@keyframes hm-fade-in { to { opacity: 1; } }
-@keyframes hm-fade-out { to { opacity: 0; } }
-@keyframes hm-floor-flat { 0% { scale: 1 1; opacity: 1; } 60% { opacity: 0.8; } 100% { scale: 1 0.02; opacity: 0; } }
-@keyframes hm-sky-out { 60% { opacity: 0.5; } to { opacity: 0; } }
+.hm-root.is-drop .hm-scene > .hm-stage,
+.hm-root.is-drop .hm-scene > .hm-sky { animation: none; }
+/* one crisp 1px line, bright under the box and fading out before it reaches the planet (no glow, no dome) */
+.hm-beam { position: absolute; left: 0; top: 0; z-index: 0; width: 1px; height: 0; opacity: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(119,219,255,0.9) 0%, rgba(150,200,255,0.55) 45%, rgba(170,174,255,0.24) 80%, rgba(170,174,255,0) 100%); }
+.hm-root:not(.is-drop) .hm-beam { display: none; }
