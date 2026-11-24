@@ -3,7 +3,7 @@ import { AUDIENCES, PILE, still, rng } from './audiencesData.js'
 import { startStarSky } from './homeStars.js'
 import './audiences-orbit.css'
 
-/* Layout 2, Figma 202:2 "audiences 1280: layout 2": the audiences orbit Planetarium.
+/* Layout 1 (id orbit), Figma 202:2 "audiences 1280: layout 1": the audiences orbit Planetarium.
    - Big orbit: the six audience groups (a bezel holding three of its people, ring in the group's tint).
    - Inner orbit: single people, each from one of the groups. Outer rail: far, faint people for depth.
    - The plane leans a little toward the pointer. Hovering a group (or tapping it) slows the system to a stop,

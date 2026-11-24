@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AUDIENCES, PILE, still } from './audiencesData.js'
 import './audiences-room.css'
 
-/* Layout 3, Figma 209:2 "audiences 1280: layout 3": the room.
+/* Layout 2 (id room), Figma 209:2 "audiences 1280: layout 2": the room.
    Your question sits in the middle as a tilted bubble; the audience stands around it on flat rings.
    - Rings: white hairlines that fade out toward the header, each lifted by a soft black shadow. A few pixels ride them.
    - People bob a little; the layers drift apart with the pointer (rings least, chips most) for depth.

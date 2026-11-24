@@ -16,22 +16,22 @@ import LayoutSwitch, { useSectionLayout } from './LayoutSwitch.jsx'
 // Nov 24 depth pass (layout 2/3 detailing): the crowd stands on flat rings around the Planetarium tile, Figma 185:95.
 // [ring, angle, size, opacity] -> centre in the 680x476 stage. Near ring first (they answer first), far ones dimmer.
 const C = { x: 340, y: 236 }
-const RINGS = [72, 128, 184, 240, 296, 352]
-const PEAK = [0.3, 0.26, 0.22, 0.17, 0.12, 0.08]
+// Nov 24 declutter (Figma 185:86): 8 people in 2 sizes on 2 rings, mirrored left/right, one reply, no chip.
+const RINGS = [72, 128, 240]
+const PEAK = [0.3, 0.26, 0.17]
 const SEATS = [
-  [128, -120, 60, 1], [128, -60, 60, 1], [128, 145, 60, 1], [128, 35, 60, 1],
-  [184, 190, 52, 1], [184, -8, 52, 1], [184, 18, 52, 1], [184, 160, 52, 1],
-  [240, 178, 44, 0.72], [240, -2, 44, 0.72], [240, 12, 44, 0.72], [296, 186, 40, 0.56],
+  [128, -135, 60, 1], [128, -45, 60, 1], [128, 155, 60, 1], [128, 25, 60, 1],
+  [240, 178, 44, 0.64], [240, 158, 44, 0.64], [240, 2, 44, 0.64], [240, 22, 44, 0.64],
 ].map(([r, deg, s, op]) => {
   const a = (deg * Math.PI) / 180
   const even = (v) => { const n = Math.round(v); return n - (n % 2) }
   const x = even(C.x + r * Math.cos(a) - s / 2), y = even(C.y + r * Math.sin(a) - s / 2)
   return [x + s / 2, y + s / 2, s, op]
 })
-// the two reply bubbles belong to these seats (Figma 185:132 left of seat 4, 185:135 right of seat 1)
-const BUBBLE_L = 4, BUBBLE_R = 1
+// the one reply belongs to seat 1 (Figma 185:135, right of the near top-right person)
+const BUBBLE_R = 1
 // pixels riding the rings: [ring, start angle, seconds per turn]
-const MARKERS = [[128, -40, 90], [184, 200, -120], [240, -12, 150], [184, 58, 110], [296, 190, -180], [128, 150, -100]]
+const MARKERS = [[128, -90, 90], [240, -150, -150], [240, -12, 150]]
 const ANS = ['yes', 'unsure', 'no']
 const LABEL = { yes: 'Yes', unsure: 'Not sure', no: 'No' }
 const TOTAL = 30
@@ -41,9 +41,10 @@ const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)
 // who sits where, what they answered, and when their answer lands (ms after the ask)
 function crowdFor(a) {
   const r = rng(hash(a.id))
-  const faces = Array.from({ length: 20 }, (_, i) => i + 1).sort(() => r() - 0.5).slice(0, 12)
-  const n = a.split.map((p) => Math.round((p / 100) * 12))
-  n[0] += 12 - n[0] - n[1] - n[2]
+  const N = SEATS.length
+  const faces = Array.from({ length: 20 }, (_, i) => i + 1).sort(() => r() - 0.5).slice(0, N)
+  const n = a.split.map((p) => Math.round((p / 100) * N))
+  n[0] += N - n[0] - n[1] - n[2]
   const answers = ANS.flatMap((k, i) => Array(n[i]).fill(k)).sort(() => r() - 0.5)
   const used = { yes: 0, unsure: 0, no: 0 }
   return SEATS.map(([x, y, s, op], i) => {
@@ -58,8 +59,9 @@ function crowdFor(a) {
 const SKY = (() => {
   const r = rng(11), out = []
   let tries = 0
-  while (out.length < 46 && tries++ < 3000) {
-    const x = Math.round((r() * 640) / 2) * 2 + 20, y = Math.round((r() * 288) / 2) * 2 + 64
+  while (out.length < 22 && tries++ < 3000) {
+    const x = Math.round((r() * 640) / 2) * 2 + 20, y = Math.round((r() * 228) / 2) * 2 + 92
+    if (x > 460 && y < 216) continue // the reply
     if (SEATS.some(([sx, sy, s]) => Math.abs(sx - x) < s / 2 + 12 && Math.abs(sy - y) < s / 2 + 12)) continue
     out.push({ x, y, o: [0.12, 0.2, 0.32, 0.5][Math.floor(r() * 4)], tw: r() < 0.28, d: 3 + r() * 5, dl: -r() * 8 })
   }
@@ -134,7 +136,7 @@ function AudiencesPicker({ onAsk }) {
   useEffect(() => {
     if (still() || !inView) return
     setT(0)
-    const marks = [...new Set([...crowd.map((p) => p.land), 2500, 2900])].sort((x, y) => x - y)
+    const marks = [...new Set([...crowd.map((p) => p.land), 2500])].sort((x, y) => x - y)
     const timers = marks.map((ms) => setTimeout(() => setT(ms), ms))
     return () => timers.forEach(clearTimeout)
   }, [run, inView]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -226,11 +228,8 @@ function AudiencesPicker({ onAsk }) {
   const answers = Math.round((landed / crowd.length) * TOTAL)
   const shown = hoverAns || focusAns
   const pick = (k) => { takeOver(); setFocusAns((f) => (f === k ? null : k)) }
-  // Figma 185:132 / 185:135: fixed spots, each tied to its seat (left of seat 4, right of seat 1)
-  const bubbles = hoverP != null ? [] : [
-    { p: crowd[BUBBLE_L], side: 'left', at: 2500 },
-    { p: crowd[BUBBLE_R], side: 'right', at: 2900 },
-  ]
+  // Figma 185:135: one reply at a fixed spot beside its person; hovering anyone else swaps it for theirs
+  const bubbles = hoverP != null ? [] : [{ p: crowd[BUBBLE_R], side: 'right', at: 2500 }]
 
   return (
     <>
@@ -305,7 +304,6 @@ function AudiencesPicker({ onAsk }) {
                   </span>
                 </span>
               ))}
-              <span className="au-ripple" key={`rp-${run}`} style={{ left: C.x - 72, top: C.y - 72 }} />
               <span className="au-floor" />
             </div>
 
@@ -374,10 +372,7 @@ function AudiencesPicker({ onAsk }) {
             <div className={`au-result ${done ? 'is-done' : ''}`}>
               <div className="au-result-head">
                 <span className="au-takeaway" key={done ? 'done' : 'wait'}>{done ? a.takeaway : 'Answers coming in'}</span>
-                <span className="au-answers-chip">
-                  <span className="au-chip-pile">{PILE[a.id].map((n) => <img key={n} alt="" src={`/home/people/p${n}.webp`} />)}</span>
-                  <span className="au-chip-text"><span className="au-answers">{answers} answers</span><span className="au-muted">in 4 min</span></span>
-                </span>
+                <span className="au-meta"><span className="au-answers">{answers} answers</span> <span className="au-muted">in 4 minutes</span></span>
               </div>
               <div className="au-bar">
                 {ANS.map((k, i) => (
@@ -437,31 +432,33 @@ function AudiencesPicker({ onAsk }) {
 }
 
 /* The section: header + a layout switch (top right, for reviewers) + the picked layout.
-   Layout 1 = picker + asking stage (Figma 185:2). Layout 2 = audiences orbiting Planetarium (Figma 202:2).
-   Layout 3 = the room (Figma 209:2). The switch lists 2, 3, then 1; 2 is the default. */
+   Ids are names, numbers are only labels (renamed Nov 24 so the menu reads 1, 2, 3 top to bottom):
+   Layout 1 = orbit, audiences orbiting Planetarium (Figma 202:2 "audiences 1280: layout 1"), the default.
+   Layout 2 = room, your question and the room answers (Figma 209:2 "audiences 1280: layout 2").
+   Layout 3 = picker, pick or describe then ask (Figma 185:2 "audiences 1280: layout 3"). */
 const LAYOUTS = [
-  { id: '2', label: 'Layout 2', hint: 'Audiences in orbit' },
-  { id: '3', label: 'Layout 3', hint: 'Your question, the room answers' },
-  { id: '1', label: 'Layout 1', hint: 'Pick or describe, then ask' },
+  { id: 'orbit', label: 'Layout 1', hint: 'Audiences in orbit' },
+  { id: 'room', label: 'Layout 2', hint: 'Your question, the room answers' },
+  { id: 'picker', label: 'Layout 3', hint: 'Pick or describe, then ask' },
 ]
 export default function Audiences({ onAsk }) {
   const [layout, setLayout] = useSectionLayout('audiences', LAYOUTS)
   return (
-    <section className={`au-root ${layout === '2' ? 'is-orbit' : ''} ${layout === '3' ? 'is-room' : ''}`}>
-      {(layout === '2' || layout === '3') && <AudiencesSky />}
+    <section className={`au-root ${layout === 'orbit' ? 'is-orbit' : ''} ${layout === 'room' ? 'is-room' : ''}`}>
+      {(layout === 'orbit' || layout === 'room') && <AudiencesSky />}
       <LayoutSwitch options={LAYOUTS} value={layout} onChange={setLayout} />
       <div className="au-inner">
         <header className="au-header">
           <h2 className="au-heading">Ask the people you’re building for</h2>
           <p className="au-subhead">
-            {layout === '3'
+            {layout === 'room'
               ? 'Every audience is a group of behavioral twins, built from what real people post, watch and buy online. They answer in minutes, and nobody asks for a gift card.'
-              : layout === '2'
+              : layout === 'orbit'
               ? 'Every audience is a group of behavioral twins, built from what real people post, watch and buy online.'
               : 'Every audience is a group of behavioral twins, built from what real people post, watch and buy online. Pick one, or describe the people you need.'}
           </p>
         </header>
-        {layout === '2' ? <AudiencesOrbit onAsk={onAsk} /> : layout === '3' ? <AudiencesRoom onAsk={onAsk} /> : <AudiencesPicker onAsk={onAsk} />}
+        {layout === 'orbit' ? <AudiencesOrbit onAsk={onAsk} /> : layout === 'room' ? <AudiencesRoom onAsk={onAsk} /> : <AudiencesPicker onAsk={onAsk} />}
       </div>
     </section>
   )

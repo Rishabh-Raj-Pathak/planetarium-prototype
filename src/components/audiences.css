@@ -71,16 +71,13 @@
 .au-orbit-spin i { position: absolute; left: 50%; top: 0; width: 2px; height: 2px; margin: -1px 0 0 -1px; background: #fff; }
 @keyframes au-spin { to { transform: rotate(360deg) } }
 /* every ask sends one ring out from the tile */
-.au-ripple { position: absolute; width: 144px; height: 144px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4); opacity: 0; }
-.au-stage.is-in .au-ripple { animation: au-ripple 2400ms var(--au-ease) 120ms both; }
-@keyframes au-ripple { 0% { opacity: 0.48; transform: scale(0.4) } 100% { opacity: 0; transform: scale(3.6) } }
 .au-floor { position: absolute; left: 0; top: 300px; width: 680px; height: 176px; background: linear-gradient(180deg, rgba(16,16,18,0), #101012 55%); }
 
 /* the question 221:2: layout 3 skin, one line */
 .au-asked { position: absolute; left: 24px; right: 24px; top: 24px; z-index: 3; display: flex; }
 .au-question { position: relative; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 12px 20px 12px 16px; border-radius: 16px; font-size: 16px; line-height: 24px;
   background: linear-gradient(180deg, #222226, #161618); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 24px 48px rgba(0,0,0,0.72), 0 4px 8px rgba(0,0,0,0.5); animation: au-rise 520ms var(--au-ease) both; }
-.au-question::before, .au-bubble::before, .au-answers-chip::before, .au-tile::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
+.au-question::before, .au-bubble::before, .au-tile::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
 .au-question > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .au-sender { font-size: 14px; color: rgba(255,255,255,0.56); }
 
@@ -123,7 +120,7 @@
   pointer-events: none; opacity: 0; transform: translateY(8px) scale(0.94); transition: opacity 360ms ease, transform 560ms cubic-bezier(0.34, 1.36, 0.64, 1); }
 .au-bubble.is-on { opacity: 1; transform: none; }
 .au-bubble-left { left: 24px; top: 92px; rotate: -3deg; transform-origin: 100% 100%; }
-.au-bubble-right { left: 456px; top: 84px; rotate: 3deg; transform-origin: 0 100%; }
+.au-bubble-right { left: 472px; top: 108px; transform-origin: 0 50%; }
 /* the hovered person's bubble: centred over (or under) their face */
 .au-bubble.is-hover { width: max-content; max-width: 240px; translate: -50% 0; transform-origin: center bottom; transition: none; animation: au-pop-in 280ms var(--au-ease) both; }
 .au-bubble.is-hover.is-below { transform-origin: center top; }
@@ -141,16 +138,10 @@
 /* result 185:138 */
 .au-result { position: absolute; left: 24px; right: 24px; bottom: 24px; z-index: 2; display: flex; flex-direction: column; }
 .au-result-head { position: relative; display: flex; align-items: center; justify-content: space-between; height: 24px; }
-/* answers chip 221:9 (layout 3's), sits on the takeaway line */
-.au-answers-chip { position: absolute; right: 0; top: 50%; display: flex; align-items: center; gap: 10px; height: 46px; padding: 8px 16px 8px 8px; box-sizing: border-box; border-radius: 22px; margin-top: -23px; white-space: nowrap;
-  background: linear-gradient(180deg, #222226, #161618); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 8px 16px rgba(0,0,0,0.6); }
-.au-chip-pile { display: flex; }
-.au-chip-pile img { width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px #000; }
-.au-chip-pile img + img { margin-left: -10px; }
-.au-chip-text { display: flex; align-items: baseline; gap: 4px; font-size: 14px; line-height: 20px; }
 .au-takeaway { animation: au-rise 420ms var(--au-ease) both; }
 .au-takeaway { font-size: 16px; line-height: 24px; }
-.au-meta { font-size: 12px; line-height: 16px; white-space: nowrap; }
+.au-meta { font-size: 12px; line-height: 16px; white-space: nowrap; color: rgba(255,255,255,0.9); }
+.au-meta .au-answers { font-weight: 400; }
 .au-answers { color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; }
 .au-bar { display: flex; gap: 2px; height: 8px; margin-top: 24px; border-radius: 4px; background: rgba(255,255,255,0.04); }
 .au-seg { flex-basis: 0; height: 8px; padding: 0; border: 0; border-radius: 4px; cursor: pointer; transform-origin: left center; transition: transform 720ms var(--au-ease), opacity var(--au-hover); }
@@ -194,7 +185,6 @@
 }
 @media (max-width: 720px) {
   .au-scene, .au-sky { scale: 0.5; transform-origin: 50% 40%; }
-  .au-answers-chip { position: relative; top: auto; margin-top: 8px; }
   .au-question { padding: 10px 14px; font-size: 14px; line-height: 20px; }
   .au-stage { min-height: 480px; }
   .au-question > span:last-child { white-space: normal; }
@@ -207,7 +197,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .au-body, .au-bob, .au-person.is-landed img, .au-question, .au-takeaway, .au-check, .au-sky i.is-tw, .au-caret, .au-ring-line, .au-orbit-spin, .au-ripple, .au-tile, .au-bubble { animation: none !important; }
+  .au-body, .au-bob, .au-person.is-landed img, .au-question, .au-takeaway, .au-check, .au-sky i.is-tw, .au-caret, .au-ring-line, .au-orbit-spin, .au-tile, .au-bubble { animation: none !important; }
   .au-body, .au-ring-line { opacity: 1; }
   .au-ring-ans, .au-seg, .au-bubble, .au-row::before { transition: none; }
 }
