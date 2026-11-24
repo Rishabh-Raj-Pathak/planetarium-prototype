@@ -100,23 +100,26 @@
 .ar-cta { position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 5px 5px 5px 19px; box-sizing: border-box; border: 1px solid transparent; border-radius: 20px; cursor: pointer; isolation: isolate;
   background:
     linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0) 50%) padding-box,
-    linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22)) padding-box,
+    linear-gradient(180deg, rgba(1,96,222,0) 40%, rgba(46,139,255,0.14)) padding-box,
     linear-gradient(#111114, #111114) padding-box,
     linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06) 50%, rgba(79,209,255,0.45)) border-box;
   color: #fff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -4px 12px rgba(79,209,255,0.22), 0 16px 32px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(79,209,255,0.18), 0 16px 32px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5);
   transition: transform var(--au-hover); }
 .ar-cta::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(46,139,255,0.16)); opacity: 0; transition: opacity var(--au-hover); }
 /* Moving gradient (Nov 24): a band of blue/cyan light drifts left to right along the bottom of the pill and over its
    edge, so the wash reads as alive. One tile = one button width, the track is 3 tiles wide and slides one tile per loop
    (seamless). Transform only, clipped by the pill shape; no mask, no animated background. */
-.ar-cta-flow { position: absolute; inset: -1px; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.ar-cta-flow { position: absolute; inset: -1px; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none;
+  /* Nov 24 (Rishabh: the light looked like the tops of circles). Cause: radial ellipses centred below the pill, so
+     only their domed caps showed. Now the light is a flat band: the moving track carries soft horizontal streaks
+     (linear, no radial), and this static mask fades them up from the bottom edge, so it reads as light lying
+     along the bottom of the glass. Only the track moves (transform). */
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, rgba(0,0,0,0.55) 30%, rgba(0,0,0,0) 72%); mask-image: linear-gradient(0deg, #000 0%, rgba(0,0,0,0.55) 30%, rgba(0,0,0,0) 72%); }
 .ar-cta-flow > span { position: absolute; top: 0; bottom: 0; left: 0; width: 300%;
-  background:
-    radial-gradient(38% 70% at 30% 118%, rgba(79,209,255,0.42), rgba(79,209,255,0) 70%),
-    radial-gradient(30% 60% at 78% 112%, rgba(46,139,255,0.34), rgba(46,139,255,0) 70%);
+  background: linear-gradient(90deg, rgba(79,209,255,0) 0%, rgba(79,209,255,0.38) 22%, rgba(46,139,255,0.3) 44%, rgba(46,139,255,0.06) 60%, rgba(124,131,255,0.22) 78%, rgba(79,209,255,0) 100%);
   background-size: 33.3334% 100%; background-repeat: repeat-x;
-  animation: ar-cta-flow 6s linear infinite; will-change: transform; }
+  animation: ar-cta-flow 7s linear infinite; will-change: transform; }
 @keyframes ar-cta-flow { from { transform: translate3d(-33.3334%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
 .ar-cta-arrow { display: flex; transition: transform var(--au-hover); }
 @media (hover: hover) { .ar-cta:hover { transform: translateY(-1px); } .ar-cta:hover::after { opacity: 1; } .ar-cta:hover .ar-cta-arrow { transform: translateX(2px); } }

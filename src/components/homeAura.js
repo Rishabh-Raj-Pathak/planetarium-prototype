@@ -44,9 +44,21 @@ export function startAura(host, rim, { still = false } = {}) {
   const radius = parseFloat(getComputedStyle(box).borderTopLeftRadius) || 20
   // the border line runs half a pixel inside the border box; both hosts sit on the border box (inset -1px)
   const { pts, total } = outline(w - 1, h - 1, Math.max(0, radius - 0.5))
-  const tf = (x, y) => `translate3d(${(x + 0.5).toFixed(2)}px,${(y + 0.5).toFixed(2)}px,0)`
-  const fwd = pts.map(([x, y, d]) => ({ transform: tf(x, y), offset: d / total }))
-  const back = pts.slice().reverse().map(([x, y, d]) => ({ transform: tf(x, y), offset: 1 - d / total }))
+  // Nov 24 (Rishabh: the light read as the tops of round blobs). Cause: round beads centred on the border, cut in
+  // half by the box, so a row of half-discs showed. Now each bead is a long flat ellipse turned along the border
+  // (rotate = the edge's direction at that point), so what shows inside the box is a thin band hugging the edge.
+  // An ellipse turned 180 degrees is the same shape, so both directions share one set of angles (unwrapped, so
+  // the rotation never spins the long way round between two samples).
+  const ang = []
+  for (let i = 0; i < pts.length; i++) {
+    const [x0, y0] = pts[Math.min(i, pts.length - 2)], [x1, y1] = pts[Math.min(i, pts.length - 2) + 1]
+    let a = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI
+    if (i) { const prev = ang[i - 1]; while (a - prev > 90) a -= 180; while (a - prev < -90) a += 180 }
+    ang.push(a)
+  }
+  const tf = (x, y, a) => `translate3d(${(x + 0.5).toFixed(2)}px,${(y + 0.5).toFixed(2)}px,0) rotate(${a.toFixed(2)}deg)`
+  const fwd = pts.map(([x, y, d], i) => ({ transform: tf(x, y, ang[i]), offset: d / total }))
+  const back = pts.map(([x, y, d], i) => ({ transform: tf(x, y, ang[i]), offset: 1 - d / total })).reverse()
   back[0].offset = 0
   fwd[fwd.length - 1].offset = 1
 
@@ -54,8 +66,10 @@ export function startAura(host, rim, { still = false } = {}) {
   const bead = (parent, c, a, size, frames, dur, t) => {
     const el = document.createElement('i')
     el.className = 'hm-aura-light'
-    el.style.width = el.style.height = `${size}px`
-    el.style.background = `radial-gradient(closest-side, rgba(${c},${a.toFixed(3)}), rgba(${c},${(a * 0.3).toFixed(3)}) 50%, rgba(${c},0))`
+    // long along the edge, thin across it: the half inside the box is a flat band that fades inward
+    el.style.width = `${Math.round(size * 2.4)}px`
+    el.style.height = `${Math.round(size * 0.8)}px`
+    el.style.background = `radial-gradient(closest-side, rgba(${c},${a.toFixed(3)}), rgba(${c},${(a * 0.45).toFixed(3)}) 45%, rgba(${c},0))`
     parent.appendChild(el)
     const an = el.animate(frames, { duration: dur, iterations: Infinity, easing: 'linear' })
     an.currentTime = t
@@ -70,7 +84,7 @@ export function startAura(host, rim, { still = false } = {}) {
     for (let b = 0; b < n; b++) {
       const u = b / (n - 1) - 0.5 // -0.5 tail .. 0.5 head
       const fall = Math.exp(-(u * u) / 0.06) // gaussian along the streak
-      const a = Math.min(1, alpha * fall * (2.6 / n) * 4)
+      const a = Math.min(1, alpha * fall * (2.6 / n) * 2.2) // longer beads overlap more, so each is fainter
       const t = ((((start + (u * len) / total) % 1) + 1) % 1) * dur // each bead runs u * len ahead of the centre
       bead(host, c, a, size, frames, dur, t)
       // the rim only needs the bright middle of each streak, and smaller beads: a sharp catch on the 1px line

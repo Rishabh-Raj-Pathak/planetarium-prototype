@@ -140,7 +140,9 @@ export default function AudiencesOrbit({ onAsk }) {
     if (!el) return
     const section = el.closest('.au-root') || el
     // also fits the viewport height, so header + system + CTA show on one ~900 tall screen (0.89 at 900)
-    const fit = () => setScale(fitScale(section, el, REACH_W, H))
+    // narrow screens: the system may run past the screen edges (the section clips sideways) instead of shrinking
+    // to a third of its size on a phone. Below 600 only the inner ~860 has to fit, below 1100 ~1040.
+    const fit = () => { const w = section.clientWidth; setScale(fitScale(section, el, w < 600 ? 860 : w < 1100 ? 1040 : REACH_W, H)) }
     const ro = new ResizeObserver(fit)
     ro.observe(section)
     window.addEventListener('resize', fit)

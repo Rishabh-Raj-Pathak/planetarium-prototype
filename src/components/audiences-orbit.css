@@ -137,3 +137,8 @@ button.ao-body { cursor: pointer; }
   }
 }
 @keyframes ao-arrive { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+
+/* tall screens (1080, 1440): the section fills one screen and its content sits in the middle of it, so the page
+   never ends on a short section with the faded hero showing above it */
+.au-root.is-orbit { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+.au-root.is-orbit > .au-inner { width: 100%; } /* a centred flex child would shrink to its content */
