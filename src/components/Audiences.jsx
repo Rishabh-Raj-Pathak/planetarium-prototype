@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import './audiences.css'
-import AudiencesOrbit from './AudiencesOrbit.jsx'
+import AudiencesOrbit, { AudiencesSky } from './AudiencesOrbit.jsx'
 import { AUDIENCES, PILE, still, rng } from './audiencesData.js'
 import LayoutSwitch, { useSectionLayout } from './LayoutSwitch.jsx'
 
@@ -378,7 +378,8 @@ const LAYOUTS = [
 export default function Audiences({ onAsk }) {
   const [layout, setLayout] = useSectionLayout('audiences', LAYOUTS)
   return (
-    <section className="au-root">
+    <section className={`au-root ${layout === '2' ? 'is-orbit' : ''}`}>
+      {layout === '2' && <AudiencesSky />}
       <LayoutSwitch options={LAYOUTS} value={layout} onChange={setLayout} />
       <div className="au-inner">
         <header className="au-header">

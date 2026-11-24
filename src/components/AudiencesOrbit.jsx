@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AUDIENCES, PILE, still, rng } from './audiencesData.js'
+import { startStarSky } from './homeStars.js'
 import './audiences-orbit.css'
 
 /* Layout 2, Figma 202:2 "audiences 1280: layout 2": the audiences orbit Planetarium.
@@ -7,7 +8,8 @@ import './audiences-orbit.css'
    - Inner orbit: single people, each from one of the groups. Outer rail: far, faint people for depth.
    - The plane leans a little toward the pointer. Hovering a group (or tapping it) slows the system to a stop,
      lights the group's ring, brings its people forward and opens its card; "Ask them" opens the product.
-   - Hover a person: who they are and what they said. Hover the planet: what's in orbit.
+   - Hover a person: who they are and what they said. Hover the planet: how many people Planetarium has in total
+     (the live number, askplanetarium.com/platform), not the sum of the six groups shown.
    - On first view the groups spin out from the planet. Positions are written straight to the DOM each frame
      (transform/opacity only), React only renders when what's hovered changes. */
 
@@ -27,19 +29,65 @@ const PEOPLE = [[44, 1, 0], [104, 6, 2], [164, 9, 3], [224, 3, 1], [284, 13, 4],
 })
 const FAR = [[60, 2], [118, 10], [176, 5], [300, 12], [244, 14]].map(([deg, face]) => ({ kind: 'far', deg, face, size: 32 }))
 const BODIES = [...GROUPS, ...PEOPLE, ...FAR]
-const TOTAL = AUDIENCES.reduce((s, a) => s + Number(a.count.replace(/,/g, '')), 0).toLocaleString('en-US')
+// live catalog, askplanetarium.com/platform ("19,032 audiences, 62M people"), Nov 24 2026
+const LIVE_PEOPLE = '62M'
 const LABEL = { yes: 'Yes', unsure: 'Not sure', no: 'No' }
+// the tilted outer rail reaches ~585 px either side of the centre: the system needs this much width to show whole
+const REACH_W = 1232
 
-const STARS = (() => {
-  const r = rng(23), out = []
-  let tries = 0
-  while (out.length < 72 && tries++ < 4000) {
-    const x = Math.round((r() * (W - 16)) / 2) * 2 + 8, y = Math.round((r() * (H - 16)) / 2) * 2 + 8
-    if (Math.hypot(x - CX, y - CY) < 130) continue
-    out.push({ x, y, o: [0.12, 0.2, 0.32, 0.5][Math.floor(r() * 4)], tw: r() < 0.22, d: 3 + r() * 5, dl: -r() * 8 })
+/* The section's sky: the hero's star engine (homeStars.js) on one canvas behind the whole section, edge to edge.
+   Stars drift, twinkle and lean away / light up near the pointer exactly like the hero's. Rebuilt when the section
+   changes size, paused while the section is off screen. */
+function makeStars(w, h) {
+  const r = rng(31), out = []
+  const n = Math.round(((w * h) / (1440 * 900)) * 90)
+  for (let i = 0; i < n; i++) {
+    const x = r() * w, y = r() * h, q = r()
+    const kind = q < 0.04 ? 2 : q < 0.2 ? 1 : 0
+    const o = kind === 2 ? 0.7 + r() * 0.2 : kind === 1 ? 0.36 + r() * 0.2 : 0.12 + r() * 0.18
+    out.push({ x, y, o, kind, far: kind === 0 && r() < 0.5, rgb: x < w / 2 ? '214,240,255' : '230,224,255' })
   }
   return out
-})()
+}
+export function AudiencesSky() {
+  const hostRef = useRef(null)
+  useEffect(() => {
+    const host = hostRef.current
+    const section = host?.parentElement
+    if (!host || !section) return
+    const pointer = { x: 0, y: 0, on: false }
+    let sky = null, timer = 0, visible = false, key = ''
+    const build = () => {
+      const w = section.clientWidth, h = section.clientHeight
+      if (!w || !h || `${w}x${h}` === key) return
+      key = `${w}x${h}`
+      sky?.stop()
+      sky = startStarSky(host, { stars: makeStars(w, h), w, h, pointer, still: still() })
+      sky.pause(!visible)
+    }
+    const ro = new ResizeObserver(() => { clearTimeout(timer); timer = setTimeout(build, sky ? 240 : 0) })
+    ro.observe(section)
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; sky?.pause(!visible) })
+    io.observe(section)
+    const move = (e) => {
+      if (e.pointerType === 'touch') return
+      const r = host.getBoundingClientRect()
+      pointer.x = e.clientX - r.left
+      pointer.y = e.clientY - r.top
+      pointer.on = true
+    }
+    const out = () => { pointer.on = false }
+    section.addEventListener('pointermove', move)
+    section.addEventListener('pointerleave', out)
+    return () => {
+      ro.disconnect(); io.disconnect(); clearTimeout(timer)
+      section.removeEventListener('pointermove', move)
+      section.removeEventListener('pointerleave', out)
+      sky?.stop()
+    }
+  }, [])
+  return <div ref={hostRef} className="ao-starsky" aria-hidden />
+}
 
 const ease = (t) => 1 - Math.pow(1 - t, 3)
 
@@ -52,19 +100,32 @@ export default function AudiencesOrbit({ onAsk }) {
   const [focus, setFocus] = useState(null) // { kind: 'group'|'person'|'planet', idx, pinned }
   const focusRef = useRef(null)
   focusRef.current = focus
+  // the card on screen: it outlives its focus by its exit (animation.md: exits are their own, shorter move)
+  const [shown, setShown] = useState(null) // { focus, out }
+  const shownRef = useRef(null)
+  shownRef.current = shown
+  const intentTimer = useRef(0)
   const pointer = useRef({ x: 0, y: 0, on: false }).current
   const inView = useRef(false)
   const placeRef = useRef(null)
   const leaveTimer = useRef(0)
-  // the card opens/moves in the same frame its focus changes (also when motion is reduced)
-  useLayoutEffect(() => { placeRef.current?.() }, [focus, scale])
+  useLayoutEffect(() => {
+    if (focus) { setShown({ focus, out: false }); return }
+    setShown((s) => (s ? { ...s, out: true } : s))
+    const t = setTimeout(() => setShown((s) => (s?.out ? null : s)), still() ? 0 : 160)
+    return () => clearTimeout(t)
+  }, [focus])
+  // the card opens/moves in the same frame it appears (also when motion is reduced)
+  useLayoutEffect(() => { placeRef.current?.() }, [shown, scale])
 
-  // fit the 1120x640 system to the column, never scaled up
+  // fit the whole system (outer rail included) to the section, never scaled up. Measured on the section, not the
+  // 1120 column: the rails run past the column into the section's side margins and are never cut.
   useLayoutEffect(() => {
     const el = wrapRef.current
     if (!el) return
-    const ro = new ResizeObserver(() => setScale(Math.min(1, el.clientWidth / 1080)))
-    ro.observe(el)
+    const section = el.closest('.au-root') || el
+    const ro = new ResizeObserver(() => setScale(Math.min(1, section.clientWidth / REACH_W)))
+    ro.observe(section)
     return () => ro.disconnect()
   }, [])
 
@@ -105,7 +166,7 @@ export default function AudiencesOrbit({ onAsk }) {
         node.__pos = { x, y, sz }
       })
       // the open card follows its body
-      const f = focusRef.current
+      const f = shownRef.current?.focus
       const card = cardRef.current
       if (card && f) {
         let px = CX, py = CY, half = 92
@@ -119,7 +180,8 @@ export default function AudiencesOrbit({ onAsk }) {
           cx = right ? px + half + 12 : px - half - 12 - cw
           cy = py - ch / 2
         }
-        cx = Math.min(W - cw - 8, Math.max(8, cx))
+        const m = (REACH_W - W) / 2 // the card may use the same side margins as the rails
+        cx = Math.min(W + m - cw - 8, Math.max(8 - m, cx))
         cy = Math.min(H - ch - 8, Math.max(8, cy))
         card.style.transform = `translate3d(${Math.round(cx)}px, ${Math.round(cy)}px, 0)`
       }
@@ -154,45 +216,63 @@ export default function AudiencesOrbit({ onAsk }) {
     pointer.on = e.pointerType !== 'touch'
   }
   // a short grace period lets the pointer travel from a body onto its card (to reach "Ask them")
+  // hover intent (animation.md 3): passing over a body opens nothing, resting 90 ms does; once a card is open,
+  // moving to the next body switches at once
   const enter = (kind, idx) => (e) => {
     if (e.pointerType === 'touch') return
     clearTimeout(leaveTimer.current)
-    setFocus((f) => (f?.pinned ? f : { kind, idx }))
+    clearTimeout(intentTimer.current)
+    const open = () => setFocus((f) => (f?.pinned ? f : { kind, idx }))
+    if (focusRef.current) open()
+    else intentTimer.current = setTimeout(open, 90)
   }
   const leave = () => {
+    clearTimeout(intentTimer.current)
     clearTimeout(leaveTimer.current)
     leaveTimer.current = setTimeout(() => setFocus((f) => (f?.pinned ? f : null)), 220)
   }
-  useEffect(() => () => clearTimeout(leaveTimer.current), [])
+  useEffect(() => () => { clearTimeout(leaveTimer.current); clearTimeout(intentTimer.current) }, [])
   const tap = (kind, idx) => (e) => { e.stopPropagation(); setFocus((f) => (f?.pinned && f.kind === kind && f.idx === idx ? null : { kind, idx, pinned: true })) }
 
   const fb = focus && focus.kind !== 'planet' ? BODIES[focus.idx] : null
   const focusGroup = fb?.kind === 'group' ? fb.i : fb?.kind === 'person' ? fb.gi : null
 
+  const cf = shown?.focus
   const card = useMemo(() => {
-    if (!focus) return null
-    if (focus.kind === 'planet') {
+    if (!cf) return null
+    if (cf.kind === 'planet') {
       return (
         <div className="ao-card ao-card-planet">
-          <span className="ao-name">In orbit right now</span>
-          <span className="ao-count"><span>{AUDIENCES.length} audiences</span> <span className="ao-muted">{TOTAL} people</span></span>
+          <span className="ao-total">{LIVE_PEOPLE}</span>
+          <span className="ao-muted">people</span>
         </div>
       )
     }
-    const b = BODIES[focus.idx]
+    const b = BODIES[cf.idx]
     if (b.kind === 'group') {
       const a = b.a
       return (
-        <div className="ao-card">
-          <span className="ao-who">
+        <div className="ao-card ao-card-group">
+          <span className="ao-who ao-step">
             <span className="ao-name">{a.name}</span>
-            <span className="ao-count"><span>{a.count}</span> <span className="ao-muted">people</span></span>
+            <span className="ao-count">
+              <span className="ao-pile" aria-hidden>
+                {PILE[a.id].map((n) => <img key={n} alt="" src={`/home/people/p${n}.webp`} />)}
+              </span>
+              <span>{a.count}</span>
+              <span className="ao-muted">people</span>
+            </span>
           </span>
-          <span className="ao-said">
+          <span className="ao-said ao-step">
             <span className="ao-q">{a.question}</span>
+            <span className="ao-split" aria-hidden>
+              <i className="ao-seg ao-seg-yes" style={{ flexGrow: a.split[0] }} />
+              <i className="ao-seg ao-seg-unsure" style={{ flexGrow: a.split[1] }} />
+              <i className="ao-seg ao-seg-no" style={{ flexGrow: a.split[2] }} />
+            </span>
             <span className="ao-a"><span className="ao-yes">{a.split[0]}%</span> <span>said yes</span></span>
           </span>
-          <button type="button" className="ao-ask" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
+          <button type="button" className="ao-ask ao-step" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
             <span>Ask them</span>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="#fff" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
@@ -213,7 +293,7 @@ export default function AudiencesOrbit({ onAsk }) {
       )
     }
     return null
-  }, [focus, onAsk])
+  }, [cf, onAsk])
 
   return (
     <div
@@ -225,12 +305,6 @@ export default function AudiencesOrbit({ onAsk }) {
       onClick={() => setFocus(null)}
     >
       <div className="ao-system" style={{ transform: `scale(${scale})` }}>
-        <div className="ao-sky" aria-hidden>
-          {STARS.map((s, i) => (
-            <i key={i} className={s.tw ? 'is-tw' : ''} style={{ left: s.x, top: s.y, opacity: s.tw ? undefined : s.o, animationDuration: `${s.d}s`, animationDelay: `${s.dl}s` }} />
-          ))}
-        </div>
-
         <svg className="ao-rings" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden>
           <defs>
             <linearGradient id="ao-rail" x1="0" y1="0" x2="0" y2="1">
@@ -250,7 +324,7 @@ export default function AudiencesOrbit({ onAsk }) {
         <button
           type="button"
           className={`ao-planet ${focus?.kind === 'planet' ? 'is-hover' : ''}`}
-          aria-label={`Planetarium: ${AUDIENCES.length} audiences, ${TOTAL} people`}
+          aria-label={`Planetarium: ${LIVE_PEOPLE} people`}
           onPointerEnter={enter('planet', -1)}
           onPointerLeave={leave}
           onClick={tap('planet', -1)}
@@ -291,7 +365,7 @@ export default function AudiencesOrbit({ onAsk }) {
         })}
 
         {card && (
-          <div ref={cardRef} className="ao-card-pos" key={`${focus.kind}-${focus.idx}`} onClick={(e) => e.stopPropagation()} onPointerEnter={() => clearTimeout(leaveTimer.current)} onPointerLeave={leave}>
+          <div ref={cardRef} className={`ao-card-pos ${shown.out ? 'is-out' : ''}`} key={`${cf.kind}-${cf.idx}`} onClick={(e) => e.stopPropagation()} onPointerEnter={() => clearTimeout(leaveTimer.current)} onPointerLeave={leave}>
             {card}
           </div>
         )}

@@ -182,10 +182,10 @@ export function startStarSky(host, { stars, w, h, pointer, still = false }) {
     }
   }
 
-  let raf = 0, last = 0, stopped = false
+  let raf = 0, last = 0, stopped = false, paused = false
   const tick = (now) => {
     raf = 0
-    if (stopped || document.hidden) return
+    if (stopped || paused || document.hidden) return
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60
     last = now
     clock += dt
@@ -221,7 +221,7 @@ export function startStarSky(host, { stars, w, h, pointer, still = false }) {
     raf = requestAnimationFrame(tick)
   }
   const onVis = () => {
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0 } else if (!raf && !stopped) { last = 0; raf = requestAnimationFrame(tick) }
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0 } else if (!raf && !stopped && !paused) { last = 0; raf = requestAnimationFrame(tick) }
   }
 
   draw()
@@ -230,6 +230,12 @@ export function startStarSky(host, { stars, w, h, pointer, still = false }) {
     document.addEventListener('visibilitychange', onVis)
   }
   return {
+    // off screen: stop the loop (the canvas keeps its last frame); back on screen: carry on from where it was
+    pause: (v) => {
+      if (still || stopped || paused === !!v) return
+      paused = !!v
+      if (paused) { cancelAnimationFrame(raf); raf = 0 } else if (!raf && !document.hidden) { last = 0; raf = requestAnimationFrame(tick) }
+    },
     stop: () => {
       stopped = true
       cancelAnimationFrame(raf)
