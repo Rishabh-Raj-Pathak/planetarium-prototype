@@ -42,10 +42,11 @@ button.ao-body { cursor: pointer; }
 .ao-root.has-focus .ao-body:not(.is-kin):not(.ao-far) .ao-bezel { opacity: 0.32; }
 
 /* a group: three of its people in a triangle (88 bezel, 36 faces) */
-.ao-f { position: absolute; width: 36px; height: 36px; border-radius: 50%; box-shadow: 0 0 0 2px #1a1a1d; }
-.ao-f0 { left: 26px; top: 6px; }
-.ao-f1 { left: 8px; top: 38px; }
-.ao-f2 { left: 44px; top: 38px; }
+/* three 30px faces packed inside the 80px ring: 4px between faces, ~4px clear of the ring, never overlapping */
+.ao-f { position: absolute; width: 30px; height: 30px; border-radius: 50%; }
+.ao-f0 { left: 29px; top: 12px; }
+.ao-f1 { left: 12px; top: 42px; }
+.ao-f2 { left: 46px; top: 42px; }
 .ao-solo { position: absolute; left: 4px; top: 4px; width: 44px; height: 44px; border-radius: 50%; }
 
 /* Cards, Figma 202:157 (regrouped Nov 24). Group card = three groups, 16 apart, each tight inside:
