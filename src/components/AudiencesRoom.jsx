@@ -383,7 +383,7 @@ export default function AudiencesRoom({ onAsk }) {
           <button type="button" className="ar-cta" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
             <span>Ask them</span>
             <span className="ar-cta-arrow" aria-hidden>
-              <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#0E0E0E" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
+              <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff" fillOpacity="0.08" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
             </span>
           </button>
           <div className="ar-links">
