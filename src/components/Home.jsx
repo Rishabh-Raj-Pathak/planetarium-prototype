@@ -271,15 +271,28 @@ export default function Home({ onSignIn }) {
     return () => { root.removeEventListener('pointermove', onMove); root.removeEventListener('pointerleave', onLeave) }
   }, [pointer])
 
-  // focus light around the box border (homeAura.js). The page focuses the box itself on load, so the light waits
-  // for the person: a click into the box, or their first key. Built then, released after it fades.
+  // edge light inside the box (homeAura.js, Figma `edge light` in 229:2). Always running, very quiet; it lifts
+  // (.is-lit) once the person engages: a click into the box or their first key. The page focuses the box on load,
+  // so focus alone doesn't count. Rebuilt when the box changes size (phones grow it with the question).
   const [engaged, setEngaged] = useState(false)
   useEffect(() => { if (!focused) setEngaged(false) }, [focused])
+  const auraRimRef = useRef(null)
+  const auraKey = L ? (phone ? "phone" : "desk") : "" // the box only exists once the layout is measured
   useEffect(() => {
-    if (!engaged || !auraRef.current) return
-    const aura = startAura(auraRef.current, { still: still() })
-    return () => aura.stop()
-  }, [engaged])
+    const box = boxRef.current
+    if (!box || !auraRef.current) return
+    let aura = startAura(auraRef.current, auraRimRef.current, { still: still() })
+    let size = `${box.offsetWidth}x${box.offsetHeight}`, t = 0
+    const ro = new ResizeObserver(() => {
+      const next = `${box.offsetWidth}x${box.offsetHeight}`
+      if (next === size) return
+      size = next
+      clearTimeout(t)
+      t = setTimeout(() => { aura.stop(); setTimeout(() => { aura = startAura(auraRef.current, auraRimRef.current, { still: still() }) }, 380) }, 200)
+    })
+    ro.observe(box)
+    return () => { ro.disconnect(); clearTimeout(t); aura.stop() }
+  }, [auraKey])
 
   // typing: erase 16 ms a character, pause 140 ms, type 30 ms ±22 ms (animation.md §3). Interruptible.
   const typeTo = useCallback(async (target, { delay = 0 } = {}) => {
@@ -455,8 +468,7 @@ export default function Home({ onSignIn }) {
   )
 
   const box = (
-    <div ref={boxRef} className={`hm-box ${focused ? 'is-focus' : ''} ${sending ? 'is-sending' : ''}`} onPointerDown={() => setEngaged(true)}>
-      <div ref={auraRef} className="hm-aura" aria-hidden />
+    <div ref={boxRef} className={`hm-box ${focused ? 'is-focus' : ''} ${engaged ? 'is-lit' : ''} ${sending ? 'is-sending' : ''}`} onPointerDown={() => setEngaged(true)}>
       <div className="hm-input" onPointerDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); inputRef.current?.focus() } }}>
         <textarea
           ref={inputRef}
@@ -528,6 +540,9 @@ export default function Home({ onSignIn }) {
           <img alt="" src="/home/icons/chevron.svg" />
         </span>
       </button>
+      {/* edge light: last, so it lies over the audience bar too (Figma `edge light` sits on top of the box) */}
+      <div ref={auraRef} className="hm-aura" aria-hidden />
+      <div ref={auraRimRef} className="hm-aura-rim" aria-hidden />
     </div>
   )
 

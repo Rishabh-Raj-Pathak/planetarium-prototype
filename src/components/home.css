@@ -10,10 +10,14 @@
 
 /* ---- test sources 92:25 ---- */
 .hm-source { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 48px; background: none; border: 0; padding: 0; cursor: pointer; }
-.hm-node { position: relative; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 24px; border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 8px 12px rgba(0,0,0,0.4); transition: border-color var(--hm-hover); }
-.hm-node img { width: 20px; height: 20px; }
-.hm-node-cyan { background: linear-gradient(180deg, rgba(46,200,255,0.1) 0%, rgba(46,200,255,0) 60%), #17171a; }
-.hm-node-violet { background: linear-gradient(180deg, rgba(178,45,255,0.1) 0%, rgba(178,45,255,0) 60%), #17171a; }
+.hm-node { position: relative; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; box-sizing: border-box; border-radius: 24px; border: 1px solid rgba(255,255,255,0.12); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 4px rgba(0,0,0,0.6), 0 14px 32px rgba(0,0,0,0.8); transition: border-color var(--hm-hover); }
+/* inner ring around the icon (Figma `inner ring`): dark well, tint .04 at the top to .28 at the bottom */
+.hm-node::before, .hm-node::after { content: ''; position: absolute; left: 5px; top: 5px; width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; pointer-events: none; }
+.hm-node::before { background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0)); }
+.hm-node::after { padding: 1px; background: linear-gradient(180deg, rgba(var(--hm-tint),0.04), rgba(var(--hm-tint),0.28)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.hm-node img { position: relative; width: 20px; height: 20px; }
+.hm-node-cyan { --hm-tint: 46,200,255; background: linear-gradient(180deg, rgba(46,200,255,0.1) 0%, rgba(46,200,255,0) 60%), linear-gradient(180deg, #1e1e22, #111113); }
+.hm-node-violet { --hm-tint: 178,45,255; background: linear-gradient(180deg, rgba(178,45,255,0.1) 0%, rgba(178,45,255,0) 60%), linear-gradient(180deg, #1e1e22, #111113); }
 .hm-source-label { font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; transition: color var(--hm-hover); }
 @media (hover: hover) { .hm-source:hover .hm-node { border-color: rgba(255,255,255,0.28); } .hm-source:hover .hm-source-label { color: #fff; } }
 .hm-source.is-on .hm-node { border-color: rgba(255,255,255,0.32); }
@@ -31,7 +35,7 @@
 
 /* ---- nav 145:1697 (product panel recipe: dark base + top sheen, lit bottom stroke, aurora edge light) ----
    Figma's 12px backdrop blur is left out: the motion guard bans live blurs, and the nav sits on still sky. */
-.hm-nav { position: absolute; left: 160px; top: 16px; width: 1120px; height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 24px; border-radius: 28px; border: 1px solid transparent; background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 60%), rgba(17,17,20,0.72); box-shadow: 0 8px 24px rgba(0,0,0,0.32); }
+.hm-nav { position: absolute; left: 160px; top: 16px; width: 1120px; height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 24px; border-radius: 28px; border: 1px solid transparent; background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 60%), rgba(17,17,20,0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 8px rgba(0,0,0,0.4), 0 24px 48px rgba(0,0,0,0.6); }
 .hm-nav::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 50%, rgba(124,131,255,0.28) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 /* nav atmosphere 148:20: all three layers share Figma's wash-fade mask (clear above 30%, full at the bottom edge) */
 .hm-nav-atmos { position: absolute; inset: -1px; border-radius: 28px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 30%, #000 100%); mask-image: linear-gradient(180deg, transparent 30%, #000 100%); }
@@ -48,7 +52,7 @@
 .hm-nav-right { position: relative; display: flex; align-items: center; gap: 20px; }
 .hm-signin { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.85); transition: color var(--hm-hover); }
 /* Book a demo 145:1712 = the product primary CTA (2468:33055) */
-.hm-demo { position: relative; isolation: isolate; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; padding: 6px 14px; border-radius: 16px; border: 1.5px solid rgba(127,224,255,0.9); background: linear-gradient(181.47deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%); box-shadow: 0 0 1px #000, 0 4px 4px rgba(0,0,0,0.4), inset 0 8px 14px rgba(29,159,214,0.5), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 2px 6px rgba(255,255,255,0.55); }
+.hm-demo { position: relative; isolation: isolate; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; padding: 6px 14px; border-radius: 16px; border: 1.5px solid rgba(127,224,255,0.9); background: linear-gradient(181.47deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%); box-shadow: 0 0 1px #000, 0 4px 4px rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.45), inset 0 8px 14px rgba(29,159,214,0.5), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 2px 6px rgba(255,255,255,0.55); }
 .hm-demo::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(80% 100% at 50% 0%, rgba(255,255,255,0.16), rgba(255,255,255,0)); opacity: 0; transition: opacity var(--hm-hover); pointer-events: none; }
 @media (hover: hover) { .hm-demo:hover::after { opacity: 1; } }
 .hm-rim-catch { position: absolute; left: calc(50% - 201px); top: -1px; width: 400px; height: 1px; filter: blur(0.5px); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.4) 50%, rgba(255,255,255,0)); pointer-events: none; }
@@ -59,12 +63,12 @@
 
 /* ---- hero ctn 77:930 ---- */
 .hm-hero { position: absolute; left: 240px; top: 136px; width: 960px; display: flex; flex-direction: column; align-items: center; }
-.hm-pill { position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 10px; height: 32px; box-sizing: border-box; padding: 4px 12px 4px 4px; border-radius: 999px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); font: inherit; font-size: 14px; line-height: 20px; color: #fff; white-space: nowrap; cursor: pointer; transition: border-color var(--hm-hover), background-color var(--hm-hover); }
+.hm-pill { position: relative; overflow: hidden; isolation: isolate; display: flex; align-items: center; gap: 10px; height: 32px; box-sizing: border-box; padding: 4px 12px 4px 4px; border-radius: 999px; background: linear-gradient(180deg, rgba(28,28,32,0.92), rgba(19,19,21,0.92)); border: 1px solid rgba(255,255,255,0.08); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 2px 4px rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.45); font: inherit; font-size: 14px; line-height: 20px; color: #fff; white-space: nowrap; cursor: pointer; transition: border-color var(--hm-hover), background-color var(--hm-hover); }
 .hm-pill-more { display: flex; align-items: center; gap: 4px; }
 .hm-offer, .hm-credits { display: flex; align-items: center; gap: 4px; }
 .hm-credits img { width: 14px; height: 14px; flex: none; }
 .hm-credits-n { color: #fff; }
-.hm-pill-tag { padding: 2px 10px; border-radius: 999px; background: rgba(255,255,255,0.08); font-weight: 500; transition: background-color var(--hm-hover); }
+.hm-pill-tag { padding: 2px 10px; border-radius: 999px; background: linear-gradient(180deg, #2a2a2f, #1c1c20); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 1px 2px rgba(0,0,0,0.5); font-weight: 500; transition: background-color var(--hm-hover); }
 .hm-offer-text { color: #9e9e9e; transition: color var(--hm-hover); }
 .hm-pill-arrow { width: 12px; height: 12px; flex: none; rotate: -90deg; transition: translate var(--hm-hover); }
 /* hover (animation.md §1.13, §3): an instant small answer (a sheen crossing once), then the quiet chrome change */
@@ -83,26 +87,27 @@
 .hm-subhead { margin: 16px 0 0; width: 600px; font-size: 18px; line-height: 28px; color: #9e9e9e; text-align: center; }
 
 /* prompt box 77:949 */
-.hm-box { position: relative; margin-top: 56px; width: 720px; display: flex; flex-direction: column; border-radius: 20px; border: 1px solid rgba(255,255,255,0.16); box-shadow: 0 24px 64px rgba(108,115,222,0.14), 0 56px 56px rgba(0,0,0,0.28), 0 16px 32px rgba(0,0,0,0.36); }
-.hm-box::before { content: ''; position: absolute; inset: 0; border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%), rgba(18,18,18,0.88); pointer-events: none; }
-.hm-box::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08); pointer-events: none; }
+.hm-box { position: relative; margin-top: 56px; width: 720px; display: flex; flex-direction: column; border-radius: 20px; border: 1px solid transparent; box-shadow: 0 4px 8px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.6), 0 24px 64px -16px rgba(108,115,222,0.1); }
+.hm-box::before { content: ''; position: absolute; inset: 0; border-radius: 20px; background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%), rgba(20,20,23,0.92); box-shadow: inset 0 1px 0 rgba(255,255,255,0.1); pointer-events: none; }
+/* hairline (Figma 229:461): white .16 at the top, .06 through the middle, .10 at the bottom; neutral, the edge light carries the colour */
+.hm-box::after { content: ''; position: absolute; inset: -1px; border-radius: 21px; padding: 1px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06) 55%, rgba(255,255,255,0.1)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; transition: opacity var(--hm-hover); }
 .hm-input { position: relative; display: flex; flex-direction: column; gap: 32px; padding: 20px 16px 16px 20px; }
 .hm-input textarea { display: block; width: 100%; height: 24px; resize: none; border: 0; outline: 0; padding: 0; margin: 0; background: transparent; font: inherit; font-size: 16px; line-height: 24px; color: #fff; caret-color: #aaa2ff; overflow: hidden; white-space: nowrap; }
 .hm-input textarea::placeholder { color: #9e9e9e; }
 .hm-actions { display: flex; align-items: center; justify-content: space-between; height: 32px; }
 .hm-tools { display: flex; align-items: center; gap: 8px; }
-.hm-attach { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; box-sizing: border-box; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08); background: transparent; cursor: pointer; }
+.hm-attach { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; box-sizing: border-box; border-radius: 999px; border: 1px solid rgba(255,255,255,0.07); background: linear-gradient(180deg, #222226, #161618); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 4px rgba(0,0,0,0.5), 0 6px 12px rgba(0,0,0,0.3); cursor: pointer; }
 .hm-attach img { width: 14px; height: 14px; }
 .hm-attach.is-on { border-color: rgba(255,255,255,0.32); }
-.hm-type { display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08); background: transparent; cursor: pointer; font: inherit; font-size: 13px; line-height: 20px; color: #fff; }
+.hm-type { display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.07); background: linear-gradient(180deg, #222226, #161618); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 4px rgba(0,0,0,0.5), 0 6px 12px rgba(0,0,0,0.3); cursor: pointer; font: inherit; font-size: 13px; line-height: 20px; color: #fff; }
 .hm-type img { width: 12px; height: 12px; }
 .hm-menu { position: absolute; z-index: 10; transform-origin: 0 0; }
 .hm-send-group { display: flex; align-items: center; gap: 12px; font-size: 13px; line-height: 20px; }
-.hm-send { display: flex; align-items: center; justify-content: center; width: 44px; height: 32px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid rgba(127,224,255,0.9); background: linear-gradient(183.8deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%); box-shadow: 0 6px 20px rgba(1,96,222,0.45), 0 4px 8px rgba(0,0,0,0.4), inset 0 8px 14px rgba(29,159,214,0.5), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 2px 6px rgba(255,255,255,0.55); cursor: pointer; }
+.hm-send { display: flex; align-items: center; justify-content: center; width: 44px; height: 32px; box-sizing: border-box; border-radius: 999px; border: 1.5px solid rgba(127,224,255,0.9); background: linear-gradient(183.8deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%); box-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 8px 16px rgba(0,0,0,0.45), 0 6px 20px rgba(1,96,222,0.3), inset 0 8px 14px rgba(29,159,214,0.5), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 2px 6px rgba(255,255,255,0.55); cursor: pointer; }
 .hm-send img { width: 16px; height: 16px; position: relative; }
 
 /* audience bar 77:969 */
-.hm-audience { position: relative; display: flex; align-items: center; justify-content: space-between; height: 44px; box-sizing: border-box; padding: 0 16px; width: 100%; border: 0; border-top: 1px solid rgba(255,255,255,0.06); border-radius: 0 0 20px 20px; background: rgba(10,10,10,0.55); cursor: pointer; font: inherit; text-align: left; }
+.hm-audience { position: relative; display: flex; align-items: center; justify-content: space-between; height: 44px; box-sizing: border-box; padding: 0 16px; width: 100%; border: 0; border-top: 1px solid rgba(255,255,255,0.06); border-radius: 0 0 20px 20px; background: rgba(10,10,12,0.6); cursor: pointer; font: inherit; text-align: left; }
 .hm-aud-left { display: flex; align-items: center; gap: 10px; }
 .hm-faces { position: relative; width: 72px; height: 24px; flex: none; }
 /* each face sits in a 28 slot (24 face + 2 ring); new arrivals slide in at the front, from under the pile */
@@ -139,11 +144,14 @@
 .hm-edge-line { position: absolute; left: -110px; top: -0.5px; width: 220px; height: 1px; background: linear-gradient(90deg, rgba(160,210,255,0), rgba(225,238,255,0.9) 50%, rgba(160,210,255,0)); }
 .hm-edge-bloom { position: absolute; left: -100px; top: 0; width: 200px; height: 18px; background: radial-gradient(50% 100% at 50% 0, rgba(150,190,255,0.32), rgba(120,170,255,0.1) 50%, rgba(120,170,255,0)); }
 
-/* focus light (homeAura.js): soft lights riding the border, behind the box so only the edge and outside glow */
+/* edge light (homeAura.js, Figma `edge light`): the light is INSIDE the box. .hm-aura = soft glow clipped by the
+   box radius, so it only reaches ~30px in from the edge; .hm-aura-rim = the same lights through a 1px ring, the
+   glass catching them. Quiet by default (.55), full once the person is typing (.is-lit). */
 .hm-box { isolation: isolate; }
-.hm-aura { position: absolute; inset: -1px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity 260ms cubic-bezier(0.4, 0, 1, 1); }
-.hm-aura.is-on { opacity: 1; transition: opacity 520ms cubic-bezier(0.22, 1, 0.36, 1); }
-.hm-aura::before { content: ''; position: absolute; inset: 0; border-radius: 21px; box-shadow: 0 0 0 1px rgba(150,190,255,0.10), 0 0 28px rgba(94,140,255,0.08); }
+.hm-aura, .hm-aura-rim { position: absolute; inset: -1px; border-radius: 21px; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 260ms cubic-bezier(0.4, 0, 1, 1); }
+.hm-aura-rim { padding: 1px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.hm-aura.is-on, .hm-aura-rim.is-on { opacity: 0.55; transition: opacity 1200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.hm-box.is-lit .hm-aura.is-on, .hm-box.is-lit .hm-aura-rim.is-on { opacity: 1; transition-duration: 520ms; }
 .hm-aura-light { position: absolute; left: 0; top: 0; translate: -50% -50%; border-radius: 50%; will-change: transform; }
 
 /* the light under the box breathes, slowly */
@@ -152,7 +160,8 @@
 
 /* ---- prompt box: small answers ---- */
 .hm-box, .hm-bezel::before { transition: border-color var(--hm-hover), opacity var(--hm-hover); }
-.hm-box.is-focus { border-color: rgba(255,255,255,0.24); }
+.hm-box::after { opacity: 1; }
+.hm-box.is-focus::after { opacity: 1; background: linear-gradient(180deg, rgba(255,255,255,0.24), rgba(255,255,255,0.08) 55%, rgba(255,255,255,0.14)); }
 .hm-bezel { transition: background-color var(--hm-hover); }
 .hm-bezel.is-focus { background: rgba(255,255,255,0.04); }
 .hm-type img { transition: transform 360ms var(--ease-out); }
@@ -170,7 +179,7 @@
 .hm-node img { transition: opacity var(--hm-hover); }
 .hm-source:active .hm-node { transform: scale(0.96); }
 .hm-node { transition: border-color var(--hm-hover), transform 180ms var(--ease-ui), background-color var(--hm-hover); }
-.hm-box.is-sending { border-color: rgba(127,224,255,0.4); }
+.hm-box.is-sending::after { background: linear-gradient(180deg, rgba(127,224,255,0.4), rgba(127,224,255,0.16) 55%, rgba(127,224,255,0.3)); }
 
 @media (prefers-reduced-motion: reduce) {
   .hm-live, .hm-entry, .hm-swap, .hm-faces img.is-new { animation: none; }
