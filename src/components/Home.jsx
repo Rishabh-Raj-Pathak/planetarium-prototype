@@ -612,7 +612,7 @@ export default function Home({ onSignIn }) {
           {/* once the page scrolls, the first screen's bottom edge fades into the next section (no hard cut
               through the streams); unscrolled, the first screen looks exactly like Figma */}
           {L && <div ref={seamRef} className="hm-seam" style={{ top: L.pageH - 240 }} aria-hidden />}
-          {L && <div className="hm-below" style={{ top: L.pageH }}><Audiences /></div>}
+          {L && <div className="hm-below" style={{ top: L.pageH }}><Audiences onAsk={onSignIn} /></div>}
         </>
       )}
 
@@ -633,7 +633,7 @@ export default function Home({ onSignIn }) {
           {typeMenu}
         </div>
       )}
-      {phone && <Audiences />}
+      {phone && <Audiences onAsk={onSignIn} />}
     </div>
   )
 }
