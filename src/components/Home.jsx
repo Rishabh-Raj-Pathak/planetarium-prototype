@@ -6,6 +6,7 @@ import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
 import { startAura } from './homeAura.js'
 import { startStarSky } from './homeStars.js'
+import { startSmoothScroll } from './smoothScroll.js'
 import './home.css'
 
 /* Landing page: Figma "hero exploration 6" (Planetarium - Website INTERNAL, 4niVRUV3fHhFLSLKdkE3Nt, node 77:643).
@@ -254,6 +255,9 @@ export default function Home({ onSignIn }) {
           ax: w / 2, ay, sx: Math.max(w / W, s), sy: Math.max(s, (h - ay) / 352), yTop: y0, kTop: s,
           left: -x0 / s, right: W + x0 / s, // the screen edges in frame coords (floor traces run to them)
           navWide: view >= 1600, // 1920 frame: nav 1280 wide
+          // Nov 24 (Rishabh: the hero -> orbit drop felt rushed): a little more room between the hero and the
+          // orbit (a third of a screen), so the question's fall down the column gets its own stretch of scroll
+          gap: still() ? 0 : Math.round(0.35 * h),
           extras: view >= 1680, // 1920 frame: Copy, Concept, Backlash risk, Spread join the test sources
         })
       } else {
@@ -307,6 +311,14 @@ export default function Home({ onSignIn }) {
     root.addEventListener('scroll', on, { passive: true })
     on()
     return () => root.removeEventListener('scroll', on)
+  }, [L?.mode])
+
+  // Calm scrolling on desktop (smoothScroll.js): the wheel moves a target the page follows with eased speed and a top
+  // speed, so a hard flick still plays every state of the drop instead of jumping to the next section
+  useEffect(() => {
+    const root = wrapRef.current
+    if (!root || L?.mode !== 'desk') return
+    return startSmoothScroll(root, { still: still() })
   }, [L?.mode])
 
   // Hero -> audiences orbit: the question drops into Planetarium (heroDrop.js). Rebuilt when the layout, the
@@ -791,7 +803,7 @@ export default function Home({ onSignIn }) {
           {/* once the page scrolls, the first screen's bottom edge fades into the next section (no hard cut
               through the streams); unscrolled, the first screen looks exactly like Figma */}
           {L && <div ref={seamRef} className="hm-seam" style={{ top: L.pageH - 320 }} aria-hidden />}
-          {L && <div className="hm-below" style={{ top: L.pageH }}><Audiences onAsk={onSignIn} /></div>}
+          {L && <div className="hm-below" style={{ top: L.pageH + (L.gap || 0) }}><Audiences onAsk={onSignIn} /></div>}
         </>
       )}
 

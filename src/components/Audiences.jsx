@@ -4,7 +4,7 @@ import AudiencesOrbit, { AudiencesSky } from './AudiencesOrbit.jsx'
 import AudiencesRoom from './AudiencesRoom.jsx'
 import { AUDIENCES, PILE, still, rng } from './audiencesData.js'
 import { Mark, AskCta } from './AudiencesRoom.jsx'
-import LayoutSwitch, { useSectionLayout } from './LayoutSwitch.jsx'
+// import LayoutSwitch, { useSectionLayout } from './LayoutSwitch.jsx' // the layout switch is hidden (Nov 24), see Audiences()
 
 /* "Ask the people you're building for", the section under the hero. Figma 185:2 (audiences 1280).
    The picker (left) is the describe input + the six live audiences; the stage (right) is a small sky where
@@ -419,17 +419,21 @@ function AudiencesPicker({ onAsk }) {
    Layout 1 = orbit, audiences orbiting Planetarium (Figma 202:2 "audiences 1280: layout 1"), the default.
    Layout 2 = room, your question and the room answers (Figma 209:2 "audiences 1280: layout 2").
    Layout 3 = picker, pick or describe then ask (Figma 185:2 "audiences 1280: layout 3"). */
+// eslint-disable-next-line no-unused-vars -- kept for the hidden layout switch (see Audiences below)
 const LAYOUTS = [
   { id: 'orbit', label: 'Layout 1', hint: 'Audiences in orbit' },
   { id: 'room', label: 'Layout 2', hint: 'Your question, the room answers' },
   { id: 'picker', label: 'Layout 3', hint: 'Pick or describe, then ask' },
 ]
 export default function Audiences({ onAsk }) {
-  const [layout, setLayout] = useSectionLayout('audiences-v2', LAYOUTS) // v2 key (Nov 24): everyone lands on layout 1 again
+  // Nov 24 (Rishabh): the reviewers' layout switch is hidden, everyone sees layout 1 (the orbit). Layouts 2 and 3 stay
+  // in the code; to bring the switch back, restore these two lines and the <LayoutSwitch> below.
+  // const [layout, setLayout] = useSectionLayout('audiences-v2', LAYOUTS) // v2 key (Nov 24): everyone lands on layout 1 again
+  const layout = 'orbit' // (a layout picked earlier in this browser is ignored while the switch is hidden)
   return (
     <section className={`au-root ${layout === 'orbit' ? 'is-orbit' : ''} ${layout === 'room' ? 'is-room' : ''}`}>
       {(layout === 'orbit' || layout === 'room') && <AudiencesSky />}
-      <LayoutSwitch options={LAYOUTS} value={layout} onChange={setLayout} />
+      {/* <LayoutSwitch options={LAYOUTS} value={layout} onChange={setLayout} /> */}
       <div className="au-inner">
         <header className="au-header">
           <h2 className="au-heading">Ask the people you’re building for</h2>

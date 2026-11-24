@@ -500,7 +500,7 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
   // A canvas costs its full area every frame, so it never stays big for nothing.)
   const top = gathers ? 0 : Math.floor(g.ay)
   const baseTop = Math.floor(g.ay)
-  const W = Math.ceil(g.w), H = gathers ? Math.ceil(pageH + 0.4 * g.h) : Math.max(1, Math.ceil(pageH - top))
+  const W = Math.ceil(g.w), H = gathers ? Math.ceil(pageH + 0.4 * g.h + 0.5 * (g.gap || 0)) : Math.max(1, Math.ceil(pageH - top))
   const restTop = Math.floor(g.ay) - 4, restH = Math.ceil(pageH + 0.12 * g.h) - restTop
   const k = g.size
   const kk = Math.max(0.85, k)
@@ -746,7 +746,7 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
     x.fillRect(0, 0, 64, 128)
     return c
   })()
-  let baseOp = 1, lightOp = 1
+  let baseOp = 1, lightOp = 1, restAt = 0
   const setOp = (el, v, was) => {
     if (Math.abs(v - was) < 0.002 && !(v !== was && (v === 0 || v === 1))) return was
     el.style.opacity = v === 1 ? '' : v.toFixed(3)
@@ -929,7 +929,14 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
       s.t += dt
       if (s.t >= s.period) { s.t -= s.period; reroll(s, false) }
     }
-    if (readDrop()) { if (gathers) fit(gNow > 0 || relNow > 0); reshape() }
+    if (readDrop()) { if (gathers && (gNow > 0 || relNow > 0)) fit(true); reshape() }
+    // it grows the moment the drop starts and only goes back to the small band once the page has rested at the top
+    // for a moment, so scrubbing around the top never reallocates it over and over
+    if (gathers && cTop === 0) {
+      if (gNow > 0 || relNow > 0) restAt = 0
+      else if (!restAt) restAt = now
+      else if (now - restAt > 1200) { fit(false); restAt = 0 }
+    }
     baseOp = setOp(baseEl, 1 - smooth(0, 0.12, gNow), baseOp)
     lightOp = setOp(lightEl, 1 - smooth(0.3, 1, relNow), lightOp)
     dtNow = dt

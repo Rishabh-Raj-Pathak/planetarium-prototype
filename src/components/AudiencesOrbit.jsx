@@ -165,6 +165,16 @@ export default function AudiencesOrbit({ onAsk }) {
     return () => { ro.disconnect(); window.removeEventListener('resize', fit) }
   }, [])
 
+  // decode every face up front, at idle, so none of them decodes in the frame the orbit first opens (a hitch there
+  // lands right on the planet taking the question in)
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const run = () => el.querySelectorAll('img').forEach((img) => { img.decode?.().catch(() => {}) })
+    const id = window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 2000 }) : setTimeout(run, 600)
+    return () => { if (window.cancelIdleCallback) window.cancelIdleCallback(id); else clearTimeout(id) }
+  }, [])
+
   // the orbit clock
   useEffect(() => {
     const el = wrapRef.current
@@ -180,6 +190,10 @@ export default function AudiencesOrbit({ onAsk }) {
     // Without the drop (other browsers' fallback, reduced motion) it opens as the section scrolls in, or on time.
     const scroller = reduced ? null : el.closest('.hm-root')
     let open = scroller ? 0 : 1
+    // what's shown follows the scroll on its own soft clock (Nov 24, Rishabh: nothing rushed, no state skipped): the
+    // ripple, the rails and the groups always play out over at least ~0.7 s, however fast the page arrives
+    let shown = null
+    const OPEN_TAU = 0.22, OPEN_RATE = 1.4 // s, and at most this much of the opening per second
     const readOpen = () => {
       const d = scroller.dataset
       if (d.dropOpenStart) {
@@ -189,9 +203,11 @@ export default function AudiencesOrbit({ onAsk }) {
         const r = el.getBoundingClientRect(), vh = window.innerHeight
         open = Math.min(1, Math.max(0, (vh * 0.94 - r.top) / (vh * 0.58)))
       }
+      if (shown === null) shown = open // a page that loads part-way down starts where it is
       if (!raf && !reduced) { last = performance.now(); raf = requestAnimationFrame(frame) }
     }
     if (scroller) { scroller.addEventListener('scroll', readOpen, { passive: true }); readOpen() }
+    else shown = open
     const io = new IntersectionObserver(([e]) => {
       inView.current = e.isIntersecting
       if (e.isIntersecting && !raf && !reduced) { last = performance.now(); raf = requestAnimationFrame(frame) }
@@ -199,6 +215,7 @@ export default function AudiencesOrbit({ onAsk }) {
     io.observe(el)
 
     const place = () => {
+      const open = shown ?? 0 // (shadows the scroll's value: everything below plays what's shown)
       const o = scroller ? ease(open) : 1 // the system opening (1 = fully open)
       const sq = squash
       const t = (tilt * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t)
@@ -292,6 +309,11 @@ export default function AudiencesOrbit({ onAsk }) {
       last = now
       if (!introStart) introStart = now
       intro = Math.min(1, (now - introStart) / 1400)
+      if (shown !== null && shown !== open) {
+        const step = (open - shown) * (1 - Math.exp(-dt / OPEN_TAU))
+        shown += Math.max(-OPEN_RATE * dt, Math.min(OPEN_RATE * dt, step))
+        if (Math.abs(open - shown) < 0.0005) shown = open
+      }
       const target = focusRef.current && focusRef.current.kind !== 'planet' ? 0 : 1
       speed += (target - speed) * Math.min(1, dt * 3.2)
       // the plane leans toward the pointer (a few degrees, never a spin)

@@ -170,11 +170,33 @@ export function startHeroDrop(root, { L, drop = null }) {
   // the top light steps back while the question goes down, and is gone once it has landed
   scrub(sky?.querySelector('.hm-toplight'), (s) => ({ opacity: lerp(1, 0.4, easeInOut(span(s, 0, sA))) * (1 - span(s, sA, sA + 0.3 * V)) }))
 
-  // 3. the box. Its centre, in scene px: from where it rests to wherever the planet is at that scroll, along the
-  // flight curve; past the landing it stays on the planet (the pod is still fading there).
+  // 3. the box. Its path is drawn on the screen, not chased after the planet (Nov 24: with the longer runway the
+  // planet is still far below the fold while the question falls, and the ball sank off screen to meet it):
+  //   - until s0 it rides the sinking hero like everything else
+  //   - then it lifts off that drift and sinks calmly down the column to its low point, always fully on screen
+  //   - and rises into the landing spot with exactly the planet's speed there (the page carries the planet up at
+  //     full scroll speed), so the planet can take over in the same frame without a kick
+  // Past the landing it simply is where the planet is (the pod is still fading there).
   const F = (s) => FLIGHT(span(s, s0, sA))
   const planetY = (s) => P.y - sinkAt(s) // the planet's centre in scene px (the scene sinks, the planet doesn't)
-  const offset = (s) => { const f = F(s); return [(lerp(B.x, P.x, f) - B.x) / k, (lerp(B.y, planetY(s), f) - B.y) / k] }
+  const natural = (s) => B.y + sinkAt(s) - s // the box's own place on screen, riding the hero
+  const landY = P.y - sA // the planet's place on screen when the question lands
+  const ballR = 0.5 * D * LAND
+  const yLow = Math.max(landY, Math.min(V - 16 - ballR, landY + 0.06 * V)) // the bottom of the fall, on screen
+  const rise = Math.min(0.3 * (sA - s0), 2.7 * (yLow - landY)) // scroll it takes to rise into place (monotonic)
+  const sM = sA - rise
+  const hermite = (s, a, b, y0, m0, y1, m1) => {
+    const d = b - a, t = span(s, a, b), t2 = t * t, t3 = t2 * t
+    return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * d * m0 + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * d * m1
+  }
+  const driftV = (0.5 * L.pageH) / V - 1 // the hero's speed on screen, per px of scroll (-0.5 on a desktop)
+  const viewY = (s) => {
+    if (s <= s0) return natural(s)
+    if (s >= sA) return P.y - s
+    if (s <= sM || rise < 1) return hermite(s, s0, rise < 1 ? sA : sM, natural(s0), driftV, rise < 1 ? landY : yLow, rise < 1 ? -1 : 0)
+    return hermite(s, sM, sA, yLow, 0, landY, -1)
+  }
+  const offset = (s) => [(lerp(B.x, P.x, F(s)) - B.x) / k, (viewY(s) + s - sinkAt(s) - B.y) / k]
   const SC_A = 0.6 // the box's size when it hands over to the pod
   const boxScale = (s) => lerp(1, SC_A, easeInOut(span(s, s0, sB)))
   const boxOut = (s) => smooth(sB - 0.014 * V, sB + 0.004 * V, s)
