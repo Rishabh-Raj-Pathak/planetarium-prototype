@@ -14,10 +14,12 @@
 /* inner ring around the icon (Figma `inner ring`): dark well, tint .04 at the top to .28 at the bottom */
 .hm-node::before, .hm-node::after { content: ''; position: absolute; left: 5px; top: 5px; width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; pointer-events: none; }
 .hm-node::before { background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0)); }
-.hm-node::after { padding: 1px; background: linear-gradient(180deg, rgba(var(--hm-tint),0.04), rgba(var(--hm-tint),0.28)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.hm-node::after { padding: 1px; background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.12)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .hm-node img { position: relative; width: 20px; height: 20px; }
-.hm-node-cyan { --hm-tint: 46,200,255; background: linear-gradient(180deg, rgba(46,200,255,0.1) 0%, rgba(46,200,255,0) 60%), linear-gradient(180deg, #1e1e22, #111113); }
-.hm-node-violet { --hm-tint: 178,45,255; background: linear-gradient(180deg, rgba(178,45,255,0.1) 0%, rgba(178,45,255,0) 60%), linear-gradient(180deg, #1e1e22, #111113); }
+/* Nov 24 (Rishabh): no blue or purple tint on the test sources. They wear the product's own neutral control surface
+   (the prompt box's attach button: #222226 to #161618, a white top sheen, a neutral glass ring). The colour stays
+   on the traces only. (The -cyan / -violet classes are kept so the side of the stream is still known.) */
+.hm-node-cyan, .hm-node-violet { background: linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0) 60%), linear-gradient(180deg, #222226, #161618); }
 .hm-source-label { font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; transition: color var(--hm-hover); }
 @media (hover: hover) { .hm-source:hover .hm-node { border-color: rgba(255,255,255,0.28); } .hm-source:hover .hm-source-label { color: #fff; } }
 .hm-source.is-on .hm-node { border-color: rgba(255,255,255,0.32); }

@@ -669,10 +669,12 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
 
   // ---- the gather (desktop, heroDrop.js) ----
   let gNow = 0, relNow = 0, sPrev = NaN, colX = g.ax, colBot = H, viewTop = 0
-  const readDrop = () => {
+  const readDrop = (now) => {
     const D = gathers ? drop.geo : null
     if (!D) { sPrev = NaN; if (gNow === 0 && relNow === 0) return false; gNow = 0; relNow = 0; return true }
-    const s = D.root.scrollTop
+    // this frame's scroll, even if the calm scroller (smoothScroll.js) hasn't run yet this frame: drawn a frame
+    // behind the page, the column's foot shivered against the falling ball (Nov 24, "vibrating")
+    const s = D.root.__smooth ? D.root.__smooth.at(now) : D.root.scrollTop
     if (s === sPrev) return false
     sPrev = s
     gNow = D.g(s)
@@ -929,7 +931,7 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
       s.t += dt
       if (s.t >= s.period) { s.t -= s.period; reroll(s, false) }
     }
-    if (readDrop()) { if (gathers && (gNow > 0 || relNow > 0)) fit(true); reshape() }
+    if (readDrop(now)) { if (gathers && (gNow > 0 || relNow > 0)) fit(true); reshape() }
     // it grows the moment the drop starts and only goes back to the small band once the page has rested at the top
     // for a moment, so scrubbing around the top never reallocates it over and over
     if (gathers && cTop === 0) {

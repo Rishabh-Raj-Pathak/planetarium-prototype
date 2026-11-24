@@ -139,7 +139,9 @@ function PageStars({ L, rootRef }) {
       sky?.stop(); anim?.cancel(); anim = null
       if (onScroll) { root.removeEventListener('scroll', onScroll); onScroll = null }
       host.style.height = `${h}px`
-      sky = startStarSky(host, { stars: pageStarList(L, h), w: L.w, h, pointer, still: still(), halfRate: true })
+      // every frame, never half rate: an every-other-frame redraw made every other frame heavier, which showed as a
+      // judder in the scroll (Nov 24, "vibrating")
+      sky = startStarSky(host, { stars: pageStarList(L, h), w: L.w, h, pointer, still: still() })
       if (still() || M < 1) return
       const kf = [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(0,${(0.5 * M).toFixed(1)}px,0)` }]
       let tl = null
@@ -389,10 +391,11 @@ export default function Home({ onSignIn }) {
     const onMove = (e) => {
       const r = root.getBoundingClientRect()
       pointer.x = e.clientX - r.left
-      // the scene sinks while the page scrolls (home.css), so sky px = page px minus that drift
-      const sc = sceneRef.current
-      const ty = sc ? getComputedStyle(sc).translate.split(' ')[1] || '0' : '0'
-      const drift = (parseFloat(ty) || 0) * (ty.endsWith('%') ? sc.offsetHeight / 100 : 1)
+      // the scene sinks while the page scrolls (home.css: half its height over the first screen), so sky px = page px
+      // minus that drift. Worked out from the scroll, not read back from the style (a style read on every move cost
+      // the scroll frames)
+      const Ln = Lref.current
+      const drift = Ln && Ln.mode === 'desk' && sceneRef.current ? 0.5 * Ln.pageH * Math.min(1, root.scrollTop / root.clientHeight) : 0
       pointer.y = e.clientY - r.top + root.scrollTop - drift
       pointer.on = e.pointerType !== 'touch'
       // a person under the pointer turns and answers, unless the pointer is on a control or the content
