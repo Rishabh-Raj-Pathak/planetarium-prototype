@@ -18,6 +18,8 @@ const TINT = { cyan: '#2EC8FF', blue: '#5EABFF', indigo: '#7C83FF', violet: '#B2
 const TEXT = { cyan: '#77DBFF', blue: '#96C8FF', indigo: '#AAAEFF', violet: '#DC9FFF' }
 const ORBIT = { group: [500, 176], person: [300, 100], far: [600, 232] }
 const SPEED = { group: 3, person: 4.6, far: 1.8 } // degrees per second
+// pixels riding the rails (layout 3 detail): [rx, ry, start angle, degrees per second]
+const MARKERS = [[600, 232, 40, 1.2], [500, 176, 118, 2.4], [500, 176, 300, 2.4], [300, 100, 64, 3.6], [300, 100, 212, 3.6], [600, 232, 166, 1.2]]
 
 const GROUPS = AUDIENCES.map((a, i) => ({ kind: 'group', a, i, deg: [24, 82, 140, 206, 268, 326][i], size: 88 }))
 const PEOPLE = [[44, 1, 0], [104, 6, 2], [164, 9, 3], [224, 3, 1], [284, 13, 4], [344, 7, 5]].map(([deg, face, gi], k) => {
@@ -95,6 +97,7 @@ export default function AudiencesOrbit({ onAsk }) {
   const wrapRef = useRef(null)
   const bodyRefs = useRef([])
   const ringsRef = useRef(null)
+  const markerRefs = useRef([])
   const cardRef = useRef(null)
   const [scale, setScale] = useState(1)
   const [focus, setFocus] = useState(null) // { kind: 'group'|'person'|'planet', idx, pinned }
@@ -147,6 +150,15 @@ export default function AudiencesOrbit({ onAsk }) {
       const t = (tilt * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t)
       if (ringsRef.current) ringsRef.current.style.transform = `rotate(${tilt.toFixed(3)}deg) scaleY(${squash.toFixed(4)})`
       const k = ease(intro)
+      const sec = performance.now() / 1000
+      MARKERS.forEach(([A, B, d0, v], m) => {
+        const n = markerRefs.current[m]
+        if (!n) return
+        const r = ((d0 + (reduced ? 0 : v * sec)) * Math.PI) / 180
+        const u = A * Math.cos(r) * k, w = B * squash * Math.sin(r) * k
+        n.style.transform = `translate3d(${(CX + c * u - s * w - 1).toFixed(1)}px, ${(CY + s * u + c * w - 1).toFixed(1)}px, 0)`
+        n.style.opacity = ((Math.sin(r) > 0 ? 0.64 : 0.2) * k).toFixed(2)
+      })
       BODIES.forEach((b, i) => {
         const node = bodyRefs.current[i]
         if (!node) return
@@ -308,18 +320,21 @@ export default function AudiencesOrbit({ onAsk }) {
         <svg className="ao-rings" width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden>
           <defs>
             <linearGradient id="ao-rail" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#fff" stopOpacity="0.4" />
-              <stop offset="1" stopColor="#fff" stopOpacity="1" />
+              <stop offset="0" stopColor="#fff" stopOpacity="0" />
+              <stop offset="0.3" stopColor="#fff" stopOpacity="0.3" />
+              <stop offset="0.72" stopColor="#fff" stopOpacity="1" />
+              <stop offset="1" stopColor="#fff" stopOpacity="0.72" />
             </linearGradient>
           </defs>
           <g ref={ringsRef} className="ao-rings-g">
-            <ellipse cx={CX} cy={CY} rx="600" ry="232" strokeOpacity="0.08" />
-            <ellipse cx={CX} cy={CY} rx="500" ry="176" strokeOpacity="0.14" />
-            <ellipse cx={CX} cy={CY} rx="492" ry="168" strokeOpacity="0.06" />
-            <ellipse cx={CX} cy={CY} rx="300" ry="100" strokeOpacity="0.12" />
-            <ellipse cx={CX} cy={CY} rx="292" ry="92" strokeOpacity="0.05" />
+            <ellipse cx={CX} cy={CY} rx="600" ry="232" strokeOpacity="0.14" />
+            <ellipse cx={CX} cy={CY} rx="500" ry="176" strokeOpacity="0.3" />
+            <ellipse cx={CX} cy={CY} rx="492" ry="168" strokeOpacity="0.08" />
+            <ellipse cx={CX} cy={CY} rx="300" ry="100" strokeOpacity="0.26" />
+            <ellipse cx={CX} cy={CY} rx="292" ry="92" strokeOpacity="0.07" />
           </g>
         </svg>
+        {MARKERS.map((m, k) => <i key={k} ref={(el) => { markerRefs.current[k] = el }} className="ao-marker" aria-hidden />)}
 
         <button
           type="button"
