@@ -2,6 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AUDIENCES, PILE, still } from './audiencesData.js'
 import './audiences-room.css'
 
+/* Scale for a w x h scene inside the audiences section: never wider than the section, and small enough that the whole
+   section (padding + header + scene + CTA) fits the viewport height. Height alone never shrinks it below 0.72. */
+export function fitScale(section, box, w, h) {
+  const byW = section.clientWidth / w
+  const other = section.offsetHeight - box.offsetHeight
+  const byH = (window.innerHeight - other) / h
+  return Math.min(1, byW, Math.max(0.72, byH))
+}
+
 /* Layout 2 (id room), Figma 209:2 "audiences 1280: layout 2": the room.
    Your question sits in the middle as a tilted bubble; the audience stands around it on flat rings.
    - Rings: white hairlines that fade out toward the header, each lifted by a soft black shadow. A few pixels ride them.
@@ -130,14 +139,17 @@ export default function AudiencesRoom({ onAsk }) {
   userRef.current = hover
   const a = AUDIENCES[ai]
 
-  // fit the 1280 stage to the section, never scaled up
+  // fit the 1280 stage to the section width AND the viewport height (the whole section, CTA included, fits a
+  // ~900 tall screen: 0.89 at 900, 1 from ~980), never scaled up
   useLayoutEffect(() => {
     const el = rootRef.current
     if (!el) return
     const section = el.closest('.au-root') || el
-    const ro = new ResizeObserver(() => setScale(Math.min(1, section.clientWidth / SW)))
+    const fit = () => setScale(fitScale(section, el, SW, SH))
+    const ro = new ResizeObserver(fit)
     ro.observe(section)
-    return () => ro.disconnect()
+    window.addEventListener('resize', fit)
+    return () => { ro.disconnect(); window.removeEventListener('resize', fit) }
   }, [])
 
   // exits linger 160 ms
@@ -287,7 +299,7 @@ export default function AudiencesRoom({ onAsk }) {
       onPointerLeave={() => { pointer.on = false }}
       onClick={() => setHover(null)}
     >
-      <div ref={stageRef} className="ar-stage" style={{ transform: `scale(${scale})` }}>
+      <div ref={stageRef} className="ar-stage" style={{ transform: `scale(${scale})`, '--s': scale }}>
         {/* rings + their pixels */}
         <div ref={(n) => { layerRefs.current.rings = n }} className="ar-layer">
           <svg className="ar-rings" width={SW} height={SH} viewBox={`0 0 ${SW} ${SH}`} aria-hidden>
@@ -379,24 +391,32 @@ export default function AudiencesRoom({ onAsk }) {
         </div>
 
         {/* the way in */}
-        <div className="ar-cta-wrap">
-          <button type="button" className="ar-cta" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
-            <span>Ask them</span>
-            <span className="ar-cta-arrow" aria-hidden>
-              <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff" fillOpacity="0.08" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
-            </span>
-          </button>
-          <div className="ar-links">
-            <button type="button" className="ar-link" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
-              <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M7 12.8333C4.25 12.8333 2.875 12.8333 2.021 11.979C1.167 11.125 1.167 9.75 1.167 7C1.167 4.25 1.167 2.875 2.021 2.021C2.875 1.167 4.25 1.167 7 1.167C9.75 1.167 11.125 1.167 11.979 2.021C12.833 2.875 12.833 4.25 12.833 7C12.833 9.75 12.833 11.125 11.979 11.979C11.125 12.833 9.75 12.833 7 12.833Z" strokeWidth="0.875" /><path d="M3.5 9.217L4.167 9.917L5.833 8.167M3.5 5.133L4.167 5.833L5.833 4.083M7.583 5.25H10.5M7.583 9.333H10.5" strokeWidth="0.875" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span>See a sample report</span>
-            </button>
-            <button type="button" className="ar-link" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><circle cx="6" cy="4" r="2.667" /><path d="M10 6C11.105 6 12 5.105 12 4C12 2.895 11.105 2 10 2" strokeLinecap="round" /><ellipse cx="6" cy="11.333" rx="4.667" ry="2.667" /><path d="M12 9.333C13.17 9.59 14 10.24 14 11C14 11.686 13.324 12.282 12.333 12.58" strokeLinecap="round" /></svg>
-              <span>Browse 19,032 audiences</span>
-            </button>
-          </div>
-        </div>
+        <AskCta className="ar-cta-wrap" onAsk={onAsk} />
+      </div>
+    </div>
+  )
+}
+
+/* The way in, Figma 210:51 + 210:56 (secondary CTA + two links). Shared by all three audiences layouts:
+   room (inside its stage), picker (under the window) and orbit (under the system, added Nov 24 for the 900 fit). */
+export function AskCta({ className, onAsk }) {
+  return (
+    <div className={className}>
+      <button type="button" className="ar-cta" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
+        <span>Ask them</span>
+        <span className="ar-cta-arrow" aria-hidden>
+          <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff" fillOpacity="0.08" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
+        </span>
+      </button>
+      <div className="ar-links">
+        <button type="button" className="ar-link" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
+          <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M7 12.8333C4.25 12.8333 2.875 12.8333 2.021 11.979C1.167 11.125 1.167 9.75 1.167 7C1.167 4.25 1.167 2.875 2.021 2.021C2.875 1.167 4.25 1.167 7 1.167C9.75 1.167 11.125 1.167 11.979 2.021C12.833 2.875 12.833 4.25 12.833 7C12.833 9.75 12.833 11.125 11.979 11.979C11.125 12.833 9.75 12.833 7 12.833Z" strokeWidth="0.875" /><path d="M3.5 9.217L4.167 9.917L5.833 8.167M3.5 5.133L4.167 5.833L5.833 4.083M7.583 5.25H10.5M7.583 9.333H10.5" strokeWidth="0.875" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span>See a sample report</span>
+        </button>
+        <button type="button" className="ar-link" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><circle cx="6" cy="4" r="2.667" /><path d="M10 6C11.105 6 12 5.105 12 4C12 2.895 11.105 2 10 2" strokeLinecap="round" /><ellipse cx="6" cy="11.333" rx="4.667" ry="2.667" /><path d="M12 9.333C13.17 9.59 14 10.24 14 11C14 11.686 13.324 12.282 12.333 12.58" strokeLinecap="round" /></svg>
+          <span>Browse 19,032 audiences</span>
+        </button>
       </div>
     </div>
   )

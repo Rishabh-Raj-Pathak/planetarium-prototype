@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AUDIENCES, PILE, still, rng } from './audiencesData.js'
 import { startStarSky } from './homeStars.js'
 import './audiences-orbit.css'
+import { AskCta, fitScale } from './AudiencesRoom.jsx'
 
 /* Layout 1 (id orbit), Figma 202:2 "audiences 1280: layout 1": the audiences orbit Planetarium.
    - Big orbit: the six audience groups (a bezel holding three of its people, ring in the group's tint).
@@ -13,7 +14,8 @@ import './audiences-orbit.css'
    - On first view the groups spin out from the planet. Positions are written straight to the DOM each frame
      (transform/opacity only), React only renders when what's hovered changes. */
 
-const W = 1120, H = 640, CX = 560, CY = 328, TILT = -14
+// Nov 24 900 fit: the box is cropped to what the system reaches (the 640 box had ~40 empty px top and bottom)
+const W = 1120, H = 560, CX = 560, CY = 288, TILT = -14
 const TINT = { cyan: '#2EC8FF', blue: '#5EABFF', indigo: '#7C83FF', violet: '#B22DFF' }
 const TEXT = { cyan: '#77DBFF', blue: '#96C8FF', indigo: '#AAAEFF', violet: '#DC9FFF' }
 const ORBIT = { group: [500, 176], person: [300, 100], far: [600, 232] }
@@ -127,9 +129,12 @@ export default function AudiencesOrbit({ onAsk }) {
     const el = wrapRef.current
     if (!el) return
     const section = el.closest('.au-root') || el
-    const ro = new ResizeObserver(() => setScale(Math.min(1, section.clientWidth / REACH_W)))
+    // also fits the viewport height, so header + system + CTA show on one ~900 tall screen (0.89 at 900)
+    const fit = () => setScale(fitScale(section, el, REACH_W, H))
+    const ro = new ResizeObserver(fit)
     ro.observe(section)
-    return () => ro.disconnect()
+    window.addEventListener('resize', fit)
+    return () => { ro.disconnect(); window.removeEventListener('resize', fit) }
   }, [])
 
   // the orbit clock
@@ -308,6 +313,7 @@ export default function AudiencesOrbit({ onAsk }) {
   }, [cf, onAsk])
 
   return (
+    <>
     <div
       ref={wrapRef}
       className={`ao-root ${focusGroup != null ? 'has-focus' : ''}`}
@@ -386,5 +392,8 @@ export default function AudiencesOrbit({ onAsk }) {
         )}
       </div>
     </div>
+    {/* the way in (Nov 24): the same CTA + links as layouts 2 and 3, Figma 202:2 `CTA` */}
+    <AskCta className="au-cta-wrap" onAsk={onAsk} />
+    </>
   )
 }

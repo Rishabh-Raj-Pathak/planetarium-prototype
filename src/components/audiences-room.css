@@ -1,7 +1,7 @@
 /* Layout 3 of the audiences section, Figma 209:2 ("the room"). Values copied from the frame.
    Motion: transform + opacity only. Shadows are static; hovers swap opacity on pseudo-elements, never animate shadows. */
 
-.au-root.is-room { overflow-x: clip; padding-bottom: 96px; }
+.au-root.is-room { overflow-x: clip; }
 .au-root.is-room > .au-inner { position: relative; z-index: 1; }
 .ar-root { position: relative; margin-top: 20px; user-select: none; -webkit-user-select: none; }
 .ar-stage { position: absolute; left: 50%; top: 0; width: 1280px; height: 700px; margin-left: -640px; transform-origin: 50% 0; }
@@ -95,7 +95,8 @@
 
 /* CTA 210:51 + links 210:56: secondary CTA (Nov 24, Sid's faint inner gradient): dark pill, blue wash rising from the bottom,
    gradient edge white -> cyan, so it reads as a quieter sibling of the blue primary (160:73) */
-.ar-cta-wrap { position: absolute; left: 0; right: 0; top: 592px; display: flex; flex-direction: column; align-items: center; gap: 32px; }
+.ar-cta-wrap { position: absolute; left: 0; right: 0; top: 592px; display: flex; flex-direction: column; align-items: center; gap: 32px; transform-origin: 50% 0; scale: calc(1 / var(--s, 1)); }
+/* the CTA keeps its real size when the stage scales down to fit a short screen (the button never shrinks) */
 .ar-cta { position: relative; display: flex; align-items: center; gap: 10px; height: 56px; padding: 11px 11px 11px 27px; box-sizing: border-box; border: 1px solid transparent; border-radius: 28px; cursor: pointer; isolation: isolate;
   background:
     linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0) 50%) padding-box,

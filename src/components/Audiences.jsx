@@ -3,7 +3,7 @@ import './audiences.css'
 import AudiencesOrbit, { AudiencesSky } from './AudiencesOrbit.jsx'
 import AudiencesRoom from './AudiencesRoom.jsx'
 import { AUDIENCES, PILE, still, rng } from './audiencesData.js'
-import { Mark } from './AudiencesRoom.jsx'
+import { Mark, AskCta } from './AudiencesRoom.jsx'
 import LayoutSwitch, { useSectionLayout } from './LayoutSwitch.jsx'
 
 /* "Ask the people you're building for", the section under the hero. Figma 185:2 (audiences 1280).
@@ -408,25 +408,8 @@ function AudiencesPicker({ onAsk }) {
           </div>
         </div>
 
-        {/* the way in, Figma 222:2 + 222:7 (layout 3's CTA and links) */}
-        <div className="au-cta-wrap">
-          <button type="button" className="ar-cta" onClick={() => onAsk?.()}>
-            <span>Ask them</span>
-            <span className="ar-cta-arrow" aria-hidden>
-              <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff" fillOpacity="0.08" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
-            </span>
-          </button>
-          <div className="ar-links">
-            <button type="button" className="ar-link" onClick={() => onAsk?.()}>
-              <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M7 12.8333C4.25 12.8333 2.875 12.8333 2.021 11.979C1.167 11.125 1.167 9.75 1.167 7C1.167 4.25 1.167 2.875 2.021 2.021C2.875 1.167 4.25 1.167 7 1.167C9.75 1.167 11.125 1.167 11.979 2.021C12.833 2.875 12.833 4.25 12.833 7C12.833 9.75 12.833 11.125 11.979 11.979C11.125 12.833 9.75 12.833 7 12.833Z" strokeWidth="0.875" /><path d="M3.5 9.217L4.167 9.917L5.833 8.167M3.5 5.133L4.167 5.833L5.833 4.083M7.583 5.25H10.5M7.583 9.333H10.5" strokeWidth="0.875" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span>See a sample report</span>
-            </button>
-            <button type="button" className="ar-link" onClick={() => onAsk?.()}>
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><circle cx="6" cy="4" r="2.667" /><path d="M10 6C11.105 6 12 5.105 12 4C12 2.895 11.105 2 10 2" strokeLinecap="round" /><ellipse cx="6" cy="11.333" rx="4.667" ry="2.667" /><path d="M12 9.333C13.17 9.59 14 10.24 14 11C14 11.686 13.324 12.282 12.333 12.58" strokeLinecap="round" /></svg>
-              <span>Browse 19,032 audiences</span>
-            </button>
-          </div>
-        </div>
+        {/* the way in, Figma 222:2 + 222:7 (the same CTA and links as the other layouts) */}
+        <AskCta className="au-cta-wrap" onAsk={onAsk} />
     </>
   )
 }
