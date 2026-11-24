@@ -107,6 +107,17 @@
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -6px 16px rgba(79,209,255,0.22), 0 24px 48px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5);
   transition: transform var(--au-hover); }
 .ar-cta::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(46,139,255,0.16)); opacity: 0; transition: opacity var(--au-hover); }
+/* Moving gradient (Nov 24): a band of blue/cyan light drifts left to right along the bottom of the pill and over its
+   edge, so the wash reads as alive. One tile = one button width, the track is 3 tiles wide and slides one tile per loop
+   (seamless). Transform only, clipped by the pill shape; no mask, no animated background. */
+.ar-cta-flow { position: absolute; inset: -1px; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.ar-cta-flow > span { position: absolute; top: 0; bottom: 0; left: 0; width: 300%;
+  background:
+    radial-gradient(38% 70% at 30% 118%, rgba(79,209,255,0.42), rgba(79,209,255,0) 70%),
+    radial-gradient(30% 60% at 78% 112%, rgba(46,139,255,0.34), rgba(46,139,255,0) 70%);
+  background-size: 33.3334% 100%; background-repeat: repeat-x;
+  animation: ar-cta-flow 6s linear infinite; will-change: transform; }
+@keyframes ar-cta-flow { from { transform: translate3d(-33.3334%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
 .ar-cta-arrow { display: flex; transition: transform var(--au-hover); }
 @media (hover: hover) { .ar-cta:hover { transform: translateY(-1px); } .ar-cta:hover::after { opacity: 1; } .ar-cta:hover .ar-cta-arrow { transform: translateX(3px); } }
 .ar-cta:active { transform: scale(0.98); transition-duration: 180ms; }
@@ -117,5 +128,5 @@
 @media (hover: hover) { .ar-link:hover { color: #fff; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ar-bob, .ar-chip-bob, .ar-qbody, .ar-reply-in { animation: none !important; }
+  .ar-bob, .ar-chip-bob, .ar-qbody, .ar-reply-in, .ar-cta-flow > span { animation: none !important; }
 }
