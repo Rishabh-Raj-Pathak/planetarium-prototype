@@ -17,13 +17,23 @@
      steady glide, and a single notch still eases in and out.
    - other frame loops that place things by the scroll (the column of threads) ask `root.__smooth.at(now)` for this
      frame's position, so they never draw a frame behind the page, whichever loop the browser runs first
-   - anything else that scrolls the page (a scrollbar, find in page) takes over at once instead of being fought */
+   - anything else that scrolls the page (a scrollbar, find in page) takes over at once instead of being fought
+
+   Third pass (Rishabh, Nov 24: "the prompt box looks vibrating", worse after the second pass). Root cause: the hero
+   sinks at half the scroll speed, so every scroll step of one device pixel moved the hero by half a device pixel.
+   The prompt box (a 1px rim, text, the edge light) then sat between pixels on alternate frames and flipped between
+   sharp and soft, frame after frame (measured: off the pixel grid in 20 of 30 frames). The long, slow end of each
+   glide made it worse. Now the page only ever stops on a grid of two device pixels, so everything moving at half
+   speed (the hero, the stars) moves by whole device pixels, and the box keeps one steady sub-pixel phase. */
 
 const TOP_SPEED = 0.56 // screens per second, at most: even a hard flick takes ~3 s to play the whole drop (animation.md 1.11: long flights ~3 s, "not rushed, not boring")
 const AIM = 0.11 // s: wheel notches are smoothed into a ramp over about this long
 const ACCEL = 0.08 // s: how quickly it gets up to the speed it wants
 const LOOK = 0.32 // s: how far ahead it eases off before the target. LOOK >= 4 * ACCEL keeps it critically damped
 const LINE = 16 // px per "line" for wheels that report lines
+// the scroll grid: two device pixels, so the hero's half-speed sink (home.css hm-scene-sink) and the page sky move by
+// whole device pixels and never shimmer between them
+const grid = () => 2 / (window.devicePixelRatio || 1)
 
 const editable = (el) => !!el && (el.isContentEditable || /^(input|textarea|select)$/i.test(el.tagName))
 
@@ -47,9 +57,11 @@ export function startSmoothScroll(root, { still = false } = {}) {
     const want = Math.max(-cap, Math.min(cap, (aim - pos) / LOOK))
     vel += (want - vel) * (1 - Math.exp(-dt / ACCEL))
     pos += vel * dt
-    if (aim === target && Math.abs(target - pos) < 0.4 && Math.abs(vel) < 6) { pos = target; vel = 0; moving = false; last = 0 }
-    root.scrollTop = pos
-    wrote = root.scrollTop
+    const q = grid()
+    if (aim === target && Math.abs(target - pos) < q && Math.abs(vel) < 12) { pos = target; vel = 0; moving = false; last = 0 }
+    // on the grid (the very end of the page may sit off it: it is written as it is)
+    const at = target >= max() - 0.5 && Math.abs(target - pos) < q ? target : Math.round(pos / q) * q
+    if (Math.abs(at - wrote) > 0.01) { root.scrollTop = at; wrote = root.scrollTop }
   }
   const tick = (now) => {
     raf = 0
