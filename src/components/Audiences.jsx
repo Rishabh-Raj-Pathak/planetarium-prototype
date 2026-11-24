@@ -371,11 +371,12 @@ function AudiencesPicker() {
 }
 
 /* The section: header + a layout switch (top right, for reviewers) + the picked layout.
-   Layout 1 = picker + asking stage (Figma 185:2). Layout 2 = audiences orbiting Planetarium (Figma 202:2). */
+   Layout 1 = picker + asking stage (Figma 185:2). Layout 2 = audiences orbiting Planetarium (Figma 202:2).
+   Layout 3 = the room (Figma 209:2). The switch lists 2, 3, then 1; 2 is the default. */
 const LAYOUTS = [
-  { id: '1', label: 'Layout 1', hint: 'Pick or describe, then ask' },
   { id: '2', label: 'Layout 2', hint: 'Audiences in orbit' },
   { id: '3', label: 'Layout 3', hint: 'Your question, the room answers' },
+  { id: '1', label: 'Layout 1', hint: 'Pick or describe, then ask' },
 ]
 export default function Audiences({ onAsk }) {
   const [layout, setLayout] = useSectionLayout('audiences', LAYOUTS)
@@ -387,7 +388,9 @@ export default function Audiences({ onAsk }) {
         <header className="au-header">
           <h2 className="au-heading">Ask the people you’re building for</h2>
           <p className="au-subhead">
-            {layout !== '1'
+            {layout === '3'
+              ? 'Every audience is a group of behavioral twins, built from what real people post, watch and buy online. They answer in minutes, and nobody asks for a gift card.'
+              : layout === '2'
               ? 'Every audience is a group of behavioral twins, built from what real people post, watch and buy online.'
               : 'Every audience is a group of behavioral twins, built from what real people post, watch and buy online. Pick one, or describe the people you need.'}
           </p>

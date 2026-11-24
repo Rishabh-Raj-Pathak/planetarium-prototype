@@ -10,8 +10,7 @@ import './audiences-room.css'
      person it rests on, and that person answers in a reply bubble while it rests there. Only one reply shows at a time,
      and the cursor resting on the person who is talking drops its label (the reply already names the group).
    - Hover (or tap) a person: they answer you. The roaming cursors step back while you do.
-   - Every few seconds the question changes to the next audience: the bubble swaps, a ripple runs across the rings,
-     the answer count and the result count up again.
+   - Every few seconds the question changes to the next audience: the bubble swaps and the answer count runs up again.
    Stage = the Figma frame's 1280 x 700 area under the header (Figma y - 260). Positions written per frame with
    transform/opacity only; React renders only when the question or a reply changes. */
 
@@ -75,7 +74,7 @@ function useCountUp(ref, to, key, dur = 1400, fmt = (v) => v) {
   }, [to, key])
 }
 
-function Mark({ size = 32, op = 0.9 }) {
+export function Mark({ size = 32, op = 0.9 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
       <path fillRule="evenodd" clipRule="evenodd" fill="#fff" fillOpacity={op} d="M12.8275 22.6291C14.4809 21.533 14.3722 20.1096 15.3479 18.69L15.3894 18.6638C16.2182 18.1536 17.1998 17.9729 18.1061 17.6162C19.8259 16.9394 21.0506 15.2545 21.4789 13.5013C21.8762 11.8604 21.6053 10.1289 20.7258 8.68787C19.7654 7.12325 18.421 6.3697 16.7136 5.85257C13.4743 4.87128 15.2591 0.920329 11.1625 1.21573C5.29115 1.88558 1.9122 7.60234 2.3864 13.2092C2.78645 17.9395 7.56779 23.8876 12.8275 22.6291ZM15.8801 6.5672C15.6107 5.63328 14.8883 5.50822 14.0332 5.58959C12.9424 5.81916 11.6948 6.29407 10.9525 7.1372C7.67459 10.8599 8.42797 15.1092 12.3066 17.709C15.4692 19.184 16.0908 17.841 16.3544 14.728C16.5786 12.0793 16.5737 9.14198 15.8801 6.5672Z" />
@@ -277,9 +276,7 @@ export default function AudiencesRoom({ onAsk }) {
   useEffect(() => () => clearTimeout(leaveTimer.current), [])
 
   const ansRef = useRef(null)
-  const pctRef = useRef(null)
   useCountUp(ansRef, 30, sent, 1600)
-  useCountUp(pctRef, a.split[0], sent, 1400, (v) => `${v}%`)
 
   return (
     <div
@@ -307,7 +304,6 @@ export default function AudiencesRoom({ onAsk }) {
             {RADII.map((r) => <circle key={r} cx={CX} cy={CY} r={r} stroke={`url(#ar-ring-${r})`} />)}
           </svg>
           {MARKERS.map((m, k) => <i key={k} ref={(n) => { markerRefs.current[k] = n }} className="ar-marker" />)}
-          <div key={`rip-${sent}`} className="ar-ripple" aria-hidden />
         </div>
 
         {/* people */}
@@ -358,26 +354,14 @@ export default function AudiencesRoom({ onAsk }) {
           </div>
         </div>
 
-        {/* the three tilted objects */}
+        {/* the two tilted objects: the Planetarium tile and the answers count */}
         <div ref={(n) => { layerRefs.current.chips = n }} className="ar-layer ar-layer-pass">
           <div className="ar-chip ar-tile" aria-hidden><span className="ar-chip-bob"><span className="ar-chip-face"><Mark /></span></span></div>
           <div className="ar-chip ar-answers">
             <span className="ar-chip-bob">
               <span className="ar-chip-face">
                 <span className="ar-pile" aria-hidden>{PILE[a.id].map((n) => <img key={n} alt="" src={`/home/people/p${n}.webp`} />)}</span>
-                <span className="ar-chip-text"><span className="ar-strong"><span ref={ansRef}>30</span> answers</span><span className="au-muted">in 4 min</span></span>
-              </span>
-            </span>
-          </div>
-          <div className="ar-chip ar-result">
-            <span className="ar-chip-bob">
-              <span className="ar-chip-face ar-chip-col">
-                <span className="ar-chip-text"><span ref={pctRef} className="ar-pct">{a.split[0]}%</span><span className="au-muted">said yes</span></span>
-                <span key={`bar-${sent}`} className="ar-split" aria-hidden>
-                  <i className="ar-seg ar-seg-yes" style={{ flexGrow: a.split[0] }} />
-                  <i className="ar-seg ar-seg-unsure" style={{ flexGrow: a.split[1] }} />
-                  <i className="ar-seg ar-seg-no" style={{ flexGrow: a.split[2] }} />
-                </span>
+                <span className="ar-chip-text"><span className="ar-strong"><span ref={ansRef}>30</span> of 30 answered</span><span className="au-muted">in 4 min</span></span>
               </span>
             </span>
           </div>
