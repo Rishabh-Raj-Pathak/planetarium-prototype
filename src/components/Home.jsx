@@ -197,10 +197,22 @@ export default function Home({ onSignIn }) {
   }, [layoutKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const seamRef = useRef(null)
+  const navRef = useRef(null)
+  const sceneRef = useRef(null)
+  // Scrolling into the next section: the hero scene sinks at half speed and the audiences section slides over it
+  // (CSS scroll timeline in home.css, on the compositor). Here only the cheap discrete bits: the seam's opacity,
+  // the nav stepping back once the page leaves the top, and the test menu closing so it never floats loose.
   useEffect(() => {
     const root = wrapRef.current
     if (!root) return
-    const on = () => { if (seamRef.current) seamRef.current.style.opacity = Math.min(1, root.scrollTop / 160).toFixed(3) }
+    let docked = null
+    const on = () => {
+      const st = root.scrollTop
+      if (seamRef.current) seamRef.current.style.opacity = Math.min(1, st / 160).toFixed(3)
+      const d = st > 24
+      if (d !== docked) { docked = d; navRef.current?.classList.toggle('is-docked', d) }
+      if (st > 48) setMenuOpen(false)
+    }
     root.addEventListener('scroll', on, { passive: true })
     on()
     return () => root.removeEventListener('scroll', on)
@@ -243,7 +255,11 @@ export default function Home({ onSignIn }) {
     const onMove = (e) => {
       const r = root.getBoundingClientRect()
       pointer.x = e.clientX - r.left
-      pointer.y = e.clientY - r.top + root.scrollTop
+      // the scene sinks while the page scrolls (home.css), so sky px = page px minus that drift
+      const sc = sceneRef.current
+      const ty = sc ? getComputedStyle(sc).translate.split(' ')[1] || '0' : '0'
+      const drift = (parseFloat(ty) || 0) * (ty.endsWith('%') ? sc.offsetHeight / 100 : 1)
+      pointer.y = e.clientY - r.top + root.scrollTop - drift
       pointer.on = e.pointerType !== 'touch'
       // a person under the pointer turns and answers, unless the pointer is on a control or the content
       const busy = e.target.closest?.('button, textarea, a, .hm-box, .hm-nav, .hm-menu, .hm-headline, .hm-subhead, .au-root')
@@ -385,7 +401,9 @@ export default function Home({ onSignIn }) {
   // ---- shared pieces ----
   const nav = (
     // the nav stays pinned 16px from the top while the hero moves down with extra height (Figma 1920)
-    <nav className={`hm-nav ${L?.navWide ? 'is-wide' : ''}`} style={L?.mode === 'desk' ? { top: 16 - L.y0 / L.s } : undefined}>
+    <nav ref={navRef} className={`hm-nav ${L?.navWide ? 'is-wide' : ''}`}>
+      {/* once the page scrolls, a near-solid base keeps the links readable over the next section (no live blur) */}
+      <div className="hm-nav-solid" aria-hidden />
       {/* nav atmosphere 148:20: the hero aurora caught on the nav's bottom edge */}
       <div className="hm-nav-atmos" aria-hidden>
         <div className="hm-nav-wash" />
@@ -550,8 +568,17 @@ export default function Home({ onSignIn }) {
 
   return (
     <div ref={wrapRef} className={`hm-root ${phone ? 'is-phone' : ''}`}>
+      {/* the nav is sticky: pinned 16px from the top of the screen the whole way down (Figma position at rest) */}
+      {L && (
+        <div className="hm-dock">
+          <div className={`hm-dock-in ${phone ? 'is-flow' : ''}`} style={phone ? undefined : { transform: `translate(${L.x0}px, 0) scale(${L.s})` }}>
+            {nav}
+          </div>
+        </div>
+      )}
       {!phone && (
         <>
+          {L && <div ref={sceneRef} className="hm-scene" style={{ height: L.pageH }}>
           {skyBack}
           {L && (
             <div className="hm-stage" style={{ transform: `translate(${L.x0}px, ${L.y0}px) scale(${L.s})` }}>
@@ -598,7 +625,6 @@ export default function Home({ onSignIn }) {
                 </button>
               ))}
 
-              {nav}
               <div className={`hm-bezel ${focused ? 'is-focus' : ''}`} />
               <div className="hm-hero">
                 {heroText}
@@ -607,11 +633,12 @@ export default function Home({ onSignIn }) {
             </div>
           )}
           {skyFront}
+          </div>}
           {typeMenu}
           {/* the next section starts where the first screen ends; the page scrolls into it */}
           {/* once the page scrolls, the first screen's bottom edge fades into the next section (no hard cut
               through the streams); unscrolled, the first screen looks exactly like Figma */}
-          {L && <div ref={seamRef} className="hm-seam" style={{ top: L.pageH - 240 }} aria-hidden />}
+          {L && <div ref={seamRef} className="hm-seam" style={{ top: L.pageH - 320 }} aria-hidden />}
           {L && <div className="hm-below" style={{ top: L.pageH }}><Audiences onAsk={onSignIn} /></div>}
         </>
       )}
@@ -620,7 +647,6 @@ export default function Home({ onSignIn }) {
         <div ref={pageRef} className="hm-page" style={{ minHeight: L?.pageH }}>
           {skyBack}
           <div className="hm-m-content">
-            {nav}
             <div className="hm-m-hero">
               {heroText}
               <div ref={boxWrapRef} className="hm-m-boxwrap">

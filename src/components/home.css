@@ -265,3 +265,39 @@
 .hm-root::-webkit-scrollbar { display: none; }
 .hm-below { position: absolute; left: 0; width: 100%; }
 .hm-seam { position: absolute; left: 0; width: 100%; height: 240px; z-index: 3; opacity: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14,14,14,0) 0%, rgba(14,14,14,0.72) 60%, #0e0e0e 100%); }
+
+/* ================= scroll: hero → audiences =================
+   The nav is sticky. The hero scene (sky + content) sinks at half the scroll speed and dims, the content fades
+   a little sooner, and the audiences section (opaque) slides up over it behind the seam fade. Driven by a CSS
+   scroll timeline so it runs with the scroll on the compositor; browsers without it simply scroll. */
+.hm-dock { position: sticky; top: 0; height: 0; z-index: 20; }
+.hm-dock-in { position: absolute; left: 0; top: 0; width: 1440px; height: 0; transform-origin: 0 0; }
+.hm-dock-in.is-flow { width: 100%; padding: 12px 20px 0; box-sizing: border-box; }
+.is-phone .hm-m-content { padding-top: 76px; }
+.hm-scene { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
+.hm-scene > * { pointer-events: auto; }
+.hm-scene > .hm-sky { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hm-scene { will-change: translate; animation: hm-scene-sink linear both; animation-timeline: scroll(nearest block); animation-range: 0 100vh; }
+    .hm-scene > .hm-sky:not(.hm-sky-front) { animation: hm-sky-dim linear both; animation-timeline: scroll(nearest block); animation-range: 0 100vh; }
+    .hm-scene > .hm-stage { animation: hm-hero-out linear both; animation-timeline: scroll(nearest block); animation-range: 4vh 44vh; }
+    .hm-scene > .hm-sky-front { animation: hm-hero-out linear both; animation-timeline: scroll(nearest block); animation-range: 4vh 44vh; }
+  }
+}
+@keyframes hm-scene-sink { to { translate: 0 50%; } }
+@keyframes hm-sky-dim { to { opacity: 0.3; } }
+@keyframes hm-hero-out { to { opacity: 0; visibility: hidden; } }
+.hm-seam { height: 320px; background: linear-gradient(180deg, rgba(14,14,14,0) 0%, rgba(14,14,14,0.18) 30%, rgba(14,14,14,0.5) 55%, rgba(14,14,14,0.82) 78%, #0e0e0e 100%); }
+
+/* nav, docked (page scrolled): it steps back. Aurora edge off, near-solid base, a touch smaller, 4px higher.
+   Book a demo keeps its colour, it's the one action that stays loud. */
+.hm-nav { transform-origin: 50% 0; transition: scale 420ms var(--ease-out), translate 420ms var(--ease-out); }
+.hm-nav-solid { position: absolute; inset: 0; border-radius: 27px; background: rgba(16,16,19,0.94); opacity: 0; transition: opacity 320ms var(--ease-ui); pointer-events: none; }
+.hm-nav-atmos, .hm-rim-catch { transition: opacity 320ms var(--ease-ui); }
+.hm-nav.is-docked { scale: 0.94; translate: 0 -4px; }
+.hm-nav.is-docked .hm-nav-solid { opacity: 1; }
+.hm-nav.is-docked .hm-nav-atmos { opacity: 0; }
+.hm-nav.is-docked .hm-rim-catch { opacity: 0.4; }
+.is-phone .hm-nav.is-docked { scale: 1; translate: 0; }
+@media (prefers-reduced-motion: reduce) { .hm-nav { transition: none; } }
