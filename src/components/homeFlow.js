@@ -64,6 +64,7 @@ function mappedPath(P, map, extend = 0) {
 }
 
 // ---- 1. people ----
+const PEOPLE_ON = false
 // lanes per side: [xt, xb, carries a label]; the right side mirrors the left around x 720.
 // Every person carries their group's label (an empty avatar says nothing, Rishabh Nov 23).
 const LEFT_LANES = [[652, 268, true], [628, 24, true], [604, -280, true], [690, 500, true]]
@@ -414,8 +415,10 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
 
   // start: the field is already full (people mid-journey); never an empty first frame.
   // Faces are decoded first, so nobody ever rises as an empty circle.
+  // Nov 24 (Rishabh + Zac): no people riding the streams any more, the lines carry the light on their own.
+  // The people engine stays here, switched off by PEOPLE_ON.
   const begin = () => {
-    if (dead) return
+    if (dead || !PEOPLE_ON) return
     for (let i = 0; i < 10; i++) spawnPerson(i / 10 + rand(-0.02, 0.02))
     if (frozen) { live.forEach((a) => a.pause()); return }
     later(peopleLoop, 1200)

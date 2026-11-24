@@ -417,12 +417,7 @@ export default function Home({ onSignIn }) {
     <nav ref={navRef} className={`hm-nav ${L?.navWide ? 'is-wide' : ''}`}>
       {/* once the page scrolls, a near-solid base keeps the links readable over the next section (no live blur) */}
       <div className="hm-nav-solid" aria-hidden />
-      {/* nav atmosphere 148:20: the hero aurora caught on the nav's bottom edge */}
-      <div className="hm-nav-atmos" aria-hidden>
-        <div className="hm-nav-wash" />
-        <div className="hm-nav-bloom" />
-        <div className="hm-nav-edge" />
-      </div>
+      {/* Nov 24 (Sid): the aurora wash + lit bottom edge are gone, "too much happening". Neutral glass only. */}
       <div className="hm-nav-left">
         <div className="hm-logo">
           <img alt="" src="/home/icons/planetarium-mark.svg" />
@@ -560,8 +555,14 @@ export default function Home({ onSignIn }) {
     <div className="hm-sky" style={{ height: L.pageH }} aria-hidden>
       <img alt="" className="hm-art hm-skyart" src="/home/light.webp" style={{ transform: `translate(${(L.ax - 720 * L.s).toFixed(2)}px, ${L.yTop.toFixed(2)}px) scale(${L.s.toFixed(5)})`, ...(L.yTop > 0 ? { maskImage: 'linear-gradient(180deg, transparent 0, #000 140px)', WebkitMaskImage: 'linear-gradient(180deg, transparent 0, #000 140px)' } : null) }} />
       <Stars L={L} pointer={pointer} />
-      <img alt="" className="hm-art hm-skyart" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
-      <div ref={streamsRef} className="hm-layer hm-live" />
+      {/* the light floor (streams + their running light): on the way to the audiences orbit it flattens into the
+          horizon line the orbit opens from (home.css, scroll timeline) */}
+      <div className="hm-floorlight">
+        <img alt="" className="hm-art hm-skyart" src="/home/streams.webp" style={artStyle(L, { sy: L.sy, top: L.ay - 548 * L.sy })} />
+        <div ref={streamsRef} className="hm-layer hm-live" />
+      </div>
+      {/* the page colour rising from the hero's bottom while it scrolls away, so the hero never ends on a hard edge */}
+      <div className="hm-floorfade" />
       <div ref={peopleRef} className="hm-layer hm-live" />
       {/* the light the box lets out underneath. It sits behind the box, its bright line moved onto the bottom border
           (Figma's line is 2.5px inside it), so the light shows on the edge and below it, never inside the box */}

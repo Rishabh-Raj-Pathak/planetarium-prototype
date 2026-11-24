@@ -93,6 +93,27 @@ export function AudiencesSky() {
   return <div ref={hostRef} className="ao-starsky" aria-hidden />
 }
 
+// What the product does well, in the live site's words (askplanetarium.com, "Four reasons teams test with
+// Planetarium" and the Amazon October sale check: forecast vs reported, 1.5 points apart on average).
+const ICON = { stroke: '#9E9E9E', strokeWidth: 1.25, fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' }
+const PROOF = [
+  {
+    title: '100+ real people per audience',
+    sub: 'Modelled on what they post and react to',
+    icon: <svg width="16" height="16" viewBox="0 0 16 16" {...ICON}><circle cx="6" cy="4.5" r="2.5" /><path d="M1.5 13c.4-2.4 2.2-4 4.5-4s4.1 1.6 4.5 4" /><path d="M10.5 2.2a2.5 2.5 0 0 1 0 4.6M12 9.3c1.3.5 2.2 1.9 2.5 3.7" /></svg>,
+  },
+  {
+    title: 'Answers in about a minute',
+    sub: 'Change the idea and ask again',
+    icon: <svg width="16" height="16" viewBox="0 0 16 16" {...ICON}><circle cx="8" cy="8" r="6.5" /><path d="M8 4.5V8l2.5 1.5" /></svg>,
+  },
+  {
+    title: '1.5 points from real results',
+    sub: 'Our Amazon October sale forecast',
+    icon: <svg width="16" height="16" viewBox="0 0 16 16" {...ICON}><circle cx="8" cy="8" r="6.5" /><circle cx="8" cy="8" r="3.5" /><circle cx="8" cy="8" r="0.75" fill="#9E9E9E" /></svg>,
+  },
+]
+
 const ease = (t) => 1 - Math.pow(1 - t, 3)
 
 export default function AudiencesOrbit({ onAsk }) {
@@ -101,6 +122,7 @@ export default function AudiencesOrbit({ onAsk }) {
   const ringsRef = useRef(null)
   const markerRefs = useRef([])
   const cardRef = useRef(null)
+  const planetRef = useRef(null)
   const [scale, setScale] = useState(1)
   const [focus, setFocus] = useState(null) // { kind: 'group'|'person'|'planet', idx, pinned }
   const focusRef = useRef(null)
@@ -145,22 +167,43 @@ export default function AudiencesOrbit({ onAsk }) {
     const ang = BODIES.map((b) => b.deg)
     let speed = reduced ? 0 : 1, tilt = TILT, squash = 1, intro = reduced ? 1 : 0, introStart = 0
     let raf = 0, last = 0
+    // Hero -> this section (Sid, Nov 24: "cooler and smoother, rn it's just an overlay"). The system opens with the
+    // scroll instead of on a timer: it starts as one flat horizon line (where the hero's light floor flattened to,
+    // home.css), the line opens and tilts into the rails, the groups spin out of the planet, and the planet rises
+    // through the line. Scrubbed, so it runs backwards too. Without a scroller (or reduced motion) it plays on time.
+    const scroller = reduced ? null : el.closest('.hm-root')
+    let open = scroller ? 0 : 1
+    const readOpen = () => {
+      const r = el.getBoundingClientRect(), vh = window.innerHeight
+      open = Math.min(1, Math.max(0, (vh * 0.94 - r.top) / (vh * 0.58)))
+      if (!raf && !reduced) { last = performance.now(); raf = requestAnimationFrame(frame) }
+    }
+    if (scroller) { scroller.addEventListener('scroll', readOpen, { passive: true }); readOpen() }
     const io = new IntersectionObserver(([e]) => {
       inView.current = e.isIntersecting
       if (e.isIntersecting && !raf && !reduced) { last = performance.now(); raf = requestAnimationFrame(frame) }
-    }, { threshold: 0.2 })
+    }, { threshold: 0 })
     io.observe(el)
 
     const place = () => {
-      const t = (tilt * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t)
-      if (ringsRef.current) ringsRef.current.style.transform = `rotate(${tilt.toFixed(3)}deg) scaleY(${squash.toFixed(4)})`
-      const k = ease(intro)
+      const o = scroller ? ease(open) : 1 // the horizon opening (1 = fully open)
+      const tl = tilt * o, sq = squash * (0.02 + 0.98 * o)
+      const t = (tl * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t)
+      if (ringsRef.current) ringsRef.current.style.transform = `rotate(${tl.toFixed(3)}deg) scaleY(${sq.toFixed(4)})`
+      // the planet rises through the line as it opens
+      if (planetRef.current) {
+        planetRef.current.style.translate = `0 ${((1 - o) * 64).toFixed(1)}px`
+        planetRef.current.style.scale = (0.82 + 0.18 * o).toFixed(4)
+        planetRef.current.style.opacity = Math.min(1, o * 1.6).toFixed(3)
+      }
+      const ki = scroller ? Math.max(0, open * 1.25 - 0.25) : intro
+      const k = ease(ki)
       const sec = performance.now() / 1000
       MARKERS.forEach(([A, B, d0, v], m) => {
         const n = markerRefs.current[m]
         if (!n) return
         const r = ((d0 + (reduced ? 0 : v * sec)) * Math.PI) / 180
-        const u = A * Math.cos(r) * k, w = B * squash * Math.sin(r) * k
+        const u = A * Math.cos(r) * k, w = B * sq * Math.sin(r) * k
         n.style.transform = `translate3d(${(CX + c * u - s * w - 1).toFixed(1)}px, ${(CY + s * u + c * w - 1).toFixed(1)}px, 0)`
         n.style.opacity = ((Math.sin(r) > 0 ? 0.64 : 0.2) * k).toFixed(2)
       })
@@ -170,8 +213,8 @@ export default function AudiencesOrbit({ onAsk }) {
         const [A, B] = ORBIT[b.kind]
         const r = (ang[i] * Math.PI) / 180
         // groups spin out from the planet; the rest fade in a beat later
-        const grow = b.kind === 'group' ? k : ease(Math.max(0, intro * 1.4 - 0.4))
-        const u = A * Math.cos(r) * grow, v = B * squash * Math.sin(r) * grow
+        const grow = b.kind === 'group' ? k : ease(Math.max(0, ki * 1.4 - 0.4))
+        const u = A * Math.cos(r) * grow, v = B * sq * Math.sin(r) * grow
         const x = CX + c * u - s * v, y = CY + s * u + c * v
         const depth = (Math.sin(r) + 1) / 2
         const front = Math.sin(r) > 0
@@ -223,7 +266,7 @@ export default function AudiencesOrbit({ onAsk }) {
     }
     placeRef.current = place
     place()
-    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+    return () => { io.disconnect(); cancelAnimationFrame(raf); scroller?.removeEventListener('scroll', readOpen) }
   }, [pointer])
 
   const onMove = (e) => {
@@ -289,10 +332,6 @@ export default function AudiencesOrbit({ onAsk }) {
             </span>
             <span className="ao-a"><span className="ao-yes">{a.split[0]}%</span> <span>said yes</span></span>
           </span>
-          <button type="button" className="ao-ask ao-step" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
-            <span>Ask them</span>
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M3 7H11M11 7L7.5 3.5M11 7L7.5 10.5" stroke="#fff" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          </button>
         </div>
       )
     }
@@ -343,6 +382,7 @@ export default function AudiencesOrbit({ onAsk }) {
         {MARKERS.map((m, k) => <i key={k} ref={(el) => { markerRefs.current[k] = el }} className="ao-marker" aria-hidden />)}
 
         <button
+          ref={planetRef}
           type="button"
           className={`ao-planet ${focus?.kind === 'planet' ? 'is-hover' : ''}`}
           aria-label={`Planetarium: ${LIVE_PEOPLE} people`}
@@ -392,8 +432,20 @@ export default function AudiencesOrbit({ onAsk }) {
         )}
       </div>
     </div>
-    {/* the way in (Nov 24): the same CTA + links as layouts 2 and 3, Figma 202:2 `CTA` */}
-    <AskCta className="au-cta-wrap" onAsk={onAsk} />
+    {/* the way in: one CTA. Sid (Nov 24): the section should say what the product does well (like the live site's
+        "Four reasons"), not send people into parts of the product, so the two links became three proof points. */}
+    <AskCta className="au-cta-wrap" onAsk={onAsk} links={false} />
+    <ul className="ao-proof">
+      {PROOF.map((p) => (
+        <li key={p.title} className="ao-proof-item">
+          <span className="ao-proof-icon" aria-hidden>{p.icon}</span>
+          <span className="ao-proof-text">
+            <span className="ao-proof-title">{p.title}</span>
+            <span className="ao-proof-sub">{p.sub}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
     </>
   )
 }

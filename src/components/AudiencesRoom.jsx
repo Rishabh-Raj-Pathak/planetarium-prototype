@@ -399,7 +399,7 @@ export default function AudiencesRoom({ onAsk }) {
 
 /* The way in, Figma 210:51 + 210:56 (secondary CTA + two links). Shared by all three audiences layouts:
    room (inside its stage), picker (under the window) and orbit (under the system, added Nov 24 for the 900 fit). */
-export function AskCta({ className, onAsk }) {
+export function AskCta({ className, onAsk, links = true, children }) {
   return (
     <div className={className}>
       <button type="button" className="ar-cta" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
@@ -409,7 +409,8 @@ export function AskCta({ className, onAsk }) {
           <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff" fillOpacity="0.08" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
         </span>
       </button>
-      <div className="ar-links">
+      {children}
+      {links && <div className="ar-links">
         <button type="button" className="ar-link" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
           <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden><path d="M7 12.8333C4.25 12.8333 2.875 12.8333 2.021 11.979C1.167 11.125 1.167 9.75 1.167 7C1.167 4.25 1.167 2.875 2.021 2.021C2.875 1.167 4.25 1.167 7 1.167C9.75 1.167 11.125 1.167 11.979 2.021C12.833 2.875 12.833 4.25 12.833 7C12.833 9.75 12.833 11.125 11.979 11.979C11.125 12.833 9.75 12.833 7 12.833Z" strokeWidth="0.875" /><path d="M3.5 9.217L4.167 9.917L5.833 8.167M3.5 5.133L4.167 5.833L5.833 4.083M7.583 5.25H10.5M7.583 9.333H10.5" strokeWidth="0.875" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <span>See a sample report</span>
@@ -418,7 +419,7 @@ export function AskCta({ className, onAsk }) {
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden><circle cx="6" cy="4" r="2.667" /><path d="M10 6C11.105 6 12 5.105 12 4C12 2.895 11.105 2 10 2" strokeLinecap="round" /><ellipse cx="6" cy="11.333" rx="4.667" ry="2.667" /><path d="M12 9.333C13.17 9.59 14 10.24 14 11C14 11.686 13.324 12.282 12.333 12.58" strokeLinecap="round" /></svg>
           <span>Browse 19,032 audiences</span>
         </button>
-      </div>
+      </div>}
     </div>
   )
 }

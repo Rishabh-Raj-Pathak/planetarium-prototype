@@ -33,15 +33,10 @@
 .hm-avatar { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: rgba(14,14,14,0.72); box-shadow: inset 0 0 0 1px rgba(134,197,255,0.4); }
 .hm-avatar img { display: block; border-radius: 50%; }
 
-/* ---- nav 145:1697 (product panel recipe: dark base + top sheen, lit bottom stroke, aurora edge light) ----
+/* ---- nav 145:1697 (product panel recipe: dark base + top sheen, neutral hairline; Sid Nov 24: no colour) ----
    Figma's 12px backdrop blur is left out: the motion guard bans live blurs, and the nav sits on still sky. */
 .hm-nav { position: absolute; left: 160px; top: 16px; width: 1120px; height: 56px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 24px; border-radius: 28px; border: 1px solid transparent; background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 60%), rgba(17,17,20,0.72); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 8px rgba(0,0,0,0.4), 0 24px 48px rgba(0,0,0,0.6); }
-.hm-nav::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 50%, rgba(124,131,255,0.28) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
-/* nav atmosphere 148:20: all three layers share Figma's wash-fade mask (clear above 30%, full at the bottom edge) */
-.hm-nav-atmos { position: absolute; inset: -1px; border-radius: 28px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, transparent 30%, #000 100%); mask-image: linear-gradient(180deg, transparent 30%, #000 100%); }
-.hm-nav-wash { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(46,200,255,0.02) 0%, rgba(46,200,255,0.12) 22%, rgba(1,96,222,0.16) 50%, rgba(178,45,255,0.12) 78%, rgba(178,45,255,0.02) 100%); }
-.hm-nav-edge { position: absolute; left: 56px; right: 56px; bottom: 0; height: 1px; background: linear-gradient(90deg, rgba(46,200,255,0) 0%, rgba(46,200,255,0.5) 22%, rgba(168,180,255,0.6) 50%, rgba(178,45,255,0.5) 78%, rgba(178,45,255,0) 100%); }
-.hm-nav-bloom { position: absolute; left: 120px; right: 120px; bottom: 0; height: 4px; filter: blur(2px); background: linear-gradient(90deg, rgba(46,200,255,0) 0%, rgba(46,200,255,0.28) 25%, rgba(124,131,255,0.32) 50%, rgba(178,45,255,0.28) 75%, rgba(178,45,255,0) 100%); }
+.hm-nav::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.08) 100%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .hm-nav-left { position: relative; display: flex; align-items: center; gap: 48px; }
 .hm-logo { display: flex; align-items: center; gap: 8px; }
 .hm-logo img { width: 24px; height: 24px; }
@@ -299,14 +294,40 @@
 @keyframes hm-hero-out { to { opacity: 0; visibility: hidden; } }
 .hm-seam { height: 320px; background: linear-gradient(180deg, rgba(14,14,14,0) 0%, rgba(14,14,14,0.18) 30%, rgba(14,14,14,0.5) 55%, rgba(14,14,14,0.82) 78%, #0e0e0e 100%); }
 
-/* nav, docked (page scrolled): it steps back. Aurora edge off, near-solid base, a touch smaller, 4px higher.
+/* nav, docked (page scrolled): it steps back. Near-solid base, a touch smaller, 4px higher.
    Book a demo keeps its colour, it's the one action that stays loud. */
 .hm-nav { transform-origin: 50% 0; transition: scale 420ms var(--ease-out), translate 420ms var(--ease-out); }
 .hm-nav-solid { position: absolute; inset: 0; border-radius: 27px; background: rgba(16,16,19,0.94); opacity: 0; transition: opacity 320ms var(--ease-ui); pointer-events: none; }
-.hm-nav-atmos, .hm-rim-catch { transition: opacity 320ms var(--ease-ui); }
+.hm-rim-catch { transition: opacity 320ms var(--ease-ui); }
 .hm-nav.is-docked { scale: 0.94; translate: 0 -4px; }
 .hm-nav.is-docked .hm-nav-solid { opacity: 1; }
-.hm-nav.is-docked .hm-nav-atmos { opacity: 0; }
 .hm-nav.is-docked .hm-rim-catch { opacity: 0.4; }
 .is-phone .hm-nav.is-docked { scale: 1; translate: 0; }
 @media (prefers-reduced-motion: reduce) { .hm-nav { transition: none; } }
+
+/* ================= scroll: hero -> audiences orbit (Sid, Nov 24: "cooler and smoother, rn it's just an overlay") =====
+   No dark sheet sliding over the hero any more. The orbit section is see-through: as the page scrolls, the hero
+   content lifts away, the fan of light under the box flattens toward the horizon (scaleY from its bottom edge) and
+   fades as it gets thin, the sky dims out, and the orbit below opens from that flat line (AudiencesOrbit.jsx).
+   Picker and room layouts keep the old seam (their section is opaque). */
+.hm-floorlight { position: absolute; inset: 0; transform-origin: 50% 100%; }
+/* the sky clips (overflow hidden makes it a scroll container), so the light floor names the page's timeline */
+.hm-root { scroll-timeline: --hm-page block; }
+.hm-root:has(.au-root.is-orbit) .hm-seam { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hm-root:has(.au-root.is-orbit) .hm-floorlight { will-change: scale, opacity; animation: hm-floor-flat linear both; animation-timeline: --hm-page; animation-range: 0 64vh; }
+    .hm-root:has(.au-root.is-orbit) .hm-scene > .hm-sky:not(.hm-sky-front) { animation-name: hm-sky-out; }
+  }
+}
+.hm-floorfade { position: absolute; left: 0; right: 0; bottom: 0; height: 60%; opacity: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14,14,14,0) 0%, rgba(14,14,14,0.6) 40%, #0e0e0e 80%); }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hm-root:has(.au-root.is-orbit) .hm-floorfade { animation: hm-fade-in linear both; animation-timeline: --hm-page; animation-range: 0 30vh; }
+    .hm-root:has(.au-root.is-orbit) .hm-entry { animation: hm-fade-out linear both; animation-timeline: --hm-page; animation-range: 8vh 56vh; }
+  }
+}
+@keyframes hm-fade-in { to { opacity: 1; } }
+@keyframes hm-fade-out { to { opacity: 0; } }
+@keyframes hm-floor-flat { 0% { scale: 1 1; opacity: 1; } 60% { opacity: 0.8; } 100% { scale: 1 0.02; opacity: 0; } }
+@keyframes hm-sky-out { 60% { opacity: 0.5; } to { opacity: 0; } }
