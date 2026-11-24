@@ -50,11 +50,13 @@ button.ao-body { cursor: pointer; }
 .ao-root.has-focus .ao-body:not(.is-kin):not(.ao-far) .ao-bezel { opacity: 0.32; }
 
 /* a group: three of its people in a triangle (88 bezel, 36 faces) */
-/* three 30px faces packed inside the 80px ring: 4px between faces, ~4px clear of the ring, never overlapping */
-.ao-f { position: absolute; width: 30px; height: 30px; border-radius: 50%; }
-.ao-f0 { left: 29px; top: 12px; }
-.ao-f1 { left: 12px; top: 42px; }
-.ao-f2 { left: 46px; top: 42px; }
+/* three 28px faces in a triangle centred on the bezel (44,44), 4px apart, at least 6px clear of the ring's inner
+   edge (ring inset 4 → inner radius 39; farthest face edge 18.9 + 14 = 32.9). Nov 24: at 30px they sat ~2px off
+   the ring and read as touching it once the orbit scales down. */
+.ao-f { position: absolute; width: 28px; height: 28px; border-radius: 50%; }
+.ao-f0 { left: 30px; top: 12px; }
+.ao-f1 { left: 14px; top: 40px; }
+.ao-f2 { left: 46px; top: 40px; }
 .ao-solo { position: absolute; left: 4px; top: 4px; width: 44px; height: 44px; border-radius: 50%; }
 
 /* Cards (Nov 24 rework): floating labels, not product cards. Group = name + one line (count + what they post about),
