@@ -7,7 +7,8 @@ import './audiences-room.css'
    - Rings: white hairlines that fade out toward the header, each lifted by a soft black shadow. A few pixels ride them.
    - People bob a little; the layers drift apart with the pointer (rings least, chips most) for depth.
    - Two roaming cursors (other people in the room) glide from person to person. Each label is the group of the
-     person it rests on, and that person answers in a reply bubble while it rests there.
+     person it rests on, and that person answers in a reply bubble while it rests there. Only one reply shows at a time,
+     and the cursor resting on the person who is talking drops its label (the reply already names the group).
    - Hover (or tap) a person: they answer you. The roaming cursors step back while you do.
    - Every few seconds the question changes to the next audience: the bubble swaps, a ripple runs across the rings,
      the answer count and the result count up again.
@@ -22,24 +23,25 @@ const TEXT = { cyan: '#77DBFF', blue: '#96C8FF', indigo: '#AAAEFF', violet: '#DC
 const LABEL = { yes: 'Yes', unsure: 'Not sure', no: 'No' }
 // [ring, angle, size, face, opacity] from the Figma frame
 const PEOPLE = [
+  // three sizes only (near 88, mid 64, far 48), mirrored left and right, kept clear of the chips and the CTA
   [456, 196, 88, 7, 1],
-  [360, 140, 104, 1, 1],
+  [456, 150, 88, 1, 1],
   [456, 330, 64, 12, 1],
-  [360, 352, 92, 16, 1],
-  [552, 186, 52, 3, 0.72],
-  [552, 164, 48, 18, 0.64],
-  [552, 14, 52, 5, 0.72],
-  [456, 22, 72, 10, 1],
+  [360, 352, 88, 16, 1],
+  [552, 186, 48, 3, 0.64],
+  [552, 164, 64, 18, 1],
+  [552, 345, 48, 5, 0.64],
+  [552, 20, 64, 10, 1],
 ].map(([r, deg, size, face, op], i) => {
   const a = (deg * Math.PI) / 180
   // replies open above, except where that would cover the header or the result chip
-  return { i, x: CX + r * Math.cos(a), y: CY + r * Math.sin(a), size, face, op, near: op === 1, below: i === 2 || i === 7 }
+  return { i, x: CX + r * Math.cos(a), y: CY + r * Math.sin(a), size, face, op, near: op === 1, below: i === 2 || i === 6 }
 })
 // ring markers: [ring, start angle, degrees per second]
 const MARKERS = [[264, 18, 2.2], [360, 118, -1.6], [456, 62, 1.2], [552, 150, -0.8], [360, 236, 1.6], [456, 304, -1.1]]
 // the two roaming cursors and the people they like to visit (near people only)
 const ROAMERS = [
-  { tint: 'blue', start: 1, route: [1, 0, 7, 1, 3] },
+  { tint: 'blue', start: 0, route: [0, 1, 5, 0, 3] },
   { tint: 'violet', start: 3, route: [3, 7, 2, 0, 3, 1] },
 ]
 const CYCLE = 9000
@@ -121,7 +123,7 @@ export default function AudiencesRoom({ onAsk }) {
   const [ai, setAi] = useState(0)
   const [sent, setSent] = useState(0) // restarts the send animation
   const [hover, setHover] = useState(null) // person index the user is on
-  const [auto, setAuto] = useState([null, null]) // person each roaming cursor rests on
+  const [auto, setAuto] = useState(ROAMERS.map((r) => r.start)) // person each roaming cursor rests on
   const [shownReplies, setShownReplies] = useState([]) // [{ i, out }]
   const [roamLabels, setRoamLabels] = useState(ROAMERS.map((r) => r.start))
   const pointer = useRef({ x: 0, y: 0, on: false }).current
@@ -139,8 +141,12 @@ export default function AudiencesRoom({ onAsk }) {
     return () => ro.disconnect()
   }, [])
 
-  // which replies are on screen: the user's, else whatever the roaming cursors rest on (max 2); exits linger 160 ms
-  const wanted = hover != null ? [hover] : auto.filter((v, k, arr) => v != null && arr.indexOf(v) === k)
+  // exits linger 160 ms
+  // one reply at a time (two at once read as clutter): yours, else the person the latest cursor came to rest on
+  const [latest, setLatest] = useState(ROAMERS[0].start)
+  const resting = auto.filter((v) => v != null)
+  const speaker = resting.includes(latest) ? latest : resting.length ? resting[resting.length - 1] : null
+  const wanted = hover != null ? [hover] : speaker != null ? [speaker] : []
   const wantedKey = wanted.join(',')
   useEffect(() => {
     setShownReplies((cur) => {
@@ -225,6 +231,7 @@ export default function AudiencesRoom({ onAsk }) {
           if (c.t === 1) {
             c.dwell = 2200 + Math.random() * 900
             setAuto((v) => { const n = [...v]; n[c.k] = c.rest; return n })
+            setLatest(c.rest)
           }
         } else if (userRef.current == null) {
           c.dwell -= dt
@@ -382,7 +389,7 @@ export default function AudiencesRoom({ onAsk }) {
           {ROAMERS.map((r, k) => (
             <div key={k} ref={(n) => { roamRefs.current[k] = n }} className="ar-roam" aria-hidden>
               <Pointer />
-              <span className="ar-roam-label" style={{ '--tint': TINT[r.tint], color: TEXT[r.tint] }}>{replyOf(a, roamLabels[k]).group}</span>
+              <span className={`ar-roam-label ${hover == null && auto[k] != null && auto[k] === speaker ? 'is-quiet' : ''}`} style={{ '--tint': TINT[r.tint], color: TEXT[r.tint] }}>{replyOf(a, roamLabels[k]).group}</span>
             </div>
           ))}
         </div>

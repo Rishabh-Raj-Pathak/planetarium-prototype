@@ -49,11 +49,11 @@
 .ar-chip-face { position: relative; display: flex; align-items: center; gap: 10px; box-sizing: border-box; background: linear-gradient(180deg, #222226, #161618);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 24px 48px rgba(0,0,0,0.72), 0 4px 8px rgba(0,0,0,0.5); white-space: nowrap; }
 .ar-chip-face::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.04)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none; }
-.ar-tile { left: 380px; top: 192px; --r: -10deg; }
+.ar-tile { left: 380px; top: 192px; --r: -8deg; }
 .ar-tile .ar-chip-face { width: 64px; height: 64px; justify-content: center; border-radius: 20px; }
-.ar-answers { left: 902px; top: 186px; --r: 6deg; }
+.ar-answers { left: 828px; top: 148px; --r: 4deg; }
 .ar-answers .ar-chip-face { height: 46px; padding: 8px 16px 8px 8px; border-radius: 22px; }
-.ar-result { left: 936px; top: 416px; --r: 8deg; }
+.ar-result { left: 930px; top: 500px; --r: 4deg; }
 .ar-result .ar-chip-face { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px 16px; border-radius: 18px; }
 .ar-chip-text { display: flex; align-items: baseline; gap: 4px; font-size: 14px; line-height: 20px; }
 .ar-result .ar-chip-text { gap: 6px; }
@@ -103,7 +103,8 @@
 .ar-roam svg { display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.6)); }
 .ar-roam-label { position: absolute; left: 16px; top: 18px; padding: 6px 12px; border-radius: 16px; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap;
   background: linear-gradient(color-mix(in srgb, var(--tint) 16%, transparent), color-mix(in srgb, var(--tint) 16%, transparent)), rgba(14,14,14,0.92);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 32%, transparent), 0 8px 16px rgba(0,0,0,0.6); }
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 32%, transparent), 0 8px 16px rgba(0,0,0,0.6); transition: opacity 200ms ease; }
+.ar-roam-label.is-quiet { opacity: 0; }
 
 /* CTA 210:51 + links 210:56 */
 .ar-cta-wrap { position: absolute; left: 0; right: 0; top: 592px; display: flex; flex-direction: column; align-items: center; gap: 32px; }
