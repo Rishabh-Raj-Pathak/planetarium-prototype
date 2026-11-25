@@ -5,6 +5,7 @@
 .wb-root { --wb-out: cubic-bezier(0.22, 1, 0.36, 1); --wb-accel: cubic-bezier(0.4, 0, 1, 1); --wb-hover: 520ms cubic-bezier(0.25, 0.1, 0.25, 1);
   position: relative; z-index: 3; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; }
 .wb-pin { position: relative; overflow: clip; }
+.wb-switch { position: absolute; top: 32px; right: calc((100% - 1120px * var(--wb-s, 1)) / 2); z-index: 6; transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1); }
 .wb-root.is-pinned .wb-pin { position: sticky; top: 0; height: 100vh; }
 .wb-sky { position: absolute; inset: 0; pointer-events: none; }
 .wb-frame { position: relative; z-index: 1; display: flex; justify-content: center; }

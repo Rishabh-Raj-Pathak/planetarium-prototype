@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './what-you-get-back.css'
+import LayoutSwitch, { useSectionLayout } from './LayoutSwitch.jsx'
+import WybHandOver from './WybHandOver.jsx'
 import { STUDIES } from './wybData.js'
 import { Mark } from './AudiencesRoom.jsx'
 import { startStarSky } from './homeStars.js'
@@ -76,7 +78,7 @@ function makeStars(w, h) {
   return out
 }
 
-export default function WhatYouGetBack({ onAsk }) {
+function WybWindow({ onAsk, switcher }) {
   const rootRef = useRef(null)
   const panelRef = useRef(null)
   const listRef = useRef(null)
@@ -332,6 +334,7 @@ export default function WhatYouGetBack({ onAsk }) {
       const top = root.getBoundingClientRect().top - scroller.getBoundingClientRect().top
       const span = root.offsetHeight - vh
       const p = Math.min(1, Math.max(0, -top / span))
+      root.classList.toggle('is-docked', top < 80) // the layout chip steps out from under the sticky nav
       if (top < vh * 0.45) {
         const k = Math.min(3, Math.floor(p * 3.999))
         go(k)
@@ -415,8 +418,9 @@ export default function WhatYouGetBack({ onAsk }) {
     <section
       ref={rootRef}
       className={`wb-root ${mode.pinned ? 'is-pinned' : ''} ${mode.wide ? 'is-wide' : 'is-narrow'}`}
-      style={mode.pinned ? { height: mode.vh + 3 * stepPx } : undefined}
+      style={mode.pinned ? { height: mode.vh + 3 * stepPx, '--wb-s': mode.s } : { '--wb-s': mode.s }}
     >
+      {switcher && <div className="wb-switch">{switcher}</div>}
       <div className="wb-pin">
         <div ref={skyRef} className="wb-sky" aria-hidden />
         <div className="wb-frame">
@@ -520,4 +524,17 @@ export default function WhatYouGetBack({ onAsk }) {
       </div>
     </section>
   )
+}
+
+/* The section, with a layout switch for reviewers (top right, as on the audiences section; Nov 25, Rishabh):
+   Layout 1 = "Hand it over" (WybHandOver.jsx, Figma 309:2 row "Layout 1"), the default.
+   Layout 2 = "One window" (above, Figma 298:2 + states, row "Layout 2"). The pick is remembered per browser. */
+const LAYOUTS = [
+  { id: 'handover', label: 'Layout 1', hint: 'Hand it over: the creative, then the report' },
+  { id: 'window', label: 'Layout 2', hint: 'One window: four studies, one result' },
+]
+export default function WhatYouGetBack({ onAsk }) {
+  const [layout, setLayout] = useSectionLayout('wyb', LAYOUTS)
+  const switcher = <LayoutSwitch options={LAYOUTS} value={layout} onChange={setLayout} />
+  return layout === 'window' ? <WybWindow onAsk={onAsk} switcher={switcher} /> : <WybHandOver onAsk={onAsk} switcher={switcher} />
 }

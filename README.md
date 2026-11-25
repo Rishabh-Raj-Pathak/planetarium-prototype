@@ -47,6 +47,25 @@ Results with the headline. Overview in the sidebar leaves the page while it keep
   Rate changes use `updatePlaybackRate` in 4 steps: setting `playbackRate` every frame on ~30 running animations
   cost ~120ms a frame.
 
+## Landing page: "What you get back"
+
+Two layouts behind the reviewers' switch (top right of the section, remembered per browser as `pl-layout-wyb`).
+Figma: section "What you get back" (309:2) on the website file, one row per layout.
+
+- **Layout 1, "Hand it over"** (`WybHandOver.jsx`, `wybHandover.js`, `wyb-handover.css`; default). The four live
+  studies, all run for Washed (getwashedaway.com). Desktop pins the section and the scroll plays three beats: the real
+  creative in front of a soft product Overview; live quotes pin onto the parts they bite, with a highlighter swipe; the
+  creative tucks into the dashboard's subject chip, the pins fly into its face pile, the blur lifts and the call, the
+  alt-look donut and "Do this first" land. Tabs (creative thumbnails) replay the story for another study, the new
+  creative growing out of its tab. Phones, short screens and reduced motion play it once on a clock (reduced: end state).
+- The blur is three copies cross-faded with `plus-lighter`: the live dashboard and two baked blurs
+  (`public/home/wyb/dash-<id>-soft|mid.webp`). Live CSS blur on two DOM copies cost ~20% of frames. **After changing the
+  dashboard's copy or look, re-bake:** run the dev server, then `node tools/bake-wyb.mjs http://localhost:5173/`.
+- Every move starts from where the thing is (computed style read once per beat, all reads before all writes; one read
+  after each write cost a 100 ms frame) and ends written to style. AMD iGPU, 1440×900: 60 fps p95 through every beat
+  once warm; the very first beat in a fresh browser still pays the GPU warm-up.
+- **Layout 2, "One window"** (`WhatYouGetBack.jsx`, Figma 298:2): the earlier four-studies window with the people matrix.
+
 ## Large screens
 
 - The study card, setup stage and start screen are fluid from 1100 to ~2300 CSS px. Overview, Data and Report were exported
