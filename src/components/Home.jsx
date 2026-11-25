@@ -1,7 +1,8 @@
 import { startHeroDrop } from './heroDrop.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Audiences from './Audiences.jsx'
-import WhatYouGetBack from './WhatYouGetBack.jsx'
+// "What you get back" is hidden for now (Nov 25): uncomment this import and the two <WhatYouGetBack /> mounts below to bring it back
+// import WhatYouGetBack from './WhatYouGetBack.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -816,7 +817,7 @@ export default function Home({ onSignIn }) {
             <div className="hm-below" style={{ top: L.pageH + (L.gap || 0) }}>
               <div className="hm-below-in">
                 <Audiences onAsk={onSignIn} />
-                <WhatYouGetBack onAsk={onSignIn} />
+                {/* <WhatYouGetBack onAsk={onSignIn} /> */}
               </div>
             </div>
           )}
@@ -840,7 +841,7 @@ export default function Home({ onSignIn }) {
         </div>
       )}
       {phone && <Audiences onAsk={onSignIn} />}
-      {phone && <WhatYouGetBack onAsk={onSignIn} />}
+      {/* {phone && <WhatYouGetBack onAsk={onSignIn} />} */}
     </div>
   )
 }
