@@ -1,6 +1,7 @@
 import { startHeroDrop } from './heroDrop.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Audiences from './Audiences.jsx'
+import WhatYouGetBack from './WhatYouGetBack.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -130,7 +131,12 @@ function PageStars({ L, rootRef }) {
     const pointer = { x: 0, y: 0, vy: 0, on: false }
     let sky = null, anim = null, key = '', timer = 0, onScroll = null
     const build = () => {
-      const V = root.clientHeight, M = Math.max(0, root.scrollHeight - V)
+      const V = root.clientHeight
+      // the sky stops where "What you get back" starts: that section pins and brings its own one-screen sky, so this
+      // canvas never grows past the orbit (it is drawn every frame, its cost is its area)
+      const wb = root.querySelector('.wb-root')
+      const wbTop = wb ? wb.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop : Infinity
+      const M = Math.max(0, Math.min(root.scrollHeight - V, wbTop - V))
       // tall enough to fill the screen at the very bottom of the page, and never past it (no extra scroll)
       const h = Math.round(V + 0.5 * M)
       const next = `${L.w}x${h}x${M}`
@@ -806,7 +812,14 @@ export default function Home({ onSignIn }) {
           {/* once the page scrolls, the first screen's bottom edge fades into the next section (no hard cut
               through the streams); unscrolled, the first screen looks exactly like Figma */}
           {L && <div ref={seamRef} className="hm-seam" style={{ top: L.pageH - 320 }} aria-hidden />}
-          {L && <div className="hm-below" style={{ top: L.pageH + (L.gap || 0) }}><Audiences onAsk={onSignIn} /></div>}
+          {L && (
+            <div className="hm-below" style={{ top: L.pageH + (L.gap || 0) }}>
+              <div className="hm-below-in">
+                <Audiences onAsk={onSignIn} />
+                <WhatYouGetBack onAsk={onSignIn} />
+              </div>
+            </div>
+          )}
         </>
       )}
 
@@ -827,6 +840,7 @@ export default function Home({ onSignIn }) {
         </div>
       )}
       {phone && <Audiences onAsk={onSignIn} />}
+      {phone && <WhatYouGetBack onAsk={onSignIn} />}
     </div>
   )
 }

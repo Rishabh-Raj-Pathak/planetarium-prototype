@@ -79,7 +79,11 @@ export function startHeroDrop(root, { L, drop = null }) {
   const rootR = root.getBoundingClientRect()
   const st0 = root.scrollTop
   const V = root.clientHeight
-  const M = root.scrollHeight - V // the whole scroll
+  // the scroll this transition owns: up to where the orbit section ends (Nov 25: "What you get back" now follows it,
+  // and the orbit should be fully open by its own end, not the page's)
+  const au = planet.closest('.au-root')
+  const auEnd = au ? au.getBoundingClientRect().bottom - rootR.top + st0 - V : Infinity
+  const M = Math.min(root.scrollHeight - V, auEnd)
   if (M < V * 0.5) return () => {}
   const k = L.s // stage px -> screen px
   // positions in page px (as if unscrolled). Measured with no drop animation running (the caller cancels first) and
