@@ -12,7 +12,8 @@ import { playScene, exitScene, startTether, still, EASE } from './getbackMotion.
    change; tabs move on by themselves every DUR ms while the section is on screen and nobody is pointing at it.
    The review hangs on a tether: it trails its anchor when the stage leans with the pointer, and can be pulled. */
 
-const DUR = 11000
+const DUR = 5200 // one question's turn: long enough to read the card, short enough to see all four before scrolling on
+const INTENT = 110 // hovering a question this long opens it (a pointer just passing over the list doesn't flick through it)
 const cx = (...c) => c.filter(Boolean).join(' ')
 const ease = (b) => `cubic-bezier(${b.join(', ')})`
 
@@ -28,47 +29,11 @@ function Words({ text }) {
   ))
 }
 
-function AdCard({ c }) {
+// the creatives are Figma renders (section 408:3530), each with its 60% dim baked in; placed in stage px
+function Creative({ c }) {
   return (
-    <div className={cx('gb-cre gb-ad', c.w > 180 && 'is-wide')} style={{ left: c.x, top: c.y, width: c.w }}>
-      <div className="gb-ad-head">
-        <span className="gb-ad-av">w.</span>
-        <span className="gb-ad-name"><span className="gb-ad-brand">washed.</span><span className="gb-ad-sp">Sponsored</span></span>
-        {c.chipIn === 'header' && <><span className="gb-grow" /><span className="gb-chip">{c.chip}</span></>}
-      </div>
-      <div className="gb-ad-img" style={{ height: c.ph }}>
-        <img alt="" src={ASSET(c.photo)} draggable="false" />
-        <span className="gb-ad-shade" />
-        {c.chipIn === 'image' && <span className="gb-chip gb-chip-on">{c.chip}</span>}
-      </div>
-      <div className="gb-ad-cap">{c.caption}</div>
-      <div className="gb-ad-cta">
-        {c.url ? <span className="gb-ad-url">{c.url}</span> : (
-          <span className="gb-ad-price"><span className="gb-ad-now">{c.price}</span>{c.was && <span className="gb-ad-was">{c.was}</span>}</span>
-        )}
-        {c.shop && <span className="gb-ad-shop">Shop now</span>}
-      </div>
-    </div>
-  )
-}
-
-function SiteCard() {
-  return (
-    <div className="gb-cre gb-site">
-      <div className="gb-site-bar">
-        <img alt="" src={ASSET('dot.svg')} /><img alt="" src={ASSET('dot.svg')} /><img alt="" src={ASSET('dot.svg')} />
-        <span className="gb-site-url">getwashedaway.com</span>
-        <span className="gb-site-bal" />
-      </div>
-      <div className="gb-site-hero">
-        <img alt="" src={ASSET('photo-site.webp')} draggable="false" />
-        <span className="gb-site-shade" />
-        <span className="gb-site-nav"><span className="gb-site-logo">washed.</span><span className="gb-site-links"><span>Shop</span><span>Ritual</span></span></span>
-        <span className="gb-site-copy">
-          <span className="gb-site-h">Wash away what’s weighing on you</span>
-          <span className="gb-site-btn">Shop the ritual</span>
-        </span>
-      </div>
+    <div className={cx('gb-cre', c.sh && `is-${c.sh}`)} style={{ left: c.x, top: c.y, width: c.w, height: c.h, borderRadius: c.r }}>
+      <img alt="" src={ASSET(c.src)} width={c.w} height={c.h} draggable="false" />
     </div>
   )
 }
@@ -166,7 +131,7 @@ function Donut({ chart }) {
 function Card({ card }) {
   const ch = card.chart
   return (
-    <div className="gb-card" style={{ gap: card.gap }}>
+    <div className="gb-card" style={{ left: card.x, top: card.y, width: card.w, gap: card.gap, paddingLeft: card.padL ? card.padL - 1 : undefined }}>
       <div className="gb-rec">
         <div className="gb-label">
           <img alt="" src={ASSET('mark.svg')} width="16" height="16" />
@@ -198,15 +163,17 @@ function Card({ card }) {
 function Review({ r }) {
   return (
     <div className={cx('gb-review', `is-${r.corner}`)} data-anchor={r.anchor} style={{ left: r.x, top: r.y, width: r.w }} title="Pull me">
-      <div className="gb-bubble">
+      <div className="gb-bubble" style={{ borderRadius: r.r.map((v) => `${v}px`).join(' '), padding: r.pad.map((v) => `${v}px`).join(' '), transformOrigin: ORIGIN[r.corner] }}>
         <p className="gb-rv-group" style={{ color: r.tint }}>{r.group}</p>
         <p className="gb-rv-q"><Words text={`“${r.quote}”`} /></p>
       </div>
-      <img alt="" className="gb-avatar" src={ASSET('avatar.webp')} width="66" height="66" draggable="false" />
+      {/* the 66px render holds the 36px circle at (15, 11), its ring and shadow around it */}
+      <img alt="" className="gb-avatar" src={ASSET('avatar.webp')} width="66" height="66" draggable="false" style={{ left: r.av[0] - 15, top: r.av[1] - 11, right: 'auto', bottom: 'auto' }} />
     </div>
   )
 }
 
+const ORIGIN = { tl: '0 0', tr: '100% 0', br: '100% 100%', bl: '0 100%' }
 // where the review swings in from: a little off its avatar corner
 const KICK = { tl: [-10, -14], tr: [10, -14], br: [12, 12], bl: [-12, 12] }
 
@@ -215,11 +182,11 @@ function Scene({ t, sceneRef }) {
     <div ref={sceneRef} className="gb-scene">
       <div className="gb-layer gb-layer-cre">
         <div className="gb-give">
-          {t.creative.kind === 'site' ? <SiteCard /> : t.creative.cards.map((c, i) => <AdCard key={i} c={c} />)}
+          {t.creative.items.map((c) => <Creative key={c.src} c={c} />)}
         </div>
       </div>
       <div className="gb-layer gb-layer-card"><Card card={t.card} /></div>
-      <span className="gb-fade" aria-hidden />
+      <span className={cx('gb-fade', t.card.fade === 'left' && 'is-left')} aria-hidden />
       <Review r={t.review} />
     </div>
   )
@@ -240,13 +207,14 @@ export default function GetBack({ onAsk }) {
   const reduced = useRef(still())
   const scaleRef = useRef(1)
   useEffect(() => { scaleRef.current = scale }, [scale])
-  // the light on the timeline runs only while someone can see it, isn't pointing at the section, and the orbit's
-  // thread has arrived (orbitThread.js: until then the timeline is still being drawn in from the orbit)
+  // the light on the timeline runs whenever the section is on screen: it starts by itself, whatever the scroll is
+  // doing (the orbit's thread still draws the line in, orbitThread.js, but nothing waits for it). It holds while the
+  // pointer is on a question or on the stage, so whatever someone is looking at stays put.
   function syncProg() {
     const list = progAnim.current
     if (!list) return
     const L = live.current
-    const run = L.inView && !L.hover && !L.hidden && L.threaded
+    const run = L.inView && !L.hover && !L.hidden
     for (const a of list) {
       if (run && a.playState === 'paused') a.play()
       else if (!run && a.playState === 'running') a.pause()
@@ -263,7 +231,7 @@ export default function GetBack({ onAsk }) {
 
   // decode every tab's pictures at idle, so a tab change never waits on an image decode mid-entrance
   useEffect(() => {
-    const files = ['atmos.webp', 'avatar.webp', 'photo-price.webp', 'photo-offers.webp', 'photo-ads-a.webp', 'photo-ads-b.webp', 'photo-site.webp', 'arc-0.webp', 'arc-1.webp', 'arc-2.webp', 'track.webp', 'dotted-ring.webp', 'ruler.svg', 'tank-a-empty.svg', 'tank-a-lit.svg', 'tank-b-empty.svg', 'tank-b-lit.svg', 'sw-0.svg', 'sw-1.svg', 'sw-2.svg', 'dot.svg']
+    const files = ['atmos.webp', 'avatar.webp', 'cre-price.webp', 'chip-a.webp', 'chip-b.webp', 'cre-story-a.webp', 'cre-story-b.webp', 'cre-tiktok-a.webp', 'cre-tiktok-b.webp', 'cre-safari.webp', 'arc-0.webp', 'arc-1.webp', 'arc-2.webp', 'track.webp', 'dotted-ring.webp', 'ruler.svg', 'tank-a-empty.svg', 'tank-a-lit.svg', 'tank-b-empty.svg', 'tank-b-lit.svg', 'sw-0.svg', 'sw-1.svg', 'sw-2.svg']
     const keep = []
     const go = () => files.forEach((f) => { const im = new Image(); im.src = ASSET(f); keep.push(im); im.decode?.().catch(() => {}) })
     const id = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200)
@@ -279,12 +247,12 @@ export default function GetBack({ onAsk }) {
     return () => ro.disconnect()
   }, [])
 
-  // seen = its top is a fifth of the way up the screen (being read, not arriving); in view = any of it on screen
+  // seen = its top is an eighth of the way up the screen; in view = any of it on screen
   useEffect(() => {
     const el = stageRef.current
     if (!el) return
     if (reduced.current || !('IntersectionObserver' in window)) { setSeen(true); return }
-    const once = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setSeen(true); once.disconnect() } }, { rootMargin: '0px 0px -20% 0px' })
+    const once = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setSeen(true); once.disconnect() } }, { rootMargin: '0px 0px -12% 0px' })
     once.observe(el)
     const watch = new IntersectionObserver((es) => { live.current.inView = es[es.length - 1].isIntersecting; syncProg() })
     watch.observe(rootRef.current)
@@ -361,6 +329,15 @@ export default function GetBack({ onAsk }) {
     railRef.current?.children[n]?.focus()
   }
   const hover = (on) => (e) => { if (e.pointerType !== 'touch') { live.current.hover = on; syncProg() } }
+  // hover a question to open it, after a short intent delay; the timer is held while the pointer is on it
+  const intent = useRef(0)
+  useEffect(() => () => clearTimeout(intent.current), [])
+  const enterTab = (i) => (e) => {
+    if (e.pointerType === 'touch') return
+    clearTimeout(intent.current)
+    intent.current = setTimeout(() => select(i), INTENT)
+  }
+  const leaveTab = () => clearTimeout(intent.current)
 
   return (
     <section ref={rootRef} className="gb-root" aria-labelledby="gb-heading">
@@ -379,7 +356,7 @@ export default function GetBack({ onAsk }) {
             <span className="gb-tl" aria-hidden />
             <div ref={railRef} className="gb-rail" role="tablist" aria-label="Studies" onKeyDown={onKey}>
               {TABS.map((t, i) => (
-                <button key={t.id} type="button" role="tab" aria-selected={i === tab} tabIndex={i === tab ? 0 : -1} className={cx('gb-tab', i === tab && 'is-on')} onClick={() => select(i)}>
+                <button key={t.id} type="button" role="tab" aria-selected={i === tab} tabIndex={i === tab ? 0 : -1} className={cx('gb-tab', i === tab && 'is-on')} onClick={() => select(i)} onPointerEnter={enterTab(i)} onPointerLeave={leaveTab}>
                   <span className="gb-node" aria-hidden />
                   {i === tab && (
                     <span className="gb-trail" aria-hidden>

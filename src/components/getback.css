@@ -99,50 +99,19 @@
 /* the page-colour fade over the card's right side (372:14, a #0E0E0E rect blurred 150) as a gradient */
 .gb-fade { position: absolute; left: 552px; top: 0; width: 148px; height: 100%; pointer-events: none; background: linear-gradient(90deg, rgba(14,14,14,0) 0%, rgba(14,14,14,0.3) 32%, rgba(14,14,14,0.62) 59%, rgba(14,14,14,0.9) 80%, #0e0e0e 100%); }
 
-/* creatives 376:62 / 376:119 */
-.gb-give { position: absolute; left: 31px; top: 31px; width: 192px; }
-.gb-cre { position: absolute; box-sizing: border-box; overflow: hidden; background: #161618; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.56); user-select: none; }
-/* the stroke sits inside the card like Figma's, over the photo */
-.gb-cre::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgba(255,255,255,0.08); pointer-events: none; }
-.gb-ad { display: flex; flex-direction: column; }
-.gb-ad-head { display: flex; align-items: center; gap: 6px; padding: 8px; }
-.gb-ad.is-wide .gb-ad-head { gap: 8px; padding: 8px 10px; }
-.gb-ad-av { display: flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 10px; background: #6a0c0c; font-size: 10px; line-height: 12px; font-weight: 500; }
-.gb-ad-name { display: flex; flex-direction: column; white-space: nowrap; }
-.gb-ad-brand { font-size: 12px; line-height: 16px; font-weight: 500; }
-.gb-ad-sp { font-size: 10px; line-height: 12px; color: rgba(255,255,255,0.48); }
-.gb-grow { flex: 1; }
-.gb-chip { flex: none; padding: 3px 9px; border: 1px solid rgba(255,255,255,0.14); border-radius: 999px; background: rgba(14,14,16,0.78); font-size: 12px; line-height: 16px; white-space: nowrap; }
-.gb-chip-on { position: absolute; left: 8px; top: 8px; }
-.gb-ad-img { position: relative; overflow: hidden; }
-.gb-ad-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.gb-ad-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.04) 60%, rgba(0,0,0,0.42) 100%); }
-.gb-ad-cap { padding: 10px 10px 6px; font-size: 12px; line-height: 16px; color: rgba(255,255,255,0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gb-ad-cta { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; font-size: 12px; line-height: 16px; white-space: nowrap; }
-.gb-ad-price { display: flex; align-items: baseline; gap: 6px; }
-.gb-ad-now { font-weight: 500; }
-.gb-ad-was { color: rgba(255,255,255,0.4); text-decoration: line-through; }
-.gb-ad-shop { color: rgba(255,255,255,0.56); }
-.gb-ad-url { opacity: 0.72; }
+/* the same fade mirrored when the card bleeds off the left (two offers, 408:3950) */
+.gb-fade.is-left { left: -56px; background: linear-gradient(270deg, rgba(14,14,14,0) 0%, rgba(14,14,14,0.3) 32%, rgba(14,14,14,0.62) 59%, rgba(14,14,14,0.9) 80%, #0e0e0e 100%); }
 
-/* the website creative 376:300 */
-.gb-site { left: 0; top: 0; width: 192px; border-radius: 12px; }
-.gb-site-bar { display: flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; }
-.gb-site-bar img { width: 6px; height: 6px; flex: none; }
-.gb-site-url { flex: 1; min-width: 0; font-size: 10px; line-height: 14px; color: rgba(255,255,255,0.48); text-align: center; }
-.gb-site-bal { flex: none; width: 26px; }
-.gb-site-hero { position: relative; height: 136px; overflow: hidden; background: #0f1212; }
-.gb-site-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.gb-site-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,10,10,0.86) 0%, rgba(8,10,10,0.36) 55%, rgba(8,10,10,0) 100%); }
-.gb-site-nav { position: absolute; left: 8px; top: 8px; width: 176px; height: 10px; display: flex; align-items: center; justify-content: space-between; font-size: 10px; line-height: 12px; white-space: nowrap; }
-.gb-site-logo { font-weight: 500; }
-.gb-site-links { display: flex; gap: 8px; color: rgba(255,255,255,0.64); }
-.gb-site-copy { position: absolute; left: 8px; top: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.gb-site-h { width: 104px; font-family: 'Instrument Serif', Georgia, serif; font-size: 16px; line-height: 18px; }
-.gb-site-btn { padding: 4px 8px; border-radius: 999px; background: #6b0d0d; font-size: 10px; line-height: 12px; font-weight: 500; white-space: nowrap; }
+/* creatives: Figma renders from section 408:3530 (dim, inside strokes and corners baked in), shadows from the frames */
+.gb-give { position: absolute; inset: 0; pointer-events: none; }
+.gb-cre { position: absolute; overflow: hidden; user-select: none; pointer-events: auto; }
+.gb-cre > img { display: block; width: 100%; height: 100%; }
+.gb-cre.is-ad { box-shadow: 0 12px 32px rgba(0,0,0,0.56); }
+.gb-cre.is-story { box-shadow: 0 12px 28px rgba(0,0,0,0.45); }
+.gb-cre.is-window { box-shadow: 0 16px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.14); }
 
 /* report card 376:2 */
-.gb-card { position: absolute; left: 247px; top: 31px; width: 476px; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; padding: 23px; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; background: #18181b; box-shadow: 0 8px 8px rgba(0,0,0,0.5), 0 40px 40px rgba(0,0,0,0.8); }
+.gb-card { position: absolute; left: 247px; top: 31px; width: 476px; z-index: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; padding: 23px; border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; background: #18181b; box-shadow: 0 8px 8px rgba(0,0,0,0.5), 0 40px 40px rgba(0,0,0,0.8); }
 .gb-rec { display: flex; flex-direction: column; gap: 8px; }
 .gb-label { display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 16px; color: rgba(255,255,255,0.72); white-space: nowrap; }
 .gb-label img { flex: none; }
