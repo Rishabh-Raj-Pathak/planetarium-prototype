@@ -1,8 +1,7 @@
 import { startHeroDrop } from './heroDrop.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Audiences from './Audiences.jsx'
-// "What you get back" is hidden for now (Nov 25): uncomment this import and the two <WhatYouGetBack /> mounts below to bring it back
-// import WhatYouGetBack from './WhatYouGetBack.jsx'
+import GetBack from './GetBack.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -133,9 +132,9 @@ function PageStars({ L, rootRef }) {
     let sky = null, anim = null, key = '', timer = 0, onScroll = null
     const build = () => {
       const V = root.clientHeight
-      // the sky stops where "What you get back" starts: that section pins and brings its own one-screen sky, so this
+      // the sky stops where "What you get back" starts: that section is opaque and lays its own sky pixels, so this
       // canvas never grows past the orbit (it is drawn every frame, its cost is its area)
-      const wb = root.querySelector('.wb-root')
+      const wb = root.querySelector('.gb-root')
       const wbTop = wb ? wb.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop : Infinity
       const M = Math.max(0, Math.min(root.scrollHeight - V, wbTop - V))
       // tall enough to fill the screen at the very bottom of the page, and never past it (no extra scroll)
@@ -817,7 +816,7 @@ export default function Home({ onSignIn }) {
             <div className="hm-below" style={{ top: L.pageH + (L.gap || 0) }}>
               <div className="hm-below-in">
                 <Audiences onAsk={onSignIn} />
-                {/* <WhatYouGetBack onAsk={onSignIn} /> */}
+                <GetBack onAsk={onSignIn} />
               </div>
             </div>
           )}
@@ -841,7 +840,7 @@ export default function Home({ onSignIn }) {
         </div>
       )}
       {phone && <Audiences onAsk={onSignIn} />}
-      {/* {phone && <WhatYouGetBack onAsk={onSignIn} />} */}
+      {phone && <GetBack onAsk={onSignIn} />}
     </div>
   )
 }

@@ -49,22 +49,20 @@ Results with the headline. Overview in the sidebar leaves the page while it keep
 
 ## Landing page: "What you get back"
 
-Two layouts behind the reviewers' switch (top right of the section, remembered per browser as `pl-layout-wyb`).
-Figma: section "What you get back" (309:2) on the website file, one row per layout.
+The third section (`GetBack.jsx`, `getbackMotion.js`, `getbackData.js`, `getback.css`; assets in `public/home/wyb4/`).
+Figma: website file, section 367:2 "layout 4, big questions" (frames 367:3 / 367:134 / 367:288 / 367:441).
 
-- **Layout 1, "Hand it over"** (`WybHandOver.jsx`, `wybHandover.js`, `wyb-handover.css`; default). The four live
-  studies, all run for Washed (getwashedaway.com). Desktop pins the section and the scroll plays three beats: the real
-  creative in front of a soft product Overview; live quotes pin onto the parts they bite, with a highlighter swipe; the
-  creative tucks into the dashboard's subject chip, the pins fly into its face pile, the blur lifts and the call, the
-  alt-look donut and "Do this first" land. Tabs (creative thumbnails) replay the story for another study, the new
-  creative growing out of its tab. Phones, short screens and reduced motion play it once on a clock (reduced: end state).
-- The blur is three copies cross-faded with `plus-lighter`: the live dashboard and two baked blurs
-  (`public/home/wyb/dash-<id>-soft|mid.webp`). Live CSS blur on two DOM copies cost ~20% of frames. **After changing the
-  dashboard's copy or look, re-bake:** run the dev server, then `node tools/bake-wyb.mjs http://localhost:5173/`.
-- Every move starts from where the thing is (computed style read once per beat, all reads before all writes; one read
-  after each write cost a 100 ms frame) and ends written to style. AMD iGPU, 1440×900: 60 fps p95 through every beat
-  once warm; the very first beat in a fresh browser still pays the GPU warm-up.
-- **Layout 2, "One window"** (`WhatYouGetBack.jsx`, Figma 298:2): the earlier four-studies window with the people matrix.
+- Left: four big-type questions; the open one shows "You give it / You get back" and a 2px line that runs out its turn
+  (11 s, paused while the pointer is on the section, off screen or in a hidden tab), then the next one opens.
+  Questions glide to their new places (FLIP), arrow keys move between them.
+- Right: the stage plays its entrance the first time it is well up the screen and on every tab change: the creative is
+  dealt in, the report card rises, the call writes itself word by word, the question types into the Asked chip, the
+  chart fills (bars slide in with their glow, tanks rise, donut arcs sweep) with the numbers counting on the same curve,
+  then the review lands. Exits are their own 200 ms move.
+- The review hangs on a tether: the stage leans with the pointer (creative more than the card) and the review follows
+  its anchor on a spring; drag it and it stretches (elastic) and springs home with the throw.
+- The stage glow (372:2) and the donut arcs/track are baked to WebP (no live SVG blur). Bars and tanks are live CSS.
+- Narrow screens stack the rail over the stage and scale the 688x600 stage down (no phone frame in Figma yet).
 
 ## Large screens
 
