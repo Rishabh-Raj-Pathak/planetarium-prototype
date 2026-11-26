@@ -62,7 +62,7 @@ function typeTimes(text, seed) {
   const out = []
   let t = 0
   for (let i = 0; i < text.length; i++) {
-    t += 18 + r() * 16 + (text[i - 1] === ' ' ? 10 : 0)
+    t += 9 + r() * 8 + (text[i - 1] === ' ' ? 4 : 0) // quick: the question is shown, not dictated
     out.push(t)
   }
   return out
@@ -86,82 +86,77 @@ export function playScene(scene, { seed = 1 } = {}) {
   const rise = (el, delay, dur = 480, y = 6, ease = EASE.out, extra = '') =>
     A(el, [{ opacity: 0, transform: `translate3d(0, ${y}px, 0) ${extra}` }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'none' }], { delay, dur, ease })
 
+  /* Product pace (Nov 27, Rishabh: "who would wait for all this?"): the whole card lands in ~1.5 s. Beats overlap
+     instead of queueing: the chart starts filling while the call is still writing in, the review lands while the bars
+     run. Fast because nothing waits, not because anything is rushed (animation.md §3, Hold to Delete). */
   // 1. the creative(s), dealt back to front
-  const cards = qa('.gb-cre')
-  cards.forEach((el, i) => rise(el, i * 120, 760, 18, EASE.reveal, 'scale(0.97)'))
+  qa('.gb-cre').forEach((el, i) => rise(el, i * 60, 560, 14, EASE.reveal, 'scale(0.98)'))
   // 2. the report card
-  rise(q('.gb-card'), 140, 820, 24, EASE.reveal)
-  // 3. the label, then the call writes itself word by word, then its reason
-  rise(q('.gb-label'), 380, 420, 4)
-  let t = 460
-  const hw = qa('.gb-head .gb-w')
-  hw.forEach((w, i) => rise(w, t + i * 34, 520, 8))
-  t += hw.length * 34 + 120
-  const yw = qa('.gb-why .gb-w')
-  yw.forEach((w, i) => rise(w, t + i * 14, 420, 4))
-  t += yw.length * 14 + 160
-  // 4. the question types into the Asked chip (the ghost text keeps the chip's width, so nothing moves)
+  rise(q('.gb-card'), 60, 600, 16, EASE.reveal)
+  // 3. the label, then the call writes itself word by word, its reason right behind it
+  rise(q('.gb-label'), 140, 300, 4)
+  qa('.gb-head .gb-w').forEach((w, i) => rise(w, 180 + i * 16, 340, 6))
+  qa('.gb-why .gb-w').forEach((w, i) => rise(w, 300 + i * 6, 300, 4))
+  // 4. the question types into the Asked chip, quickly (the ghost text keeps the chip's width, so nothing moves)
   const chip = q('.gb-asked')
-  A(chip, [{ opacity: 0, transform: 'scale(0.98)' }, { opacity: 1, transform: 'none' }], { delay: t, dur: 320, ease: EASE.out, origin: 'left center' })
+  A(chip, [{ opacity: 0, transform: 'scale(0.98)' }, { opacity: 1, transform: 'none' }], { delay: 320, dur: 260, ease: EASE.out, origin: 'left center' })
   const typed = q('.gb-q-typed')
   if (typed) {
     const text = typed.dataset.text
     const times = typeTimes(text, seed)
-    jobs.push({ at: t + 200, dur: times[times.length - 1], run: (ms) => { let n = 0; while (n < times.length && times[n] <= ms) n++; typed.textContent = text.slice(0, n) }, end: () => { typed.textContent = text }, start: () => { typed.textContent = ''; chip?.classList.add('is-typing') }, done: () => chip?.classList.remove('is-typing') })
-    t += 200 + times[times.length - 1] + 140
+    jobs.push({ at: 380, dur: times[times.length - 1], run: (ms) => { let n = 0; while (n < times.length && times[n] <= ms) n++; typed.textContent = text.slice(0, n) }, end: () => { typed.textContent = text }, start: () => { typed.textContent = ''; chip?.classList.add('is-typing') }, done: () => chip?.classList.remove('is-typing') })
   }
-  // 5. the chart
-  const tC = t
+  // 5. the chart, already filling while the question types
+  const tC = 440
   const countJob = (el, at, dur, ease) => {
     if (!el) return
     const end = parseFloat(el.dataset.n), f = bezier(ease)
     jobs.push({ at, dur, run: (ms) => { el.textContent = `${Math.round(end * f(ms / dur))}%` }, end: () => { el.textContent = `${end}%` } })
   }
   let chartEnd = tC
-  rise(q('.gb-ans-title'), tC, 360, 4)
-  const rows = qa('.gb-row')
-  rows.forEach((row, i) => {
-    const at = tC + 80 + i * 130
-    rise(row.querySelector('.gb-row-head'), at, 380, 4)
-    A(row.querySelector('.gb-bar'), [{ opacity: 0 }, { opacity: 1 }], { delay: at + 40, dur: 360 })
+  rise(q('.gb-ans-title'), tC, 280, 4)
+  qa('.gb-row').forEach((row, i) => {
+    const at = tC + i * 70
+    rise(row.querySelector('.gb-row-head'), at, 300, 4)
+    A(row.querySelector('.gb-bar'), [{ opacity: 0 }, { opacity: 1 }], { delay: at, dur: 260 })
     const fill = row.querySelector('.gb-fill')
     const w = parseFloat(fill?.dataset.w || 0)
-    A(fill, [{ opacity: 0, transform: `translate3d(${-w - 16}px, 0, 0)` }, { opacity: 1, offset: 0.16 }, { opacity: 1, transform: 'none' }], { delay: at + 120, dur: 1040, ease: EASE.fill })
-    countJob(row.querySelector('.gb-num'), at + 120, 1040, EASE.fill)
-    A(row.querySelector('.gb-lit'), [{ opacity: 0 }, { opacity: 1 }], { delay: at + 820, dur: 520, ease: EASE.out })
-    chartEnd = Math.max(chartEnd, at + 1160)
+    // the fill slides in from the bar's left edge: clipped there only while it moves, so its glow is whole at rest
+    const clip = row.querySelector('.gb-fill-clip')
+    const fa = A(fill, [{ opacity: 0, transform: `translate3d(${-w - 16}px, 0, 0)` }, { opacity: 1, offset: 0.16 }, { opacity: 1, transform: 'none' }], { delay: at + 40, dur: 760, ease: EASE.fill })
+    if (clip && fa) { clip.style.clipPath = 'inset(-24px -40px -24px 0)'; const off = () => { clip.style.clipPath = '' }; fa.finished.then(off, off) }
+    countJob(row.querySelector('.gb-num'), at + 40, 760, EASE.fill)
+    A(row.querySelector('.gb-lit'), [{ opacity: 0 }, { opacity: 1 }], { delay: at + 560, dur: 360, ease: EASE.out })
+    chartEnd = Math.max(chartEnd, at + 800)
   })
-  const tick = qa('.gb-tick')
-  tick.forEach((el, i) => A(el, [{ opacity: 0, transform: 'translate3d(0, -6px, 0)' }, { opacity: 1, transform: 'none' }], { delay: chartEnd - 300 + i * 60, dur: 420, ease: EASE.out }))
-  rise(q('.gb-legend-tick'), chartEnd - 160, 420, 4)
+  qa('.gb-tick').forEach((el, i) => A(el, [{ opacity: 0, transform: 'translate3d(0, -4px, 0)' }, { opacity: 1, transform: 'none' }], { delay: chartEnd - 240 + i * 40, dur: 300, ease: EASE.out }))
+  rise(q('.gb-legend-tick'), chartEnd - 160, 300, 4)
   qa('.gb-tank-col').forEach((col, i) => {
-    const at = tC + 80 + i * 180
+    const at = tC + i * 100
     const h = parseFloat(col.dataset.h)
-    A(col.querySelector('.gb-tank'), [{ opacity: 0 }, { opacity: 1 }], { delay: at - 80, dur: 360 })
-    A(col.querySelector('.gb-tank-rise'), [{ opacity: 0, transform: `translate3d(0, ${h + 4}px, 0)` }, { opacity: 1, offset: 0.14 }, { opacity: 1, transform: 'none' }], { delay: at, dur: 1180, ease: EASE.fill })
-    countJob(col.querySelector('.gb-num'), at, 1180, EASE.fill)
-    A(col.querySelector('.gb-tank-lit'), [{ opacity: 0 }, { opacity: 1 }], { delay: at + 900, dur: 520 })
-    rise(col.querySelector('.gb-tank-label'), at + 260, 420, 4)
-    chartEnd = Math.max(chartEnd, at + 1180)
+    A(col.querySelector('.gb-tank'), [{ opacity: 0 }, { opacity: 1 }], { delay: at, dur: 260 })
+    A(col.querySelector('.gb-tank-rise'), [{ opacity: 0, transform: `translate3d(0, ${h + 4}px, 0)` }, { opacity: 1, offset: 0.14 }, { opacity: 1, transform: 'none' }], { delay: at + 40, dur: 820, ease: EASE.fill })
+    countJob(col.querySelector('.gb-num'), at + 40, 820, EASE.fill)
+    A(col.querySelector('.gb-tank-lit'), [{ opacity: 0 }, { opacity: 1 }], { delay: at + 620, dur: 360 })
+    rise(col.querySelector('.gb-tank-label'), at + 120, 300, 4)
+    chartEnd = Math.max(chartEnd, at + 860)
   })
-  const donut = q('.gb-donut')
-  if (donut) {
-    A(q('.gb-donut-base'), [{ opacity: 0, transform: 'scale(0.94) rotate(-10deg)' }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'none' }], { delay: tC, dur: 900, ease: EASE.reveal, origin: '98px 98px' })
-    qa('.gb-arc').forEach((el, i) => A(el, [{ opacity: 0, transform: 'rotate(-40deg)' }, { opacity: 1, offset: 0.3 }, { opacity: 1, transform: 'none' }], { delay: tC + 220 + i * 150, dur: 1000, ease: EASE.fill, origin: '98px 98px' }))
-    rise(q('.gb-donut-centre'), tC + 420, 480, 4)
-    qa('.gb-leg-row').forEach((el, i) => rise(el, tC + 160 + i * 110, 440, 6))
-    chartEnd = tC + 220 + 2 * 150 + 1000
+  if (q('.gb-donut')) {
+    A(q('.gb-donut-base'), [{ opacity: 0, transform: 'scale(0.96) rotate(-8deg)' }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'none' }], { delay: tC, dur: 620, ease: EASE.reveal, origin: '98px 98px' })
+    qa('.gb-arc').forEach((el, i) => A(el, [{ opacity: 0, transform: 'rotate(-32deg)' }, { opacity: 1, offset: 0.3 }, { opacity: 1, transform: 'none' }], { delay: tC + 100 + i * 80, dur: 760, ease: EASE.fill, origin: '98px 98px' }))
+    rise(q('.gb-donut-centre'), tC + 200, 340, 4)
+    qa('.gb-leg-row').forEach((el, i) => rise(el, tC + 60 + i * 60, 320, 4))
+    chartEnd = tC + 100 + 2 * 80 + 760
   }
-  rise(q('.gb-insight'), chartEnd - 240, 560, 10)
-  // 6. the review lands on its tether
-  const tR = tC + 520
-  A(q('.gb-avatar'), [{ opacity: 0, transform: 'scale(0.5)' }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }], { delay: tR, dur: 560, ease: EASE.pop, origin: '33px 29px' })
-  const bubble = q('.gb-bubble')
-  A(bubble, [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'none' }], { delay: tR + 90, dur: 620, ease: EASE.reveal })
-  rise(q('.gb-rv-group'), tR + 220, 380, 4)
+  rise(q('.gb-insight'), chartEnd - 300, 420, 8)
+  // 6. the review lands on its tether while the chart is still settling
+  const tR = 700
+  A(q('.gb-avatar'), [{ opacity: 0, transform: 'scale(0.5)' }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }], { delay: tR, dur: 460, ease: EASE.pop, origin: '33px 29px' })
+  A(q('.gb-bubble'), [{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'none' }], { delay: tR + 60, dur: 480, ease: EASE.reveal })
+  rise(q('.gb-rv-group'), tR + 140, 280, 4)
   const rw = qa('.gb-rv-q .gb-w')
-  rw.forEach((w, i) => rise(w, tR + 280 + i * 16, 380, 3))
-  const end = Math.max(chartEnd, tR + 280 + rw.length * 16 + 380)
+  rw.forEach((w, i) => rise(w, tR + 180 + i * 6, 280, 3))
+  const end = Math.max(chartEnd, tR + 180 + rw.length * 6 + 280)
 
   // counters + typing: one loop, from the same clock as the animations
   const t0 = performance.now()
@@ -196,7 +191,7 @@ export function playScene(scene, { seed = 1 } = {}) {
 // the stage content leaving: its own short move, accelerating away (animation.md §1.7)
 export function exitScene(scene) {
   if (!scene) return Promise.resolve()
-  const a = scene.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(0, 6px, 0)' }], { duration: 200, easing: css(EASE.accel), fill: 'forwards' })
+  const a = scene.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(0, 6px, 0)' }], { duration: 160, easing: css(EASE.accel), fill: 'forwards' })
   return a.finished.catch(() => {})
 }
 

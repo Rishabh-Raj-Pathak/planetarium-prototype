@@ -58,7 +58,9 @@ Figma: website file, section 367:2 "layout 4, big questions" (frames 367:3 / 367
 - Right: the stage plays its entrance the first time it is well up the screen and on every tab change: the creative is
   dealt in, the report card rises, the call writes itself word by word, the question types into the Asked chip, the
   chart fills (bars slide in with their glow, tanks rise, donut arcs sweep) with the numbers counting on the same curve,
-  then the review lands. Exits are their own 200 ms move.
+  then the review lands. The beats overlap so the whole card lands in ~1.5 s (the chart fills while the call is
+  still writing in). Exits are their own 160 ms move. A bar is clipped at its left edge only while it slides in,
+  so its glow is whole at rest.
 - The review hangs on a tether: the stage leans with the pointer (creative more than the card) and the review follows
   its anchor on a spring; drag it and it stretches (elastic) and springs home with the throw.
 - The stage glow (372:2) and the donut arcs/track are baked to WebP (no live SVG blur). Bars and tanks are live CSS.
