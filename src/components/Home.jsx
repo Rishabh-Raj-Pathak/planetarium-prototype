@@ -1,7 +1,9 @@
 import { startHeroDrop } from './heroDrop.js'
+import { startOrbitThread } from './orbitThread.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Audiences from './Audiences.jsx'
 import GetBack from './GetBack.jsx'
+import SayDo from './SayDo.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -132,11 +134,9 @@ function PageStars({ L, rootRef }) {
     let sky = null, anim = null, key = '', timer = 0, onScroll = null
     const build = () => {
       const V = root.clientHeight
-      // the sky stops where "What you get back" starts: that section is opaque and lays its own sky pixels, so this
-      // canvas never grows past the orbit (it is drawn every frame, its cost is its area)
-      const wb = root.querySelector('.gb-root')
-      const wbTop = wb ? wb.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop : Infinity
-      const M = Math.max(0, Math.min(root.scrollHeight - V, wbTop - V))
+      // one sky for the whole page: "What you get back" is see-through too (Nov 27, Rishabh: the stars carry on into it,
+      // with the orbit's thread), so it runs to the page's foot
+      const M = Math.max(0, root.scrollHeight - V)
       // tall enough to fill the screen at the very bottom of the page, and never past it (no extra scroll)
       const h = Math.round(V + 0.5 * M)
       const next = `${L.w}x${h}x${M}`
@@ -341,11 +341,18 @@ export default function Home({ onSignIn }) {
       const orbit = root.querySelector('.au-root.is-orbit .ao-planet')
       const pr = orbit?.getBoundingClientRect()
       const at = pr ? `${Math.round(pr.left + pr.width / 2)},${Math.round(pr.top + pr.height / 2 + root.scrollTop)}` : '-'
-      const next = `${at}|${root.scrollHeight}|${root.clientWidth}|${root.clientHeight}`
+      const gb = root.querySelector('.gb-root')
+      const gt = gb ? Math.round(gb.getBoundingClientRect().top + root.scrollTop) : '-'
+      const next = `${at}|${gt}|${root.scrollHeight}|${root.clientWidth}|${root.clientHeight}`
       if (next === sig) return
       sig = next
       stop(); stop = () => {}
-      if (orbit) stop = startHeroDrop(root, { L, drop })
+      if (orbit) {
+        const a = startHeroDrop(root, { L, drop })
+        // the orbit unspools into the next section's timeline (measured after the drop, with nothing moved)
+        const b = startOrbitThread(root, { L })
+        stop = () => { b(); a() }
+      }
     }
     const soon = () => { clearTimeout(t); t = setTimeout(build, 120) }
     const ro = new ResizeObserver(soon)
@@ -817,6 +824,7 @@ export default function Home({ onSignIn }) {
               <div className="hm-below-in">
                 <Audiences onAsk={onSignIn} />
                 <GetBack onAsk={onSignIn} />
+                <SayDo onAsk={onSignIn} />
               </div>
             </div>
           )}
@@ -841,6 +849,7 @@ export default function Home({ onSignIn }) {
       )}
       {phone && <Audiences onAsk={onSignIn} />}
       {phone && <GetBack onAsk={onSignIn} />}
+      {phone && <SayDo onAsk={onSignIn} />}
     </div>
   )
 }

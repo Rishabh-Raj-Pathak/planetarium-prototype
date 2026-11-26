@@ -52,9 +52,19 @@ Results with the headline. Overview in the sidebar leaves the page while it keep
 The third section (`GetBack.jsx`, `getbackMotion.js`, `getbackData.js`, `getback.css`; assets in `public/home/wyb4/`).
 Figma: website file, section 367:2 "layout 4, big questions" (frames 367:3 / 367:134 / 367:288 / 367:441).
 
-- Left: four big-type questions; the open one shows "You give it / You get back" and a 2px line that runs out its turn
-  (11 s, paused while the pointer is on the section, off screen or in a hidden tab), then the next one opens.
-  Questions glide to their new places (FLIP), arrow keys move between them.
+- Left: four big-type questions on a timeline: the orbit's rail carried on as one thread in the gutter, a node per
+  question. The open one shows "You give it / You get back" while light runs down the thread from its node to the next
+  (11 s, paused while the pointer is on the section, off screen, in a hidden tab, or before the thread has arrived),
+  then the next one opens. Questions glide to their new places (FLIP), arrow keys move between them.
+- Orbit -> this section (`orbitThread.js`, scrubbed by the scroll, runs backwards too): as the orbit passes the upper
+  half of the screen its people spin back into the planet and the five rails gather onto the group rail
+  (`AudiencesOrbit.jsx` reads `data-orbit-close`); that rail hands over to a viewport canvas drawn on the same ellipse,
+  which unwinds: a thread pulls off the ring's leftmost point, drops down the gutter through each question's node (they
+  light as it passes) and hands over to the section's own line (`.gb-tl`) on the same pixels. The canvas only exists
+  while that story is on screen and reads this frame's scroll from the smooth scroller. The page star sky now runs on
+  behind this section (it is see-through on desktop like the orbit).
+- Perf note: the light's head is only its 23px glow moved by a px distance, and the trail sits above the rail. Moving a
+  full-height box by a percentage made the GPU treat the whole strip as moving (a ~400 ms first-play hitch).
 - Right: the stage plays its entrance the first time it is well up the screen and on every tab change: the creative is
   dealt in, the report card rises, the call writes itself word by word, the question types into the Asked chip, the
   chart fills (bars slide in with their glow, tanks rise, donut arcs sweep) with the numbers counting on the same curve,
@@ -65,6 +75,17 @@ Figma: website file, section 367:2 "layout 4, big questions" (frames 367:3 / 367
   its anchor on a spring; drag it and it stretches (elastic) and springs home with the throw.
 - The stage glow (372:2) and the donut arcs/track are baked to WebP (no live SVG blur). Bars and tanks are live CSS.
 - Narrow screens stack the rail over the stage and scale the 688x600 stage down (no phone frame in Figma yet).
+
+## Landing page: "They say one thing. They do another."
+
+The fourth section (`SayDo.jsx`, `sayDoMotion.js`, `sayDoData.js`, `saydo.css`; assets in `public/home/lens/`).
+Figma: website file, section 413:2 "Say vs do: the lens, dark product" (rest 413:27, hover 413:199, end 413:373,
+note 413:3). Four people answer a survey around a product page; a magnifier lens reveals what each did in the test.
+On first view the page and trails draw in and the lens glides onto the first person, then tours all four (3 s each)
+and settles into the end state (every chip shown, trails blue). With a mouse the lens follows the pointer (80 ms
+intent) and springs onto the nearest person when it rests; taps and keyboard focus glide it there. The lens is a
+clipped circle moved with transforms over a 1.36x copy of the page (CSS zoom, crisp). Photos have their rounded
+corners baked into the image (a rounded clip on scaled photos cost a GPU shader compile on first scroll-in).
 
 ## Large screens
 

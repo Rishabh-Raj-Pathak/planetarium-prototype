@@ -21,6 +21,9 @@ const TEXT = { cyan: '#77DBFF', blue: '#96C8FF', indigo: '#AAAEFF', violet: '#DC
 const ORBIT = { group: [500, 176], person: [300, 100], far: [600, 232] }
 const SPEED = { group: 3, person: 4.6, far: 1.8 } // degrees per second
 // pixels riding the rails (layout 3 detail): [rx, ry, start angle, degrees per second]
+// the rails, outermost first: [rx, ry, stroke opacity]; RAIL is the group rail the others gather onto
+const RAILS = [[600, 232, 0.14], [500, 176, 0.3], [492, 168, 0.08], [300, 100, 0.26], [292, 92, 0.07]]
+const RAIL = [500, 176]
 const MARKERS = [[600, 232, 40, 1.2], [500, 176, 118, 2.4], [500, 176, 300, 2.4], [300, 100, 64, 3.6], [300, 100, 212, 3.6], [600, 232, 166, 1.2]]
 
 const GROUPS = AUDIENCES.map((a, i) => ({ kind: 'group', a, i, deg: [24, 82, 140, 206, 268, 326][i], size: 88 }))
@@ -217,13 +220,39 @@ export default function AudiencesOrbit({ onAsk }) {
     const place = () => {
       const open = shown ?? 0 // (shadows the scroll's value: everything below plays what's shown)
       const o = scroller ? ease(open) : 1 // the system opening (1 = fully open)
-      const sq = squash
-      const t = (tilt * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t)
+      // the orbit closing into one rail as the page moves on (orbitThread.js writes where): the people spin back into
+      // the planet, the rails gather onto the group rail, the plane settles level, and that last rail hands over to
+      // the thread that unwinds into "What you get back". Read from this frame's scroll, like the thread's canvas.
+      let g = 0, hand = 0
+      const oc = scroller?.dataset.orbitClose
+      if (oc) {
+        const [c0, c1, h] = oc.split(',').map(Number)
+        const sNow = scroller.__smooth ? scroller.__smooth.at(performance.now()) : scroller.scrollTop
+        const x = Math.min(1, Math.max(0, (sNow - c0) / (c1 - c0)))
+        g = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+        const y = Math.min(1, Math.max(0, (sNow - h) / (c1 - h)))
+        hand = y * y * (3 - 2 * y)
+      }
+      const sq = squash + (1 - squash) * g
+      const tiltNow = tilt + (TILT - tilt) * g
+      const t = (tiltNow * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t)
       // the rails bloom out of the planet: they start at the planet's size and grow to their own
       const bloom = 0.22 + 0.78 * o
       if (ringsRef.current) {
-        ringsRef.current.style.transform = `rotate(${tilt.toFixed(3)}deg) scale(${bloom.toFixed(4)}, ${(bloom * sq).toFixed(4)})`
-        ringsRef.current.style.opacity = Math.min(1, o * 1.6).toFixed(3)
+        ringsRef.current.style.transform = `rotate(${tiltNow.toFixed(3)}deg) scale(${bloom.toFixed(4)}, ${(bloom * sq).toFixed(4)})`
+        ringsRef.current.style.opacity = (Math.min(1, o * 1.6) * (1 - hand)).toFixed(3)
+        // every rail eases onto the group rail; the others fade as they merge into it
+        if (g !== (ringsRef.current.__g ?? 0)) { // written only when it changes: an SVG attribute repaints the rails
+          ringsRef.current.__g = g
+          RAILS.forEach(([rx, ry, op], i) => {
+            const e = ringsRef.current.children[i]
+            if (!e) return
+            const sx = 1 + (RAIL[0] / rx - 1) * g, sy = 1 + (RAIL[1] / ry - 1) * g
+            if (g > 0) e.setAttribute('transform', `translate(${CX} ${CY}) scale(${sx.toFixed(4)} ${sy.toFixed(4)}) translate(${-CX} ${-CY})`)
+            else e.removeAttribute('transform')
+            e.setAttribute('stroke-opacity', (rx === RAIL[0] && ry === RAIL[1] ? op : op * (1 - g)).toFixed(3))
+          })
+        }
       }
       // the ripple when the question lands: one ring running out along the plane, gone before the rails settle
       if (rippleRef.current) {
@@ -242,7 +271,7 @@ export default function AudiencesOrbit({ onAsk }) {
         planetRef.current.style.opacity = Math.min(1, p * 2.2).toFixed(3)
       }
       const ki = scroller ? Math.max(0, open * 1.25 - 0.25) : intro
-      const k = ease(ki)
+      const k = ease(ki) * (1 - g)
       const sec = performance.now() / 1000
       MARKERS.forEach(([A, B, d0, v], m) => {
         const n = markerRefs.current[m]
@@ -258,7 +287,7 @@ export default function AudiencesOrbit({ onAsk }) {
         const [A, B] = ORBIT[b.kind]
         const r = (ang[i] * Math.PI) / 180
         // groups spin out from the planet; the rest fade in a beat later
-        const grow = b.kind === 'group' ? k : ease(Math.max(0, ki * 1.4 - 0.4))
+        const grow = b.kind === 'group' ? k : ease(Math.max(0, ki * 1.4 - 0.4)) * (1 - g)
         const u = A * Math.cos(r) * grow, v = B * sq * Math.sin(r) * grow
         const x = CX + c * u - s * v, y = CY + s * u + c * v
         const depth = (Math.sin(r) + 1) / 2
@@ -418,11 +447,7 @@ export default function AudiencesOrbit({ onAsk }) {
             </linearGradient>
           </defs>
           <g ref={ringsRef} className="ao-rings-g">
-            <ellipse cx={CX} cy={CY} rx="600" ry="232" strokeOpacity="0.14" />
-            <ellipse cx={CX} cy={CY} rx="500" ry="176" strokeOpacity="0.3" />
-            <ellipse cx={CX} cy={CY} rx="492" ry="168" strokeOpacity="0.08" />
-            <ellipse cx={CX} cy={CY} rx="300" ry="100" strokeOpacity="0.26" />
-            <ellipse cx={CX} cy={CY} rx="292" ry="92" strokeOpacity="0.07" />
+            {RAILS.map(([rx, ry, op]) => <ellipse key={rx} cx={CX} cy={CY} rx={rx} ry={ry} strokeOpacity={op} />)}
           </g>
           <ellipse ref={rippleRef} className="ao-ripple" cx={CX} cy={CY} rx="104" ry="38" />
         </svg>

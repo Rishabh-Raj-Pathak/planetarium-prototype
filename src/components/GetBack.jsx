@@ -231,25 +231,35 @@ export default function GetBack({ onAsk }) {
   const [seen, setSeen] = useState(false)
   const [scale, setScale] = useState(1)
   const rootRef = useRef(null), stageRef = useRef(null), fitRef = useRef(null), sceneRef = useRef(null)
-  const railRef = useRef(null), progRef = useRef(null)
+  const railRef = useRef(null), progRef = useRef(null), headRef = useRef(null)
   const rects = useRef(null)
   const tether = useRef(null)
-  const live = useRef({ inView: false, hover: false, hidden: false })
+  const live = useRef({ inView: false, hover: false, hidden: false, threaded: true })
   const progAnim = useRef(null)
   const swapping = useRef(0)
   const reduced = useRef(still())
-  const [isStill] = useState(still)
   const scaleRef = useRef(1)
   useEffect(() => { scaleRef.current = scale }, [scale])
-  // the tab's line runs only while someone can see it and isn't pointing at the section
+  // the light on the timeline runs only while someone can see it, isn't pointing at the section, and the orbit's
+  // thread has arrived (orbitThread.js: until then the timeline is still being drawn in from the orbit)
   function syncProg() {
-    const a = progAnim.current
-    if (!a) return
+    const list = progAnim.current
+    if (!list) return
     const L = live.current
-    const run = L.inView && !L.hover && !L.hidden
-    if (run && a.playState === 'paused') a.play()
-    else if (!run && a.playState === 'running') a.pause()
+    const run = L.inView && !L.hover && !L.hidden && L.threaded
+    for (const a of list) {
+      if (run && a.playState === 'paused') a.play()
+      else if (!run && a.playState === 'running') a.pause()
+    }
   }
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el) return
+    const on = () => { live.current.threaded = !el.classList.contains('is-awaiting'); syncProg() }
+    el.addEventListener('gbthread', on)
+    on()
+    return () => el.removeEventListener('gbthread', on)
+  }, [])
 
   // decode every tab's pictures at idle, so a tab change never waits on an image decode mid-entrance
   useEffect(() => {
@@ -325,15 +335,21 @@ export default function GetBack({ onAsk }) {
     return () => { clearTimeout(k); p.cancel() }
   }, [shown, seen])
 
-  // the open tab's turn: a 2px line runs out, then the next question opens (only while someone can see it)
+  // the open question's turn: light runs down the timeline from its node to the next one, then that question opens.
+  // Linear on purpose (animation.md 2.1: progress), the head and its trail on one clock, both on the compositor.
   useEffect(() => {
-    const el = progRef.current
-    if (!el || !seen || reduced.current) return
-    const a = el.animate([{ transform: 'scaleX(0)' }, { transform: 'scaleX(1)' }], { duration: DUR, easing: 'linear', fill: 'forwards' })
-    progAnim.current = a
+    const el = progRef.current, head = headRef.current
+    if (!el || !head || !seen || reduced.current) return
+    const o = { duration: DUR, easing: 'linear', fill: 'forwards' }
+    const a = el.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], o)
+    // the head is only its own small glow, moved by the trail's length in px (a full-height box moved by a percentage
+    // made the GPU treat the whole strip as moving and cost a ~400 ms hitch the first time the section played)
+    const h = el.parentElement?.offsetHeight || 0
+    const b = head.animate([{ transform: 'translate3d(0, 0, 0)', opacity: 0 }, { opacity: 1, offset: 0.03 }, { opacity: 1, offset: 0.97 }, { transform: `translate3d(0, ${h}px, 0)`, opacity: 0 }], o)
+    progAnim.current = [a, b]
     syncProg()
     a.finished.then(() => select((tab + 1) % TABS.length), () => {})
-    return () => { a.cancel(); progAnim.current = null }
+    return () => { a.cancel(); b.cancel(); progAnim.current = null }
   }, [tab, seen, select])
 
   const onKey = (e) => {
@@ -348,6 +364,7 @@ export default function GetBack({ onAsk }) {
 
   return (
     <section ref={rootRef} className="gb-root" aria-labelledby="gb-heading">
+      {/* on the desktop landing page the page's own star sky runs on behind this section (Home.jsx PageStars) */}
       <div className="gb-sky" aria-hidden>
         {SKY.map(([x, y, o], i) => <i key={i} className={i % 3 === 0 ? 'is-tw' : ''} style={{ left: x, top: y, opacity: o, animationDelay: `${-i * 1.7}s` }} />)}
       </div>
@@ -358,9 +375,18 @@ export default function GetBack({ onAsk }) {
         </header>
         <div className="gb-body" onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
           <div className="gb-left">
+            {/* the timeline: the orbit's thread carried on (orbitThread.js draws it in, then hands it to this line) */}
+            <span className="gb-tl" aria-hidden />
             <div ref={railRef} className="gb-rail" role="tablist" aria-label="Studies" onKeyDown={onKey}>
               {TABS.map((t, i) => (
                 <button key={t.id} type="button" role="tab" aria-selected={i === tab} tabIndex={i === tab ? 0 : -1} className={cx('gb-tab', i === tab && 'is-on')} onClick={() => select(i)}>
+                  <span className="gb-node" aria-hidden />
+                  {i === tab && (
+                    <span className="gb-trail" aria-hidden>
+                      <i ref={progRef} className="gb-trail-fill" />
+                      <span ref={headRef} className="gb-trail-head" />
+                    </span>
+                  )}
                   <span className="gb-type">{t.type}</span>
                   <span className="gb-question">{t.question}</span>
                   {i === tab && (
@@ -369,7 +395,6 @@ export default function GetBack({ onAsk }) {
                         <span className="gb-gg-row"><span className="gb-gg-k">You give it</span><span className="gb-gg-v">{t.give}</span></span>
                         <span className="gb-gg-row"><span className="gb-gg-k">You get back</span><span className="gb-gg-v">{t.get}</span></span>
                       </span>
-                      <span className="gb-prog"><i ref={progRef} className={isStill ? 'is-still' : ''} /></span>
                     </span>
                   )}
                 </button>

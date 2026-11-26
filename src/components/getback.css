@@ -4,7 +4,13 @@
 .gb-root { position: relative; z-index: 3; overflow-x: clip; background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; padding: 88px 24px 68px; }
 .gb-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
 
-/* the frame's 11 sky pixels, laid on the 1280 frame centred on the page */
+/* on the desktop landing page the page's star sky runs on behind this section, so it is see-through like the orbit */
+.hm-root.has-pagesky .gb-root { background: transparent; }
+.hm-root.has-pagesky .gb-sky { display: none; }
+/* the orbit's thread, drawn in from the orbit until the section's own line takes it (orbitThread.js) */
+.hm-thread { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; opacity: 0; }
+
+/* the frame's 11 sky pixels, laid on the 1280 frame centred on the page (phones; desktop has the page sky) */
 .gb-sky { position: absolute; left: 50%; top: 0; width: 1280px; height: 900px; margin-left: -640px; pointer-events: none; }
 .gb-sky i { position: absolute; width: 2px; height: 2px; background: #fff; }
 .gb-sky i.is-tw { animation: gb-tw 6s ease-in-out infinite; }
@@ -36,9 +42,39 @@
 .gb-gg-row { display: flex; gap: 12px; align-items: flex-start; }
 .gb-gg-k { flex: none; width: 88px; color: rgba(255,255,255,0.48); }
 .gb-gg-v { flex: 1; min-width: 0; color: rgba(255,255,255,0.8); text-wrap: pretty; }
-.gb-prog { position: relative; display: block; height: 2px; border-radius: 1px; overflow: hidden; background: rgba(255,255,255,0.12); }
-.gb-prog i { position: absolute; inset: 0; border-radius: 1px; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
-.gb-prog i.is-still { transform: scaleX(0.4); }
+
+/* the timeline: the orbit's rail carried on as one thread (orbitThread.js draws it in from the orbit and hands it to
+   .gb-tl on the same pixels). It hangs in the gutter left of the questions; it starts at the section's top and fades in
+   over 120px exactly like the canvas thread does at the hand-over, and trails off at its foot. */
+.gb-left { position: relative; --tl-x: -32px; }
+.gb-tl { position: absolute; left: var(--tl-x); top: -232px; bottom: 48px; width: 1px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.2) 120px, rgba(255,255,255,0.2) calc(100% - 80px), rgba(255,255,255,0) 100%); }
+.gb-tab { position: relative; }
+/* one node per question, on its small label line: a ring cut into the thread; the open one is lit. Drawn with
+   radial gradients only, no border-radius: a rounded clip on a layer that moves or fades costs a GPU shader compile the
+   first time it shows (a ~500 ms hitch on first scroll, Nov 27) */
+.gb-node { position: absolute; left: calc(var(--tl-x) - 4px); top: 6px; width: 9px; height: 9px;
+  background: radial-gradient(circle at 50% 50%, #0e0e0e 0 3.5px, rgba(255,255,255,0.32) 3.5px 4.5px, rgba(255,255,255,0) 4.5px);
+  transition: opacity 360ms var(--ease-out), transform 420ms var(--ease-pop-soft); }
+/* the bright ring + core (the open one) and the hover ring fade over the base ring */
+.gb-node::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 320ms var(--ease-out);
+  background: radial-gradient(circle at 50% 50%, #fff 0 1.5px, rgba(255,255,255,0) 1.5px 3.5px, rgba(220,245,255,0.9) 3.5px 4.5px, rgba(255,255,255,0) 4.5px); }
+.gb-node::before { content: ''; position: absolute; left: -10px; top: -10px; width: 29px; height: 29px; opacity: 0; transition: opacity 420ms var(--ease-out);
+  background: radial-gradient(closest-side, rgba(119,219,255,0.5), rgba(94,171,255,0.14) 55%, rgba(94,171,255,0)); }
+.gb-tab.is-on .gb-node::before, .gb-tab.is-on .gb-node::after { opacity: 1; }
+@media (hover: hover) { .gb-tab:not(.is-on):hover .gb-node::after { opacity: 0.6; } }
+/* the open question's turn: light runs down the thread from its node to the next one (GetBack.jsx animates it) */
+.gb-trail { position: absolute; left: var(--tl-x); top: 10px; bottom: -42px; width: 1px; pointer-events: none; }
+.gb-trail-fill { position: absolute; inset: 0; transform: scaleY(0); transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(119,219,255,0) 0%, rgba(150,225,255,0.36) 60%, rgba(232,248,255,0.95) 100%); }
+/* the head: just its glow, above everything it passes so nothing has to be lifted onto a layer over it */
+.gb-trail { z-index: 2; }
+.gb-trail-head { position: absolute; left: -11px; top: -11px; width: 23px; height: 23px; opacity: 0;
+  background: radial-gradient(closest-side, #fff 0, rgba(232,248,255,0.9) 12%, rgba(119,219,255,0.4) 34%, rgba(94,171,255,0.1) 66%, rgba(94,171,255,0)); }
+/* until the orbit's thread arrives, the canvas draws the line and the nodes come in as it passes them */
+.gb-root.is-awaiting .gb-tl, .gb-root.is-awaiting .gb-trail { opacity: 0; }
+.gb-root.is-awaiting .gb-node:not(.is-lit) { opacity: 0; transform: scale(0.3); }
+@media (prefers-reduced-motion: reduce) { .gb-trail { display: none; } }
 
 /* Full report 367:41, the secondary button style */
 .gb-link { position: relative; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; font: inherit; font-size: 14px; line-height: 20px; color: #fff; cursor: pointer;
@@ -193,6 +229,11 @@
 .gb-review.is-tr .gb-avatar { left: auto; right: -27px; }
 
 /* narrower desktops: the rail gives up width first */
+/* under ~1240 the gutter is too narrow to hold the thread: it moves inside the column and the questions step over */
+@media (max-width: 1240px) {
+  .gb-left { --tl-x: 4px; }
+  .gb-tab { padding-left: 28px; box-sizing: border-box; }
+}
 @media (max-width: 1180px) {
   .gb-question { font-size: 28px; line-height: 36px; }
 }
@@ -204,6 +245,8 @@
   .gb-subhead { width: auto; max-width: 480px; font-size: 16px; line-height: 24px; }
   .gb-body { grid-template-columns: minmax(0, 1fr); row-gap: 32px; margin-top: 40px; }
   .gb-left { min-height: 0; gap: 24px; }
+  .gb-tl { top: 0; bottom: 56px; }
+  .gb-trail { bottom: -30px; }
   .gb-rail { gap: 20px; }
   .gb-question { font-size: 24px; line-height: 32px; }
   .gb-fit { max-width: 688px; }
