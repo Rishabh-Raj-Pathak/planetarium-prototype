@@ -48,15 +48,8 @@ export const TABS = [
     question: 'Which offer sells more?',
     give: 'The ad as an image, a video or a post link, or just its copy',
     get: 'The split for every audience, the simulated comments, and the backlash risk',
-    // two Instagram Story ads 425:2 / 425:26, their Version chips above them
-    creative: {
-      items: [
-        { src: 'chip-a.webp', x: 379, y: 137, w: 72, h: 24, r: 12 },
-        { src: 'cre-story-a.webp', x: 379, y: 169, w: 116, h: 206, r: 10, sh: 'story' },
-        { src: 'chip-b.webp', x: 477, y: 212, w: 73, h: 24, r: 12 },
-        { src: 'cre-story-b.webp', x: 477, y: 244, w: 116, h: 206, r: 10, sh: 'story' },
-      ],
-    },
+    // Figma 408:3784: no creative on this tab, the report card carries it
+    creative: { items: [] },
     card: {
       x: -37, y: 101, w: 432, padL: 68, gap: 20, fade: 'left',
       label: 'Recommended', side: 'Medium confidence',
@@ -71,7 +64,7 @@ export const TABS = [
         ],
       },
     },
-    review: { x: 457, y: 476, w: 208, av: [188, 80], r: [14, 14, 4, 14], pad: [12, 14, 14, 14], corner: 'br', anchor: 'creative', group: 'Self-care and relatable humor', tint: '#77dbff', quote: 'Forty bucks is definitely a splurge when you’ve got a household to run.' },
+    review: { x: 457, y: 476, w: 208, av: [188, 80], r: [14, 14, 4, 14], pad: [12, 14, 14, 14], corner: 'br', anchor: 'card', group: 'Self-care and relatable humor', tint: '#77dbff', quote: 'Forty bucks is definitely a splurge when you’ve got a household to run.' },
   },
   {
     id: 'ads',
@@ -79,15 +72,10 @@ export const TABS = [
     question: 'Which ad stops the scroll?',
     give: 'The ad as an image, a video or a post link, or just its copy',
     get: 'The split for every audience, the simulated comments, and the backlash risk',
-    // two TikTok in-feed ads 408:4022 (B, behind) / 408:4041 (A, front)
-    creative: {
-      items: [
-        { src: 'cre-tiktok-b.webp', x: 97, y: 71, w: 200, h: 356, r: 12, sh: 'ad' },
-        { src: 'cre-tiktok-a.webp', x: -9, y: 255, w: 200, h: 356, r: 12, sh: 'ad' },
-      ],
-    },
+    // Figma 426:4455: no creative on this tab, the report card sits right
+    creative: { items: [] },
     card: {
-      x: 263, y: 31, w: 476, gap: 20,
+      x: 283, y: 41, w: 476, gap: 20,
       label: 'Recommended', side: 'Low confidence',
       headline: 'Version A leans ahead, too close to name a winner.',
       why: 'A version needs 68% or more to be called the winner. Test both live.',
@@ -100,7 +88,7 @@ export const TABS = [
         ],
       },
     },
-    review: { x: 429, y: 449, w: 240, av: [216, 108], r: [14, 14, 14, 14], pad: [12, 14, 14, 14], corner: 'br', anchor: 'card', group: 'Beauty and home shopping', tint: '#77dbff', quote: 'Anything about glowing skin and self care catches my eye for a second, but without someone trying it out it’s easy to just scroll past.' },
+    review: { x: 29, y: 439, w: 240, av: [-24, 118], r: [14, 14, 14, 14], pad: [12, 14, 14, 16], corner: 'bl', anchor: 'card', group: 'Beauty and home shopping', tint: '#77dbff', quote: 'Anything about glowing skin and self care catches my eye for a second, but without someone trying it out it’s easy to just scroll past.' },
   },
   {
     id: 'site',

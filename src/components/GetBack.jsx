@@ -1,5 +1,6 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './getback.css'
+import { AskCta } from './AudiencesRoom.jsx'
 import { TABS, SKY, DONUT_STARS, ASSET } from './getbackData.js'
 import { playScene, exitScene, startTether, still, EASE } from './getbackMotion.js'
 
@@ -13,7 +14,6 @@ import { playScene, exitScene, startTether, still, EASE } from './getbackMotion.
    The review hangs on a tether: it trails its anchor when the stage leans with the pointer, and can be pulled. */
 
 const DUR = 5200 // one question's turn: long enough to read the card, short enough to see all four before scrolling on
-const INTENT = 110 // hovering a question this long opens it (a pointer just passing over the list doesn't flick through it)
 const cx = (...c) => c.filter(Boolean).join(' ')
 const ease = (b) => `cubic-bezier(${b.join(', ')})`
 
@@ -231,7 +231,7 @@ export default function GetBack({ onAsk }) {
 
   // decode every tab's pictures at idle, so a tab change never waits on an image decode mid-entrance
   useEffect(() => {
-    const files = ['atmos.webp', 'avatar.webp', 'cre-price.webp', 'chip-a.webp', 'chip-b.webp', 'cre-story-a.webp', 'cre-story-b.webp', 'cre-tiktok-a.webp', 'cre-tiktok-b.webp', 'cre-safari.webp', 'arc-0.webp', 'arc-1.webp', 'arc-2.webp', 'track.webp', 'dotted-ring.webp', 'ruler.svg', 'tank-a-empty.svg', 'tank-a-lit.svg', 'tank-b-empty.svg', 'tank-b-lit.svg', 'sw-0.svg', 'sw-1.svg', 'sw-2.svg']
+    const files = ['atmos.webp', 'avatar.webp', 'cre-price.webp', 'cre-safari.webp', 'arc-0.webp', 'arc-1.webp', 'arc-2.webp', 'track.webp', 'dotted-ring.webp', 'ruler.svg', 'tank-a-empty.svg', 'tank-a-lit.svg', 'tank-b-empty.svg', 'tank-b-lit.svg', 'sw-0.svg', 'sw-1.svg', 'sw-2.svg']
     const keep = []
     const go = () => files.forEach((f) => { const im = new Image(); im.src = ASSET(f); keep.push(im); im.decode?.().catch(() => {}) })
     const id = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200)
@@ -329,15 +329,6 @@ export default function GetBack({ onAsk }) {
     railRef.current?.children[n]?.focus()
   }
   const hover = (on) => (e) => { if (e.pointerType !== 'touch') { live.current.hover = on; syncProg() } }
-  // hover a question to open it, after a short intent delay; the timer is held while the pointer is on it
-  const intent = useRef(0)
-  useEffect(() => () => clearTimeout(intent.current), [])
-  const enterTab = (i) => (e) => {
-    if (e.pointerType === 'touch') return
-    clearTimeout(intent.current)
-    intent.current = setTimeout(() => select(i), INTENT)
-  }
-  const leaveTab = () => clearTimeout(intent.current)
 
   return (
     <section ref={rootRef} className="gb-root" aria-labelledby="gb-heading">
@@ -356,7 +347,7 @@ export default function GetBack({ onAsk }) {
             <span className="gb-tl" aria-hidden />
             <div ref={railRef} className="gb-rail" role="tablist" aria-label="Studies" onKeyDown={onKey}>
               {TABS.map((t, i) => (
-                <button key={t.id} type="button" role="tab" aria-selected={i === tab} tabIndex={i === tab ? 0 : -1} className={cx('gb-tab', i === tab && 'is-on')} onClick={() => select(i)} onPointerEnter={enterTab(i)} onPointerLeave={leaveTab}>
+                <button key={t.id} type="button" role="tab" aria-selected={i === tab} tabIndex={i === tab ? 0 : -1} className={cx('gb-tab', i === tab && 'is-on')} onClick={() => select(i)}>
                   <span className="gb-node" aria-hidden />
                   {i === tab && (
                     <span className="gb-trail" aria-hidden>
@@ -377,7 +368,7 @@ export default function GetBack({ onAsk }) {
                 </button>
               ))}
             </div>
-            <button type="button" className="gb-link" onClick={onAsk}>Full report <span className="gb-link-arrow">↗</span></button>
+            <AskCta className="gb-cta" onAsk={onAsk} links={false} label="Full report" />
           </div>
           <div ref={fitRef} className="gb-fit" style={{ height: 600 * scale }}>
             <div ref={stageRef} className={cx('gb-stage', !seen && 'is-wait')} style={scale < 1 ? { transform: `scale(${scale})` } : undefined} role="tabpanel" aria-label={TABS[tab].question}>
