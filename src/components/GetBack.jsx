@@ -214,7 +214,7 @@ export default function GetBack({ onAsk }) {
   const [seen, setSeen] = useState(false)
   const [scale, setScale] = useState(1)
   const rootRef = useRef(null), stageRef = useRef(null), fitRef = useRef(null), sceneRef = useRef(null)
-  const railRef = useRef(null), headRef = useRef(null), lastTab = useRef(-1)
+  const railRef = useRef(null), headRef = useRef(null), lastTab = useRef(-2)
   const rects = useRef(null)
   const tether = useRef(null)
   const live = useRef({ inView: false, hover: false, hidden: false, threaded: true })
@@ -223,14 +223,20 @@ export default function GetBack({ onAsk }) {
   const reduced = useRef(still())
   const scaleRef = useRef(1)
   useEffect(() => { scaleRef.current = scale }, [scale])
-  // the light on the timeline runs whenever the section is on screen: it starts by itself, whatever the scroll is
-  // doing (the orbit's thread still draws the line in, orbitThread.js, but nothing waits for it). It holds while the
-  // pointer is on a question or on the stage, so whatever someone is looking at stays put.
+  const [turn, setTurn] = useState(0) // bumped to start the open question's turn over
+  const picked = useRef(false) // someone chose a question themselves
+  const restart = useRef(null)
+  // The light on the timeline starts once the orbit's light has come down the thread and reached the first question
+  // (orbitThread.js clears .is-awaiting then). From there it is time, not the scroll: one question per turn, top to
+  // bottom (Nov 27, Rishabh: arriving from the orbit, it ran down every question at once and the tabs had already
+  // moved on before you got there; go step by step, a price, then two offers, ...). Phones and reduced motion have no
+  // thread, so it is never awaited there. It holds while the pointer is on a question or the stage, and while the
+  // section is off screen or the tab hidden.
   function syncProg() {
     const list = progAnim.current
     if (!list) return
     const L = live.current
-    const run = L.inView && !L.hover && !L.hidden
+    const run = L.inView && L.threaded && !L.hover && !L.hidden
     for (const a of list) {
       if (run && a.playState === 'paused') a.play()
       else if (!run && a.playState === 'running') a.pause()
@@ -239,7 +245,16 @@ export default function GetBack({ onAsk }) {
   useEffect(() => {
     const el = rootRef.current
     if (!el) return
-    const on = () => { live.current.threaded = !el.classList.contains('is-awaiting'); syncProg() }
+    const on = () => {
+      const was = live.current.threaded
+      live.current.threaded = !el.classList.contains('is-awaiting')
+      // scrolled back up into the orbit: go back to the first question with a whole turn waiting, so the next arrival
+      // starts at "A price" again (unless someone has picked a question themselves)
+      if (!live.current.threaded && was && !picked.current) restart.current?.()
+      // arriving to a turn that ran out while the light was away (a picked question): play it again
+      if (live.current.threaded && !was && progAnim.current?.[0]?.playState === 'finished') setTurn((k) => k + 1)
+      syncProg()
+    }
     el.addEventListener('gbthread', on)
     on()
     return () => el.removeEventListener('gbthread', on)
@@ -293,6 +308,15 @@ export default function GetBack({ onAsk }) {
     if (!seen || reduced.current) { setShown(i); return }
     exitScene(sceneRef.current).then(() => { if (n === swapping.current) setShown(i) })
   }, [tab, seen])
+  // back to the first question with a fresh turn (held until the orbit's light arrives), its light fading in where
+  // the orbit's light comes to rest
+  useEffect(() => {
+    restart.current = () => {
+      lastTab.current = -2 // (not tab - 1 of the first question, so its light fades in rather than carrying on)
+      if (tab !== 0) select(0)
+      else setTurn((k) => k + 1)
+    }
+  }, [tab, select])
 
   // questions glide to their new places; the newly opened one's details settle in
   useLayoutEffect(() => {
@@ -339,15 +363,18 @@ export default function GetBack({ onAsk }) {
     progAnim.current = [b]
     syncProg()
     let alive = true
-    b.finished.then(() => { if (alive) select((tab + 1) % TABS.length) }, () => {})
+    // (not while the orbit's light is on its way: a turn that ends in the same frame as the scroll back up must not
+    // move on after the reset to the first question)
+    b.finished.then(() => { if (alive && live.current.threaded) select((tab + 1) % TABS.length) }, () => {})
     return () => { alive = false; b.cancel(); progAnim.current = null }
-  }, [tab, seen, select])
+  }, [tab, seen, select, turn])
 
   const onKey = (e) => {
     const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0
     if (!d) return
     e.preventDefault()
     const n = (tab + d + TABS.length) % TABS.length
+    picked.current = true
     select(n)
     railRef.current?.children[n]?.focus()
   }
@@ -370,7 +397,7 @@ export default function GetBack({ onAsk }) {
             <span className="gb-tl" aria-hidden />
             <div ref={railRef} className="gb-rail" role="tablist" aria-label="Studies" onKeyDown={onKey}>
               {TABS.map((t, i) => (
-                <button key={t.id} type="button" role="tab" aria-selected={i === tab} tabIndex={i === tab ? 0 : -1} className={cx('gb-tab', i === tab && 'is-on')} onClick={() => select(i)}>
+                <button key={t.id} type="button" role="tab" aria-selected={i === tab} tabIndex={i === tab ? 0 : -1} className={cx('gb-tab', i === tab && 'is-on')} onClick={() => { picked.current = true; select(i) }}>
                   {/* where this question sits on the thread (orbitThread.js lights it as its light passes) */}
                   <span className="gb-node" aria-hidden />
                   {i === tab && (

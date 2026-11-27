@@ -9,11 +9,11 @@
    3. sC1 -> sU1  a light runs along the front of the rail to its lowest point, where it is nearest the reader. There
                   the rail snaps (Nov 27 pass 3, Rishabh: the break has to be seen, from down below): the ring opens a
                   small gap, its cut end flicks back with a spark, and the other end drops away as the thread, down
-                  the page into the section's left gutter. On the way the light passes the heading, the subhead and
-                  each question's node, and lights them (GetBack.jsx / getback.css). Once the break is off the top of
+                  the page into the section's left gutter. On the way the light passes the heading and the subhead
+                  and lights them (GetBack.jsx / getback.css), and it comes to rest on the first question's node. Once the break is off the top of
                   the screen, the part of the thread above the section lets go.
    4. at sU1      the canvas hands the thread to the section's own line (.gb-tl), drawn on the same pixels, and the
-                  section's own light takes over, running down from question to question.
+                  section's own light takes over: from there it is time, not the scroll, one question per turn.
 
    Geometry is fixed in page px (the orbit and the section scroll together), so a frame only translates it by the
    scroll and draws ~400 points. The canvas is the viewport, behind the sections (the planet and the people cover the
@@ -120,8 +120,12 @@ export function startOrbitThread(root, { L } = {}) {
       u * u * u * py + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * J,
     ])
   }
+  // the light comes to rest on the first question's node, not the line's foot (Nov 27, Rishabh: it ran straight down
+  // past every question as you scrolled in; from "A price" on, the section's own light steps down one question per
+  // turn, on a timer, GetBack.jsx). The line below the first question fades in as the light arrives (draw()).
+  const E0 = Math.max(node0, J + 40)
   const NV = 60
-  for (let i = 1; i <= NV; i++) path.push([X, J + ((B - J) * i) / NV])
+  for (let i = 1; i <= NV; i++) path.push([X, J + ((E0 - J) * i) / NV])
   const cum = [0]
   for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]))
   const LT = cum[cum.length - 1]
@@ -233,6 +237,20 @@ export function startOrbitThread(root, { L } = {}) {
       ctx.moveTo(px, py)
       for (let i = NA + 1; i < hi; i++) ctx.lineTo(path[i][0], path[i][1])
       ctx.lineTo(hx, hy)
+      ctx.stroke()
+    }
+    // the rest of the timeline, under the first question, fading in as the light arrives there (the same pixels and
+    // fade-out at the foot as .gb-tl, which takes over at the hand-over)
+    const rest = smooth(LT - 90, LT, head)
+    if (rest > 0.01) {
+      const g = ctx.createLinearGradient(0, E0, 0, B)
+      g.addColorStop(0, `rgba(255,255,255,${(LINE_A * rest).toFixed(3)})`)
+      g.addColorStop(clamp((B - 80 - E0) / (B - E0)), `rgba(255,255,255,${(LINE_A * rest).toFixed(3)})`)
+      g.addColorStop(1, 'rgba(255,255,255,0)')
+      ctx.strokeStyle = g
+      ctx.beginPath()
+      ctx.moveTo(X, E0)
+      ctx.lineTo(X, B)
       ctx.stroke()
     }
     // the snap: a short spark on the cut end as it flicks back
