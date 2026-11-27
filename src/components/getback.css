@@ -29,12 +29,11 @@
 .gb-tab { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: inherit; cursor: pointer; }
 .gb-tab:focus-visible { outline: 2px solid #5eabff; outline-offset: 6px; border-radius: 4px; }
 .gb-type { font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.4); transition: color 320ms var(--ease-ui); }
-.gb-question { font-size: 32px; line-height: 40px; color: rgba(255,255,255,0.32); transition: color 320ms var(--ease-ui); }
+.gb-question { display: block; font-size: 32px; line-height: 40px; color: rgba(255,255,255,0.32); }
 .gb-tab.is-on { cursor: default; }
 .gb-tab.is-on .gb-type { color: rgba(255,255,255,0.64); }
-.gb-tab.is-on .gb-question { color: #fff; }
 @media (hover: hover) {
-  .gb-tab:not(.is-on):hover .gb-question { color: rgba(255,255,255,0.6); }
+  .gb-tab:not(.is-on):hover .gb-question .lit-base { color: rgba(255,255,255,0.6); }
   .gb-tab:not(.is-on):hover .gb-type { color: rgba(255,255,255,0.56); }
 }
 .gb-open { display: flex; flex-direction: column; gap: 8px; }
@@ -46,33 +45,43 @@
 /* the timeline: the orbit's rail carried on as one thread (orbitThread.js draws it in from the orbit and hands it to
    .gb-tl on the same pixels). It hangs in the gutter left of the questions; it starts at the section's top and fades in
    over 120px exactly like the canvas thread does at the hand-over, and trails off at its foot. */
-.gb-left { position: relative; --tl-x: -32px; --label-x: 0px; --stub: 0.26; }
+.gb-left { position: relative; --tl-x: -32px; }
 .gb-tl { position: absolute; left: var(--tl-x); top: -232px; bottom: 48px; width: 1px; pointer-events: none;
   background: linear-gradient(180deg, rgba(255,255,255,0) 0, rgba(255,255,255,0.2) 120px, rgba(255,255,255,0.2) calc(100% - 80px), rgba(255,255,255,0) 100%); }
 .gb-tab { position: relative; }
-/* Nov 27 pass 2 (Rishabh: the ringed node with its blue bloom "looks AI generic"): no dots on the thread. Each
-   question has a ruler tick on the thread, level with its small label line; the open question's tick runs out to its
-   label, so the thread reaches the question it is on. Ticks already played stay brighter. A 1px line, scaled on x
-   only, so it stays crisp; no rounded clips, no glow. */
-.gb-node { position: absolute; left: calc(var(--tl-x) + 1px); top: 10px; height: 1px; pointer-events: none;
-  width: calc(var(--label-x) - var(--tl-x) - 9px); transform-origin: 0 50%; transform: scaleX(var(--stub));
-  background: #fff; opacity: 0.32;
-  transition: opacity 320ms var(--ease-out), transform 460ms var(--ease-out); }
-.gb-tab.is-past .gb-node { opacity: 0.72; }
-.gb-tab.is-on .gb-node { opacity: 0.9; transform: none; transition: opacity 320ms var(--ease-out), transform 520ms var(--ease-out) 60ms; }
-@media (hover: hover) { .gb-tab:not(.is-on):hover .gb-node { opacity: 0.72; } }
-/* each question's stretch of thread, from its tick to the next one (the last one runs along its own text): it fills
-   during the question's turn (GetBack.jsx animates it) and stays lit once played, the same white as the ticks */
-.gb-seg { position: absolute; left: var(--tl-x); top: 10px; bottom: -42px; width: 1px; z-index: 2; pointer-events: none; }
-.gb-tab:last-child .gb-seg { bottom: 0; }
-.gb-seg-fill { position: absolute; inset: 0; transform: scaleY(0); transform-origin: 50% 0; opacity: 0; background: rgba(255,255,255,0.72); }
-/* the head: a short bright tip, not a glow, moved down by px */
-.gb-seg-head { position: absolute; left: 0; top: -28px; width: 1px; height: 28px; opacity: 0;
-  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.7) 70%, #fff 100%); }
-/* until the orbit's thread arrives, the canvas draws the line and the ticks come in as it passes them */
-.gb-root.is-awaiting .gb-tl, .gb-root.is-awaiting .gb-seg { opacity: 0; }
-.gb-root.is-awaiting .gb-node:not(.is-lit) { opacity: 0; transform: scaleX(0); }
-@media (prefers-reduced-motion: reduce) { .gb-seg-head { display: none; } }
+/* Nov 27 pass 3 (Rishabh: the ticks and lit bars beside the questions read as a table): nothing marks the questions on
+   the thread. .gb-node only says where each one sits (orbitThread.js measures it and lights the question as its light
+   passes); the questions themselves light up instead. */
+.gb-node { position: absolute; left: var(--tl-x); top: 10px; width: 1px; height: 1px; pointer-events: none; }
+/* the light on the thread during a question's turn: the same light as the orbit's (a white core in a soft aqua bloom,
+   a bright run trailing it), moved down by px from this question to the next */
+.gb-trail { position: absolute; left: var(--tl-x); top: 10px; bottom: -42px; width: 1px; z-index: 2; pointer-events: none; }
+.gb-tab:last-child .gb-trail { bottom: 0; }
+.gb-trail-head { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; opacity: 0;
+  background: radial-gradient(closest-side, #fff 0, rgba(232,248,255,0.95) 8%, rgba(119,219,255,0.42) 22%, rgba(94,171,255,0.12) 55%, rgba(94,171,255,0) 100%); }
+.gb-trail-run { position: absolute; left: 26px; bottom: 26px; width: 1px; height: 120px;
+  background: linear-gradient(180deg, rgba(180,232,255,0) 0%, rgba(220,245,255,0.7) 100%); }
+/* until the orbit's thread arrives, the canvas draws the line and its light */
+.gb-root.is-awaiting .gb-tl, .gb-root.is-awaiting .gb-trail { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .gb-trail { display: none; } }
+
+/* Text the light lights up (GetBack.jsx Lit): a dim copy, and over it the lit copy whose words come in one after the
+   other from the thread's side as the light reaches it. Going dark again is its own quicker move, all words at once. */
+.lit { position: relative; }
+.lit-top { position: absolute; left: 0; top: 0; right: 0; pointer-events: none; user-select: none; color: var(--lit-c, #fff); }
+.lw { opacity: 0; transition: opacity 240ms var(--ease-out); }
+.lit-pass .lw { opacity: 1; transition: opacity 620ms var(--ease-out) calc(var(--lit-d, 0ms) + var(--i) * var(--lit-step, 70ms)); }
+/* the heading and subhead wait, dim, for the orbit's light to pass them (orbitThread.js sets .is-passed) */
+.gb-root.is-awaiting .lit-pass:not(.is-passed) .lw { opacity: 0; transition: opacity 240ms var(--ease-out); }
+.gb-heading .lit-base { color: rgba(255,255,255,0.24); }
+.gb-subhead { --lit-c: rgba(255,255,255,0.8); --lit-d: 220ms; --lit-step: 36ms; }
+.gb-subhead .lit-base { color: rgba(255,255,255,0.16); }
+/* the open question is lit; the light reaching the next one lights it (a question waiting on the orbit's light stays
+   dim until it passes) */
+.gb-question .lit-base { transition: color 320ms var(--ease-ui); }
+.gb-tab.is-on .gb-question .lw { opacity: 1; transition: opacity 620ms var(--ease-out) calc(var(--i) * 60ms); }
+.gb-root.is-awaiting .gb-node:not(.is-lit) ~ .gb-question .lw { opacity: 0; transition: opacity 240ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .lw { transition: none !important; } }
 
 /* Full report: the shared Ask them button (AskCta, audiences-room.css) */
 .gb-cta { align-self: flex-start; }
@@ -200,7 +209,7 @@
 /* narrower desktops: the rail gives up width first */
 /* under ~1240 the gutter is too narrow to hold the thread: it moves inside the column and the questions step over */
 @media (max-width: 1240px) {
-  .gb-left { --tl-x: 4px; --label-x: 28px; --stub: 0.4; }
+  .gb-left { --tl-x: 4px; }
   .gb-tab { padding-left: 28px; box-sizing: border-box; }
 }
 @media (max-width: 1180px) {
@@ -215,7 +224,7 @@
   .gb-body { grid-template-columns: minmax(0, 1fr); row-gap: 32px; margin-top: 40px; }
   .gb-left { min-height: 0; gap: 24px; }
   .gb-tl { top: 0; bottom: 56px; }
-  .gb-seg { bottom: -30px; }
+  .gb-trail { bottom: -30px; }
   .gb-rail { gap: 20px; }
   .gb-question { font-size: 24px; line-height: 32px; }
   .gb-fit { max-width: 688px; }

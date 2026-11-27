@@ -1,26 +1,29 @@
-/* Orbit -> "What you get back": the orbit's rail carries on into the section's timeline (Rishabh, Nov 27: the orbits
-   should join into a single line that carries on into the next section and becomes its timeline, the way the hero's
-   streams gathered into a column and dropped into the planet).
+/* Orbit -> "What you get back": the orbit's rail breaks and carries on into the section's timeline (Rishabh, Nov 27:
+   the orbits should join into a single line that carries on into the next section and becomes its timeline, the way
+   the hero's streams gathered into a column and dropped into the planet).
 
    One story, scrubbed by the scroll (it runs backwards too):
    1. sC0 -> sC1  as the orbit passes the upper part of the screen, the five rails gather onto the group rail and the
                   people line up along it (AudiencesOrbit.jsx reads data-orbit-close and does this on its own rings).
-                  Nov 27 pass 2 (Rishabh: the after state was empty once everyone spun back into the planet): the
-                  people stay, and the rail stays whole.
-   2. sC1 -> sU1  a light runs round the last quarter of the rail to its leftmost point, where the rail runs straight
-                  down, leaves it there and draws the thread down the page into the section's left gutter, through
-                  each question's tick (they light as it passes) to the foot of the timeline. Near the end, once the
-                  rail is off the top of the screen, the part above the section lets go.
-   3. at sU1      the canvas hands the thread to the section's own line (GetBack.jsx .gb-tl), drawn on the same pixels,
-                  and the section's timeline takes over.
+   2. sH  -> sC1  that rail hands over to this canvas, drawn on exactly the same ellipse.
+   3. sC1 -> sU1  a light runs along the front of the rail to its lowest point, where it is nearest the reader. There
+                  the rail snaps (Nov 27 pass 3, Rishabh: the break has to be seen, from down below): the ring opens a
+                  small gap, its cut end flicks back with a spark, and the other end drops away as the thread, down
+                  the page into the section's left gutter. On the way the light passes the heading, the subhead and
+                  each question's node, and lights them (GetBack.jsx / getback.css). Once the break is off the top of
+                  the screen, the part of the thread above the section lets go.
+   4. at sU1      the canvas hands the thread to the section's own line (.gb-tl), drawn on the same pixels, and the
+                  section's own light takes over, running down from question to question.
 
    Geometry is fixed in page px (the orbit and the section scroll together), so a frame only translates it by the
-   scroll and draws ~300 points. The canvas is the viewport, behind the sections (the planet covers the thread where
-   they cross), and only exists while the story is on screen. It reads this frame's scroll from the smooth scroller,
-   like the hero's threads, so it never draws a frame behind the page. */
+   scroll and draws ~400 points. The canvas is the viewport, behind the sections (the planet and the people cover the
+   rail where they cross it), and only exists while the story is on screen. It reads this frame's scroll from the
+   smooth scroller, like the hero's threads, so it never draws a frame behind the page. */
 
 const W = 1120, CX = 560, CY = 288, RX = 500, RY = 176, TILT = -14 // AudiencesOrbit.jsx: the group rail
-const LINE_A = 0.2 // the thread's alpha: the rail's stroke (0.3) where its gradient is at the leftmost point
+const LINE_A = 0.2 // the section line's alpha (.gb-tl)
+const GAP = 0.1 // how far (radians) the ring's cut end flicks back from the break
+const ARC = 0.55 * Math.PI // the stretch of rail the light runs along before the break
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const span = (s, a, b) => clamp((s - a) / (b - a))
 const smooth = (a, b, x) => { const t = span(x, a, b); return t * t * (3 - 2 * t) }
@@ -56,7 +59,7 @@ export function startOrbitThread(root, { L } = {}) {
   }
   const sys = root.querySelector('.au-root.is-orbit .ao-system')
   const tl = gb.querySelector('.gb-tl')
-  // phones, reduced motion, the other audience layouts: the timeline is simply there
+  // phones, reduced motion, the other audience layouts: the timeline is simply there, everything lit
   if (!sys || !tl || !L || L.mode !== 'desk' || still()) { setAwaiting(false); return () => { gb.classList.remove('is-awaiting') } }
 
   // ---- layout, in page px (as if unscrolled)
@@ -69,54 +72,76 @@ export function startOrbitThread(root, { L } = {}) {
   const a = RX * k, b = RY * k
   const th = (TILT * Math.PI) / 180, ct = Math.cos(th), sn = Math.sin(th)
   const E = (p) => [C.x + ct * a * Math.cos(p) - sn * b * Math.sin(p), C.y + sn * a * Math.cos(p) + ct * b * Math.sin(p)]
-  // the release point: the ring's leftmost point, where it runs straight down (the thread leaves it without a kink)
-  let pr = Math.PI, best = Infinity
-  for (let i = 0; i < 1440; i++) { const p = (i / 1440) * 2 * Math.PI; const x = E(p)[0]; if (x < best) { best = x; pr = p } }
-  // the ellipse arrives at the release point going down when traced with decreasing angle: the light comes round
-  // the quarter before it (over the top-left of the rail) and carries straight on down
-  const ARC = 0.5 * Math.PI
+  // the break: the rail's lowest point, nearest the reader, where it runs level
+  let pb = Math.PI / 2, best = -Infinity
+  for (let i = 0; i < 1440; i++) { const p = (i / 1440) * 2 * Math.PI; const y = E(p)[1]; if (y > best) { best = y; pb = p } }
+  // which way round the rail is moving left as it reaches the break (the thread carries on that way, then drops)
+  const dx = -ct * a * Math.sin(pb) - sn * b * Math.cos(pb)
+  const dir = dx < 0 ? 1 : -1 // the angle grows (1) or shrinks (-1) while moving left through the break
+  const [px, py] = E(pb)
+  // the rail's own stroke, as the SVG draws it: a gradient down the (tilted) ring, 0.3 at its strongest
+  const top = [C.x + sn * b, C.y - ct * b], bot = [C.x - sn * b, C.y + ct * b]
+  const RAMP = [[0, 0], [0.3, 0.3], [0.72, 1], [1, 0.72]]
+  const railAt = (x, y) => { // the rail's alpha at a point (its projection onto the gradient's axis)
+    const ax = bot[0] - top[0], ay = bot[1] - top[1]
+    const t = clamp(((x - top[0]) * ax + (y - top[1]) * ay) / (ax * ax + ay * ay))
+    for (let i = 1; i < RAMP.length; i++) {
+      if (t <= RAMP[i][0]) { const [t0, v0] = RAMP[i - 1], [t1, v1] = RAMP[i]; return 0.3 * (v0 + ((v1 - v0) * (t - t0)) / (t1 - t0)) }
+    }
+    return 0.3 * 0.72
+  }
+  const PA = railAt(px, py)
+
   const tlR = tl.getBoundingClientRect()
   const X = Math.round(tlR.left - rootR.left) + 0.5 // the section's line, on the pixel grid like the DOM one
   const gbR = gb.getBoundingClientRect()
   const Gt = gbR.top - rootR.top + st // the section's top
-  const T = tlR.top - rootR.top + st // where the section's line starts (its fade-in begins at the section's top)
   const B = tlR.bottom - rootR.top + st // the line's foot
   const nodes = [...gb.querySelectorAll('.gb-node')]
-  const node0 = nodes[0] ? nodes[0].getBoundingClientRect().top + nodes[0].offsetHeight / 2 - rootR.top + st : T + 10
-  // the tail: an S down to the gutter, then straight down the section
-  const [rx, ry] = E(pr)
-  const J = Gt + 24
-  const tail = []
-  const NA = 48
-  for (let i = 0; i < NA; i++) tail.push(E(pr + ARC * (1 - i / NA))) // the lead-in on the rail (the rail draws itself)
-  const NC = 90
+  const passes = [...gb.querySelectorAll('.lit-pass')] // the heading and the subhead light as the head goes by
+  const node0 = nodes[0] ? nodes[0].getBoundingClientRect().top + nodes[0].offsetHeight / 2 - rootR.top + st : Gt + 240
+
+  // ---- the path the light takes: along the rail to the break, then the thread: off the break going left, curving
+  // down into the gutter, then straight down the section
+  const path = []
+  const NA = 56
+  for (let i = 0; i < NA; i++) path.push(E(pb - dir * ARC * (1 - i / NA)))
+  let J = Gt + 24 // where the thread is in the gutter and running straight down
+  if (J < py + 120) J = py + 120
+  // the cut end falls: it leaves the break heading down and out (about 28 degrees below the rail, so the snap reads
+  // as a break, not a bend), swings out towards the gutter and arrives there running straight down
+  const fall = Math.min(0.35 * (J - py) + 40, 150)
+  const c1 = [px - 0.88 * fall, py + 0.47 * fall]
+  const c2 = [X, J - 0.55 * (J - py)]
+  const NC = 110
   for (let i = 0; i <= NC; i++) {
     const t = i / NC, u = 1 - t
-    const c1y = ry + 0.62 * (J - ry), c2y = J - 0.5 * (J - ry)
-    tail.push([u * u * u * rx + 3 * u * u * t * rx + 3 * u * t * t * X + t * t * t * X, u * u * u * ry + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * J])
+    path.push([
+      u * u * u * px + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * X,
+      u * u * u * py + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * J,
+    ])
   }
   const NV = 60
-  for (let i = 1; i <= NV; i++) tail.push([X, J + ((B - J) * i) / NV])
+  for (let i = 1; i <= NV; i++) path.push([X, J + ((B - J) * i) / NV])
   const cum = [0]
-  for (let i = 1; i < tail.length; i++) cum.push(cum[i - 1] + Math.hypot(tail[i][0] - tail[i - 1][0], tail[i][1] - tail[i - 1][1]))
+  for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]))
   const LT = cum[cum.length - 1]
-  const LA = cum[NA] // where the lead-in reaches the release point
-  const at = (d) => { // point on the tail d px from the release point
+  const LA = cum[NA] // the break
+  const at = (d) => { // the point d px along the path
     let i = 1
     while (i < cum.length - 1 && cum[i] < d) i++
     const f = (d - cum[i - 1]) / (cum[i] - cum[i - 1] || 1)
-    return [tail[i - 1][0] + (tail[i][0] - tail[i - 1][0]) * f, tail[i - 1][1] + (tail[i][1] - tail[i - 1][1]) * f, i]
+    return [path[i - 1][0] + (path[i][0] - path[i - 1][0]) * f, path[i - 1][1] + (path[i][1] - path[i - 1][1]) * f, i]
   }
 
   // ---- the scroll it owns
   const sC0 = C.y - 0.56 * V // the orbit centre just past the middle of the screen: the rails start gathering
-  const sC1 = C.y - 0.34 * V // gathered into one, still well on screen; the canvas has it and starts unwinding
+  const sC1 = C.y - 0.34 * V // gathered into one, still well on screen: the light sets off
   const sH = sC1 - 0.05 * V
-  const sU1 = Math.max(sC1 + 0.36 * V, node0 - 0.4 * V) // the first question's node 40% down the screen: handed over
-  // the part of the thread above the section lets go only once the rail's release point has left the top of the
-  // screen, so the thread is never seen coming off the rail
-  const sLet0 = Math.min(ry, sU1 - 60)
-  root.dataset.orbitClose = `${Math.round(sC0)},${Math.round(sC1)},${Math.round(sH)}`
+  // handed over once the first question's node is 40% down the screen, and never before the break has left the top
+  // of the screen (the whole ring is above it then, so the canvas can let go of it unseen)
+  const sU1 = Math.max(sC1 + 0.36 * V, node0 - 0.4 * V, py + 60)
+  root.dataset.orbitClose = `${Math.round(sC0)},${Math.round(sC1)},${Math.round(sH)},${((pb * 180) / Math.PI).toFixed(2)},${dir}`
 
   // ---- the canvas: the viewport, behind the sections
   const cv = document.createElement('canvas')
@@ -126,51 +151,87 @@ export function startOrbitThread(root, { L } = {}) {
   // a CPU canvas on purpose: the GPU canvas built its drawing pipeline (gradient strokes, glow) the first time the
   // thread unwound and stalled ~770 ms on this machine's GPU. A few strokes a frame are cheap on the CPU.
   const ctx = cv.getContext('2d', { willReadFrequently: true })
-  let dpr = 1, vw = 0, sprite = null
+  let dpr = 1, vw = 0, sprite = null, spark = null
   const size = () => {
     dpr = Math.min(2, window.devicePixelRatio || 1)
     vw = root.clientWidth
     cv.width = Math.round(vw * dpr); cv.height = Math.round(V * dpr)
     cv.style.width = `${vw}px`; cv.style.height = `${V}px`
-    sprite = glowSprite(26, dpr)
+    sprite = glowSprite(26, dpr); spark = glowSprite(16, dpr)
   }
   size()
 
   let shownCv = false, raf = 0, lastS = NaN
   const show = (on) => { if (on !== shownCv) { shownCv = on; cv.style.opacity = on ? '1' : '0'; if (!on) ctx.clearRect(0, 0, cv.width, cv.height) } }
+  // the rail from angle `from` to `to`, with its own gradient (alpha scales the whole stroke)
+  const ringStroke = (from, to, alpha) => {
+    const g = ctx.createLinearGradient(top[0], top[1], bot[0], bot[1])
+    const A = 0.3 * alpha
+    RAMP.forEach(([t, v]) => g.addColorStop(t, `rgba(255,255,255,${(v * A).toFixed(3)})`))
+    ctx.strokeStyle = g
+    ctx.beginPath()
+    const n = Math.max(2, Math.ceil((Math.abs(to - from) / (2 * Math.PI)) * 240))
+    for (let i = 0; i <= n; i++) { const [x, y] = E(from + ((to - from) * i) / n); if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y) }
+    ctx.stroke()
+  }
 
   const draw = (s) => {
+    const hand = smooth(sH, sC1, s) // the canvas ring fading in over the orbit's own
     const w = easeInOut(span(s, sC1, sU1)) // how far the light has run
     const head = w * LT
-    const onTail = head > LA
-    // ticks light as the head passes them (read all positions first, then write)
+    const broke = smooth(LA - 8, LA + 110, head) // the gap opening as the light goes through the break
+    // the nodes and the heading light as the head passes them (read every position first, then write)
     const headY = at(head)[1]
-    const ny = nodes.map((n) => { const r = n.getBoundingClientRect(); return r.top + r.height / 2 - rootR.top + root.scrollTop })
-    nodes.forEach((n, i) => { const on = s >= sU1 || (onTail && headY >= ny[i] - 2); if (n.classList.contains('is-lit') !== on) n.classList.toggle('is-lit', on) })
+    const sNow = root.scrollTop
+    const ny = nodes.map((n) => { const r = n.getBoundingClientRect(); return r.top + r.height / 2 - rootR.top + sNow })
+    const pyl = passes.map((n) => { const r = n.getBoundingClientRect(); return r.top + Math.min(r.height / 2, 28) - rootR.top + sNow })
+    const past = (y) => s >= sU1 || (head > LA && headY >= y - 2)
+    nodes.forEach((n, i) => { const on = past(ny[i]); if (n.classList.contains('is-lit') !== on) n.classList.toggle('is-lit', on) })
+    passes.forEach((n, i) => { const on = past(pyl[i]); if (n.classList.contains('is-passed') !== on) n.classList.toggle('is-passed', on) })
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, -s * dpr) // page px in, screen out
     ctx.clearRect(0, s, vw, V)
     ctx.lineWidth = 1
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
+    // the ring: whole until the light reaches the break, then open by a gap on the far side of the break (the end
+    // that snapped back), its tip fading towards the cut so it reads as a frayed end, not a pen stopping
+    if (hand > 0) {
+      const gap = GAP * broke
+      if (gap < 0.002) ringStroke(pb, pb + dir * 2 * Math.PI, hand)
+      else {
+        const tip = 0.06
+        ringStroke(pb + dir * (gap + tip), pb + dir * 2 * Math.PI, hand)
+        for (let i = 0; i < 4; i++) {
+          const a0 = pb + dir * (gap + (tip * i) / 4), a1 = pb + dir * (gap + (tip * (i + 1)) / 4)
+          ringStroke(a0, a1, hand * (0.15 + 0.85 * ((i + 1) / 4)))
+        }
+      }
+    }
     const [hx, hy, hi] = at(head)
-    // the thread paid out so far, from the release point (the rail above it is the orbit's own)
-    if (onTail) {
-      // at the end the part above the section lets go, and its top fades exactly like the section's own line
-      const f = smooth(sLet0, sU1, s)
-      const topA = LINE_A * (1 - f)
-      const g = ctx.createLinearGradient(0, ry, 0, B)
-      const stop = (y, al) => g.addColorStop(clamp((y - ry) / (B - ry)), `rgba(255,255,255,${al.toFixed(3)})`)
-      stop(ry, topA); stop(Gt, topA); stop(Gt + 120, LINE_A); stop(B - 80, LINE_A); stop(B, 0)
+    // the thread paid out so far, from the break
+    if (head > LA) {
+      const f = smooth(py, sU1, s) // once the break is off the top, the part above the section lets go
+      const g = ctx.createLinearGradient(0, py, 0, B)
+      const stop = (y, al) => g.addColorStop(clamp((y - py) / (B - py)), `rgba(255,255,255,${al.toFixed(3)})`)
+      stop(py, PA * hand * (1 - f)); stop(Gt, LINE_A * (1 - f)); stop(Gt + 120, LINE_A); stop(B - 80, LINE_A); stop(B, 0)
       ctx.strokeStyle = g
       ctx.beginPath()
-      ctx.moveTo(tail[NA][0], tail[NA][1])
-      for (let i = NA + 1; i < hi; i++) ctx.lineTo(tail[i][0], tail[i][1])
+      ctx.moveTo(px, py)
+      for (let i = NA + 1; i < hi; i++) ctx.lineTo(path[i][0], path[i][1])
       ctx.lineTo(hx, hy)
       ctx.stroke()
     }
+    // the snap: a short spark on the cut end as it flicks back
+    const snap = smooth(LA - 8, LA + 60, head) * (1 - smooth(LA + 60, LA + 280, head))
+    if (snap > 0.01) {
+      const [sx, sy] = E(pb + dir * GAP * broke)
+      ctx.globalAlpha = 0.7 * snap * hand
+      ctx.drawImage(spark, sx - 16, sy - 16, 32, 32)
+      ctx.globalAlpha = 1
+    }
     // the light: a bright run behind it and a bloom on it, first along the rail, then down the thread
-    const glow = smooth(0, 0.04, w) * (1 - smooth(0.9, 1, w))
+    const glow = smooth(0, 0.03, w) * (1 - smooth(0.92, 1, w))
     if (glow > 0.01) {
       const [bx, by, bi] = at(Math.max(0, head - 150))
       const lg = ctx.createLinearGradient(bx, by, hx, hy)
@@ -180,7 +241,7 @@ export function startOrbitThread(root, { L } = {}) {
       ctx.lineWidth = 1.5
       ctx.beginPath()
       ctx.moveTo(bx, by)
-      for (let i = bi; i < hi; i++) ctx.lineTo(tail[i][0], tail[i][1])
+      for (let i = bi; i < hi; i++) ctx.lineTo(path[i][0], path[i][1])
       ctx.lineTo(hx, hy)
       ctx.stroke()
       ctx.globalAlpha = glow
@@ -193,12 +254,12 @@ export function startOrbitThread(root, { L } = {}) {
   const frame = (now) => {
     raf = 0
     const s = root.__smooth ? root.__smooth.at(now) : root.scrollTop
-    const live = s > sC1 && s < sU1
+    const live = s > sH && s < sU1
     setAwaiting(s < sU1)
     if (live) { show(true); if (s !== lastS) draw(s) } else {
       show(false)
-      if (s >= sU1) nodes.forEach((n) => n.classList.add('is-lit'))
-      else if (s <= sC1) nodes.forEach((n) => n.classList.remove('is-lit'))
+      if (s >= sU1) { nodes.forEach((n) => n.classList.add('is-lit')); passes.forEach((n) => n.classList.add('is-passed')) }
+      else if (s <= sH) { nodes.forEach((n) => n.classList.remove('is-lit')); passes.forEach((n) => n.classList.remove('is-passed')) }
     }
     const moved = s !== lastS
     lastS = s
@@ -217,6 +278,7 @@ export function startOrbitThread(root, { L } = {}) {
     cv.remove()
     delete root.dataset.orbitClose
     nodes.forEach((n) => n.classList.remove('is-lit'))
+    passes.forEach((n) => n.classList.remove('is-passed'))
     gb.classList.remove('is-awaiting')
   }
 }

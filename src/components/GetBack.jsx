@@ -29,6 +29,22 @@ function Words({ text }) {
   ))
 }
 
+// Text the light lights up (Nov 27 pass 3, Rishabh: dim until the light passes, then it takes on its white, word by
+// word from the thread's side, so the light looks like it is lighting everything it reaches). Two copies of the text
+// on top of each other: the dim one, and the lit one whose words fade in (opacity only, on the compositor). The lit
+// copy is hidden from screen readers; wrapping is identical because both are the same text in the same box.
+function Lit({ as: Tag = 'span', text, className, ...rest }) {
+  const w = text.split(' ')
+  return (
+    <Tag className={cx('lit', className)} {...rest}>
+      <span className="lit-base">{text}</span>
+      <span className="lit-top" aria-hidden>
+        {w.map((word, i) => <Fragment key={i}><span className="lw" style={{ '--i': i }}>{word}</span>{i < w.length - 1 ? ' ' : ''}</Fragment>)}
+      </span>
+    </Tag>
+  )
+}
+
 // the creatives are Figma renders (section 408:3530), each with its 60% dim baked in; placed in stage px
 function Creative({ c }) {
   return (
@@ -198,7 +214,7 @@ export default function GetBack({ onAsk }) {
   const [seen, setSeen] = useState(false)
   const [scale, setScale] = useState(1)
   const rootRef = useRef(null), stageRef = useRef(null), fitRef = useRef(null), sceneRef = useRef(null)
-  const railRef = useRef(null)
+  const railRef = useRef(null), headRef = useRef(null), lastTab = useRef(-1)
   const rects = useRef(null)
   const tether = useRef(null)
   const live = useRef({ inView: false, hover: false, hidden: false, threaded: true })
@@ -303,50 +319,28 @@ export default function GetBack({ onAsk }) {
     return () => { clearTimeout(k); p.cancel() }
   }, [shown, seen])
 
-  // the open question's turn: its stretch of thread fills from its tick to the next one, then that question opens.
-  // Stretches already played stay lit, so the timeline shows how far the tour has got; going back (the loop, or a
-  // click on an earlier question) lets the later ones go. Every stretch carries on from wherever it is right now
-  // (animation.md 6), the fill linear on purpose (2.1: progress), fill and head on one clock, on the compositor.
+  // the open question's turn: the light runs down the thread from its question to the next one, and that question
+  // lights up as it gets there (Nov 27 pass 3, Rishabh: no ticks or lit bars beside the questions, they read as a
+  // table; keep the light). Linear on purpose (animation.md 2.1: progress); the light is moved by px on the compositor
+  // (a full-height box moved by a percentage cost a ~400 ms hitch the first time the section played).
   useEffect(() => {
-    const segs = [...(railRef.current?.querySelectorAll('.gb-seg') || [])]
-    if (!segs.length) return
-    const now = segs.map((sg) => {
-      const f = sg.firstElementChild, cs = getComputedStyle(f)
-      const m = cs.transform.match(/matrix\(([^)]+)\)/)
-      return { sy: m ? +m[1].split(',')[3] : 0, op: +cs.opacity }
-    })
-    const anims = []
-    segs.forEach((sg, i) => {
-      const f = sg.firstElementChild, h = sg.lastElementChild
-      f.getAnimations().forEach((a) => a.cancel())
-      h.getAnimations().forEach((a) => a.cancel())
-      const from = now[i]
-      const done = i < tab
-      if (reduced.current || !seen) { f.style.transform = `scaleY(${done ? 1 : 0})`; f.style.opacity = done ? '1' : '0'; return }
-      if (done) {
-        // played: lit to its full length (a click further down fills the skipped ones quickly, top first)
-        if (from.sy > 0.999 && from.op > 0.999) { f.style.transform = 'scaleY(1)'; f.style.opacity = '1'; return }
-        anims.push(f.animate([{ transform: `scaleY(${from.sy})`, opacity: from.op }, { transform: 'scaleY(1)', opacity: 1 }], { duration: 320, delay: 50 * i, easing: ease(EASE.out), fill: 'forwards' }))
-      } else if (i !== tab && from.op > 0.001 && from.sy > 0.001) {
-        // un-played: it lets go (exits are their own, shorter move)
-        anims.push(f.animate([{ transform: `scaleY(${from.sy})`, opacity: from.op }, { transform: `scaleY(${from.sy})`, opacity: 0 }], { duration: 280, easing: ease(EASE.accel), fill: 'forwards' }))
-      } else if (i !== tab) { f.style.transform = 'scaleY(0)'; f.style.opacity = '0' }
-    })
-    if (reduced.current || !seen) return
-    // the current one: light runs down it, then the next question opens
-    const sg = segs[tab], f = sg.firstElementChild, head = sg.lastElementChild
-    const o = { duration: DUR, easing: 'linear', fill: 'forwards' }
-    f.style.opacity = '1'
-    const a = f.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], o)
-    // the head is a short bright tip moved by the stretch's length in px (a full-height box moved by a percentage
-    // made the GPU treat the whole strip as moving and cost a ~400 ms hitch the first time the section played)
-    const hh = sg.offsetHeight
-    const b = head.animate([{ transform: 'translate3d(0, 0, 0)', opacity: 0 }, { opacity: 1, offset: 0.03 }, { opacity: 1, offset: 0.97 }, { transform: `translate3d(0, ${hh}px, 0)`, opacity: 0 }], o)
-    progAnim.current = [a, b]
+    const head = headRef.current
+    if (!head || !seen || reduced.current) return
+    const h = head.parentElement?.offsetHeight || 0
+    // carried on from the question before (the autoplay): the light is already here, so it doesn't fade in again
+    const cont = lastTab.current === tab - 1
+    lastTab.current = tab
+    const b = head.animate([
+      { transform: 'translate3d(0, 0, 0)', opacity: cont ? 1 : 0 },
+      { opacity: 1, offset: 0.04 },
+      { opacity: 1, offset: 0.96 },
+      { transform: `translate3d(0, ${h}px, 0)`, opacity: tab === TABS.length - 1 ? 0 : 1 },
+    ], { duration: DUR, easing: 'linear', fill: 'forwards' })
+    progAnim.current = [b]
     syncProg()
     let alive = true
-    a.finished.then(() => { if (alive) select((tab + 1) % TABS.length) }, () => {})
-    return () => { alive = false; progAnim.current = null }
+    b.finished.then(() => { if (alive) select((tab + 1) % TABS.length) }, () => {})
+    return () => { alive = false; b.cancel(); progAnim.current = null }
   }, [tab, seen, select])
 
   const onKey = (e) => {
@@ -367,8 +361,8 @@ export default function GetBack({ onAsk }) {
       </div>
       <div className="gb-inner">
         <header className="gb-header">
-          <h2 id="gb-heading" className="gb-heading">What you get back</h2>
-          <p className="gb-subhead">A real study, shown as it appears in the product. Pick a tab to see another.</p>
+          <Lit as="h2" id="gb-heading" className="gb-heading lit-pass" text="What you get back" />
+          <Lit as="p" className="gb-subhead lit-pass" text="A real study, shown as it appears in the product. Pick a tab to see another." />
         </header>
         <div className="gb-body" onPointerEnter={hover(true)} onPointerLeave={hover(false)}>
           <div className="gb-left">
@@ -376,13 +370,16 @@ export default function GetBack({ onAsk }) {
             <span className="gb-tl" aria-hidden />
             <div ref={railRef} className="gb-rail" role="tablist" aria-label="Studies" onKeyDown={onKey}>
               {TABS.map((t, i) => (
-                <button key={t.id} type="button" role="tab" aria-selected={i === tab} tabIndex={i === tab ? 0 : -1} className={cx('gb-tab', i === tab && 'is-on', i < tab && 'is-past')} onClick={() => select(i)}>
-                  {/* a tick on the thread; the open question's runs out to its label (getback.css) */}
+                <button key={t.id} type="button" role="tab" aria-selected={i === tab} tabIndex={i === tab ? 0 : -1} className={cx('gb-tab', i === tab && 'is-on')} onClick={() => select(i)}>
+                  {/* where this question sits on the thread (orbitThread.js lights it as its light passes) */}
                   <span className="gb-node" aria-hidden />
-                  {/* this question's stretch of thread: it fills during its turn and stays lit once played */}
-                  <span className="gb-seg" aria-hidden><i className="gb-seg-fill" /><span className="gb-seg-head" /></span>
+                  {i === tab && (
+                    <span className="gb-trail" aria-hidden>
+                      <span ref={headRef} className="gb-trail-head"><i className="gb-trail-run" /></span>
+                    </span>
+                  )}
                   <span className="gb-type">{t.type}</span>
-                  <span className="gb-question">{t.question}</span>
+                  <Lit className="gb-question" text={t.question} />
                   {i === tab && (
                     <span className="gb-open">
                       <span className="gb-gg">

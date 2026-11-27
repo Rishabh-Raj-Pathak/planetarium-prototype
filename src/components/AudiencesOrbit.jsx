@@ -187,6 +187,7 @@ export default function AudiencesOrbit({ onAsk }) {
     let speed = reduced ? 0 : 1, tilt = TILT, squash = 1, intro = reduced ? 1 : 0, introStart = 0
     let raf = 0, last = 0
     let gNow = 0 // how far the orbit has closed into one rail (written by place)
+    let breakDeg = null, breakDir = 1 // where the rail will break, in orbit degrees, and which way the thread leaves
     // On one rail the six groups and six people take turns, evenly spaced, and keep the order they're in (nobody
     // passes anybody): each frame every one eases toward its slot, so it can be interrupted and runs backwards.
     const RIDERS = BODIES.map((b, i) => (b.kind === 'far' ? -1 : i)).filter((i) => i >= 0)
@@ -197,7 +198,11 @@ export default function AudiencesOrbit({ onAsk }) {
       const order = [...RIDERS].sort((p, q) => ((ang[p] - a0 + 360) % 360) - ((ang[q] - a0 + 360) % 360))
       let sx = 0, sy = 0
       order.forEach((i, j) => { const r = ((ang[i] - j * STEP) * Math.PI) / 180; sx += Math.cos(r); sy += Math.sin(r) })
-      const anchor = (Math.atan2(sy, sx) * 180) / Math.PI
+      let anchor = (Math.atan2(sy, sx) * 180) / Math.PI
+      // Pass 3: the slots sit so the rail's break (orbitThread.js, its lowest point) falls between two people, with
+      // more room on the side the thread leaves by, so nobody parks on the snap or the thread; the nearest such
+      // spacing to where they already are
+      if (breakDeg != null) { const want = breakDeg + breakDir * 0.64 * STEP; const d = (((want - anchor) % STEP) + STEP * 1.5) % STEP - STEP / 2; anchor += d }
       const pull = 1 - Math.exp(-dt * 2.6 * gg)
       order.forEach((i, j) => { ang[i] = (ang[i] + wrap(anchor + j * STEP - ang[i]) * pull + 360) % 360 })
     }
@@ -236,16 +241,21 @@ export default function AudiencesOrbit({ onAsk }) {
       const open = shown ?? 0 // (shadows the scroll's value: everything below plays what's shown)
       const o = scroller ? ease(open) : 1 // the system opening (1 = fully open)
       // the orbit closing into one rail as the page moves on (orbitThread.js writes where): the rails gather onto the
-      // group rail, the plane settles level, and the people line up along that one rail (Nov 27, Rishabh: spinning
-      // them back into the planet left the section empty). The rail stays; a light runs round it and leaves it as the
-      // thread that drops into "What you get back". Read from this frame's scroll, like the thread's canvas.
-      let g = 0
+      // group rail, the plane settles level, and the people line up along that one rail and hold still (Nov 27,
+      // Rishabh: spinning them back into the planet left the section empty). Read from this frame's scroll, like the
+      // thread's canvas.
+      // Pass 3: the rail then hands over to the thread's canvas (same pixels), which snaps it at its lowest point.
+      let g = 0, hand = 0
       const oc = scroller?.dataset.orbitClose
       if (oc) {
-        const [c0, c1] = oc.split(',').map(Number)
+        const [c0, c1, h, bd, bdir] = oc.split(',').map(Number)
+        breakDeg = Number.isFinite(bd) ? bd : null
+        breakDir = bdir === -1 ? -1 : 1
         const sNow = scroller.__smooth ? scroller.__smooth.at(performance.now()) : scroller.scrollTop
         const x = Math.min(1, Math.max(0, (sNow - c0) / (c1 - c0)))
         g = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
+        const y = Math.min(1, Math.max(0, (sNow - h) / (c1 - h)))
+        hand = y * y * (3 - 2 * y)
       }
       gNow = g
       const sq = squash + (1 - squash) * g
@@ -255,7 +265,7 @@ export default function AudiencesOrbit({ onAsk }) {
       const bloom = 0.22 + 0.78 * o
       if (ringsRef.current) {
         ringsRef.current.style.transform = `rotate(${tiltNow.toFixed(3)}deg) scale(${bloom.toFixed(4)}, ${(bloom * sq).toFixed(4)})`
-        ringsRef.current.style.opacity = Math.min(1, o * 1.6).toFixed(3)
+        ringsRef.current.style.opacity = (Math.min(1, o * 1.6) * (1 - hand)).toFixed(3)
         // every rail eases onto the group rail; the others fade as they merge into it
         if (g !== (ringsRef.current.__g ?? 0)) { // written only when it changes: an SVG attribute repaints the rails
           ringsRef.current.__g = g
@@ -295,7 +305,7 @@ export default function AudiencesOrbit({ onAsk }) {
         const r = ((d0 + (reduced ? 0 : v * sec)) * Math.PI) / 180
         const u = A * Math.cos(r) * k, w = B * sq * Math.sin(r) * k
         n.style.transform = `translate3d(${(CX + c * u - s * w - 1).toFixed(1)}px, ${(CY + s * u + c * w - 1).toFixed(1)}px, 0)`
-        n.style.opacity = ((Math.sin(r) > 0 ? 0.64 : 0.2) * k).toFixed(2)
+        n.style.opacity = ((Math.sin(r) > 0 ? 0.64 : 0.2) * k * (1 - hand)).toFixed(2)
       })
       BODIES.forEach((b, i) => {
         const node = bodyRefs.current[i]
@@ -369,8 +379,9 @@ export default function AudiencesOrbit({ onAsk }) {
       const tSquash = pointer.on ? 1 + pointer.y * 0.08 : 1
       tilt += (tTilt - tilt) * Math.min(1, dt * 2.4)
       squash += (tSquash - squash) * Math.min(1, dt * 2.4)
-      // on one rail everyone moves at the groups' pace
-      BODIES.forEach((b, i) => { const v = SPEED[b.kind] + (SPEED.group - SPEED[b.kind]) * gNow; ang[i] = (ang[i] + v * speed * dt) % 360 })
+      // on one rail everyone moves at the groups' pace, and slows to a stop as the rails finish gathering: the ring
+      // holds still for the light and the snap (one focal movement at a time)
+      BODIES.forEach((b, i) => { const v = (SPEED[b.kind] + (SPEED.group - SPEED[b.kind]) * gNow) * (1 - gNow); ang[i] = (ang[i] + v * speed * dt) % 360 })
       if (gNow > 0.001 && !reduced) settle(dt, gNow)
       place()
       if (inView.current) raf = requestAnimationFrame(frame)
