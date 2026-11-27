@@ -267,7 +267,7 @@ export function createLens({ root, lens, vis, mag, toStage, onActive }) {
   }
   function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0 }
 
-  // ---- the tour: the four spots once, then the lens rests on the last
+  // ---- the tour: round the four spots, over and over, while nobody holds the lens
   let tourTimer = 0, tourNext = 0, tourLeft = 0, tourFn = null, paused = false
   function dwell(fn) {
     tourFn = fn; tourLeft = T.dwell
@@ -279,9 +279,23 @@ export function createLens({ root, lens, vis, mag, toStage, onActive }) {
     setActive(-1)
     glideTo(SPOTS[i], T.glide, () => {
       setActive(i)
-      if (i < PEOPLE.length - 1) dwell(() => visit(i + 1))
-      else { tourFn = null; mode = 'rest' }
+      dwell(() => visit((i + 1) % PEOPLE.length))
     })
+  }
+  // the pointer let go (left the window, or a tap landed with the pointer outside): the lens goes back on tour
+  // instead of staying where it was dropped. On a spot it reads that card out first; off one, it glides to the nearest.
+  function resume() {
+    if (!seen || destroyed || stillMode) return
+    stopLoop()
+    stopGlide()
+    stopTour()
+    root.classList.remove('is-ptr')
+    mode = 'tour'
+    const i = want
+    if (i >= 0 && Math.hypot(SPOTS[i][0] - pos.x, SPOTS[i][1] - pos.y) < KEEP) {
+      if (Math.hypot(SPOTS[i][0] - pos.x, SPOTS[i][1] - pos.y) > 0.5) glideTo(SPOTS[i], T.tap)
+      dwell(() => visit((i + 1) % PEOPLE.length))
+    } else visit(nearest(pos.x, pos.y).i)
   }
 
   function play() {
@@ -348,9 +362,8 @@ export function createLens({ root, lens, vis, mag, toStage, onActive }) {
     ptr.inside = false
     cancel(intentT); intentT = 0
     root.classList.remove('is-ptr')
-    if (mode !== 'pointer') return
-    runLoop() // lets the lens finish its move and settle on the nearest spot (or stay where it was left)
-    mode = 'rest'
+    // a tap still gliding resumes the tour itself when it lands
+    if (mode === 'pointer' || (mode === 'tap' && !glide)) resume()
   }
   // a tap on a spot, or a click / Enter on a face, sends the lens there
   function goTo(i) {
@@ -363,7 +376,12 @@ export function createLens({ root, lens, vis, mag, toStage, onActive }) {
     show(true, { dur: 220 })
     mode = 'tap'
     setActive(-1)
-    glideTo(SPOTS[i], wasShown ? T.tap : 520, () => setActive(i))
+    glideTo(SPOTS[i], wasShown ? T.tap : 520, () => {
+      setActive(i)
+      if (ptr.inside || mode !== 'tap') return
+      mode = 'tour'
+      dwell(() => visit((i + 1) % PEOPLE.length))
+    })
   }
 
   // ---- off screen / hidden tab: the tour waits where it is
