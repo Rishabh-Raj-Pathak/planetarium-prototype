@@ -1,31 +1,35 @@
-/* Motion for "They say one thing. They do another." (SayDo.jsx, Figma 413:2, note 413:3).
-   animation.md: transform + opacity only, curves from its §2, frame loop only while something moves (dt capped),
-   loops and timers pause off screen and in hidden tabs, reduced motion shows the end state.
+/* Motion for "They say one thing. They do another." (SayDo.jsx).
+   animation.md: transform + opacity only, curves from §2, a frame loop only while the lens moves (dt capped), timers
+   pause off screen and in hidden tabs, reduced motion shows how it ends up.
 
-   The lens is one clipped circle that moves (translate) with a 1.36x copy of the scene inside it that moves the
+   The lens is one clipped circle that moves (translate) with a magnified copy of the page inside it that moves the
    other way, so the point under the lens centre stays under it. Nothing animates clip-path or a mask per frame.
    - Glides (the tour, a tap) run on the compositor: one Web Animation on the lens and one on the copy, same curve,
      same clock. here() reads where a glide is right now, so the pointer can take over mid-flight.
-   - Following the pointer is a frame loop: follow() with tau 0.08 s (note 413:14), then, once the pointer has rested
-     140 ms, a critically damped spring carries the lens on (from its own speed) onto the nearest person. */
-import { PEOPLE, TRACES, LENS, PAGE } from './sayDoData.js'
+   - Following the pointer is a frame loop: follow() with tau 0.08 s; once the pointer has rested 140 ms, a critically
+     damped spring carries the lens on (from its own speed) onto the nearest spot, so nobody has to hunt for one.
+   - On a spot: the card opens beside the lens (CSS, SayDo.jsx) and that person's cursor plays inside the glass. A
+     different spot: the card leaves first (150 ms), then the next one opens. Exits are their own, shorter move. */
+import { PEOPLE, LENS, WINX, ZP, PAGE, STAGE, spotXY } from './sayDoData.js'
 
 export const EASE = {
   flight: [0.45, 0, 0.15, 1], // lifts off gently, glides, sets down slow (ease-flight)
+  travel: [0.45, 0, 0.25, 1], // sets off from rest, travels, settles (a cursor on a route)
   accel: [0.4, 0, 1, 1],
-  out: [0.22, 1, 0.36, 1],
   fadeIn: [0.25, 0.46, 0.45, 0.94],
 }
 export const T = {
-  lensIn: 360, // the lens sets off while the trails are still drawing (overlapping beats)
-  glide: 900, // ease-flight, 0.9 s (note 413:13)
-  tap: 640, // a tapped person is closer to hand: a shorter flight on the same curve
-  dwell: 3000, // every 3 s the lens moves to the next stop (note 413:13)
-  arrive: 0.84, // reveal when the glide is this far through (the eye is already there)
+  lensIn: 360,
+  glide: 900, // ease-flight
+  tap: 640, // a tapped face is closer to hand: a shorter flight on the same curve
+  dwell: 3400, // long enough to read the card: the said line, its strike, then the did line
+  arrive: 0.84, // open the card when the glide is this far through (the eye is already there)
   intent: 80, // hover intent before the lens leaves the tour for the pointer
-  rest: 140, // pointer still this long = it rests: glide onto the nearest person
-  settle: 900, // pointer gone this long: settle into the end state
+  rest: 140, // pointer still this long = it rests: glide onto the nearest spot
+  swap: 150, // one card leaves before the next opens
+  cursor: 2600, // a person's cursor: arrives, stops, moves on
 }
+const HIT = 56, KEEP = 84, SNAP = 128 // px on the stage: open a spot / keep it open / pull the lens onto it
 
 export const still = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const css = (b) => `cubic-bezier(${b.join(', ')})`
@@ -75,47 +79,74 @@ function stepSpring(s, target, dt, f, z) {
   }
 }
 
-// each person's trail as points, to tell whose trail is under the lens
-const parse = (line) => line.slice(1).split(' L').map((p) => p.split(' ').map(Number))
-const TRAIL = PEOPLE.map((p) => [...p.traces.flatMap((t) => parse(TRACES[t].line)), p.stop])
-// the lens stays over the page (and clear of the button under it)
-const BOUND = { x0: PAGE.x, x1: PAGE.x + PAGE.w, y0: PAGE.y, y1: 690 }
+const SPOTS = PEOPLE.map(spotXY)
+// the lens centre stays over the window's page
+const BOUND = { x0: WINX + 24, x1: WINX + PAGE.w * ZP - 24, y0: PAGE.bar * ZP + 8, y1: STAGE.h - 24 }
 
-export function createLens({ root, lens, vis, mag, toFrame }) {
-  const R = LENS.r, Z = LENS.zoom
+export function createLens({ root, lens, vis, mag, toStage, onActive }) {
+  const R = LENS.r, M = LENS.mag
   const pos = { x: 0, y: 0 }
   const tl = (x, y) => `translate3d(${x - R}px, ${y - R}px, 0)`
-  const tm = (x, y) => `translate3d(${R - x * Z}px, ${R - y * Z}px, 0)`
+  const tm = (x, y) => `translate3d(${R - (x - WINX) * M}px, ${R - y * M}px, 0)`
   const put = (x, y) => {
     pos.x = x; pos.y = y
     lens.style.transform = tl(x, y)
     mag.style.transform = tm(x, y)
   }
 
-  let glide = null // { from, to, t0, dur, anims, timer }
-  let mode = 'idle' // 'tour' | 'pointer' | 'tap' | 'end'
+  let glide = null
+  let mode = 'idle' // 'tour' | 'pointer' | 'tap' | 'rest'
   let shown = false
-  let active = -1
-  let ended = false
   let seen = false
   let destroyed = false
+  let stillMode = false
   const timers = new Set()
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); if (!destroyed) fn() }, ms); timers.add(t); return t }
   const cancel = (t) => { if (t) { clearTimeout(t); timers.delete(t) } }
 
-  // people's reveal: the survey line strikes through, then their "In the test" chip rises under it (CSS on .is-rev)
-  const els = PEOPLE.map((p) => root.querySelectorAll(`[data-p="${p.id}"]`))
-  function setActive(i) {
-    if (i === active) return
-    active = i
-    PEOPLE.forEach((p, j) => els[j].forEach((el) => el.classList.toggle('is-rev', ended || j === i)))
-    if (i >= 0) mag.dataset.lit = PEOPLE[i].id
-    else delete mag.dataset.lit
+  // ---- whose spot is open: the card (React, via onActive) and that person's cursor inside the glass
+  let active = -1, want = -1, swapT = 0
+  let curAnims = []
+  const curEl = (i) => mag.querySelector(`[data-cur="${PEOPLE[i].id}"]`)
+  function stopCursor() { curAnims.forEach((a) => a.cancel()); curAnims = [] }
+  function playCursor(i) {
+    stopCursor()
+    const el = curEl(i)
+    if (!el) return
+    const [from, to, after] = PEOPLE[i].cur
+    const at = ([x, y]) => `translate3d(${x}px, ${y}px, 0)`
+    if (stillMode) { el.style.transform = at(to); el.style.opacity = '1'; return }
+    const k = [
+      { offset: 0, transform: at(from), opacity: 0, easing: css(EASE.travel) },
+      { offset: 0.08, opacity: 1 },
+      { offset: 0.3, transform: at(to), opacity: 1 },
+      { offset: 0.62, transform: at(to), opacity: 1, easing: css(EASE.accel) },
+      after ? { offset: 0.84, transform: at(after), opacity: 0.9 } : { offset: 0.84, transform: at(to), opacity: 1 },
+      after ? { offset: 1, transform: at(after), opacity: 0.9 } : { offset: 1, transform: at(to), opacity: 1 },
+    ]
+    curAnims.push(el.animate(k, { duration: T.cursor, fill: 'forwards' }))
+    // where it stopped: one soft ring under the tip
+    const tap = el.querySelector('.sd-cur-tap')
+    curAnims.push(tap.animate(
+      [{ transform: 'scale(0.3)', opacity: 0.7 }, { transform: 'scale(1)', opacity: 0 }],
+      { duration: 640, delay: T.cursor * 0.3, easing: css(EASE.fadeIn), fill: 'both' },
+    ))
   }
-  function revealAll(on) {
-    ended = on
-    root.classList.toggle('is-end', on)
-    PEOPLE.forEach((p, j) => els[j].forEach((el) => el.classList.toggle('is-rev', on || j === active)))
+  function open(i) {
+    active = i
+    onActive(i)
+    playCursor(i)
+  }
+  function setActive(i) {
+    if (i === want) return
+    want = i
+    cancel(swapT); swapT = 0
+    if (active >= 0) {
+      active = -1
+      stopCursor()
+      onActive(-1)
+      if (i >= 0) swapT = later(() => { swapT = 0; if (want === i) open(i) }, T.swap)
+    } else if (i >= 0) open(i)
   }
 
   // ---- show / hide the lens (its own wrapper, so the moves above are never touched)
@@ -123,8 +154,7 @@ export function createLens({ root, lens, vis, mag, toFrame }) {
   function show(on, { dur = on ? 320 : 240 } = {}) {
     if (shown === on) return
     shown = on
-    const from = getComputedStyle(vis)
-    const o0 = Number(from.opacity)
+    const o0 = Number(getComputedStyle(vis).opacity)
     visAnim?.cancel()
     root.classList.add('is-lens')
     visAnim = vis.animate(
@@ -136,7 +166,6 @@ export function createLens({ root, lens, vis, mag, toFrame }) {
       vis.style.transform = 'none'
       visAnim?.cancel()
       visAnim = null
-      if (!on) root.classList.remove('is-lens') // drops will-change: nothing stays promoted at rest
     }, () => {})
   }
 
@@ -179,32 +208,28 @@ export function createLens({ root, lens, vis, mag, toFrame }) {
     }, () => {})
   }
 
+  // ---- which spot is under the lens (with a little hysteresis, so a card doesn't flicker between two spots)
+  function nearest(x, y) {
+    let best = -1, bd = Infinity
+    SPOTS.forEach(([sx, sy], i) => { const d = Math.hypot(sx - x, sy - y); if (d < bd) { bd = d; best = i } })
+    return { i: best, d: bd }
+  }
+  function pick() {
+    const n = nearest(pos.x, pos.y)
+    const cur = want
+    if (cur >= 0) {
+      const dc = Math.hypot(SPOTS[cur][0] - pos.x, SPOTS[cur][1] - pos.y)
+      if (dc < KEEP && (n.i === cur || dc - n.d < 20)) return
+    }
+    setActive(n.d < HIT ? n.i : -1)
+  }
+
   // ---- the frame loop for the pointer (runs only while the lens is moving)
   let raf = 0, last = 0
   const ptr = { x: 0, y: 0, at: 0, inside: false }
   const sx = { x: 0, v: 0 }, sy = { x: 0, v: 0 }
   let phase = 'follow' // 'follow' | 'snap'
   let snapTo = null
-  function nearest(x, y) {
-    let best = -1, bd = Infinity
-    TRAIL.forEach((pts, i) => {
-      for (const [px, py] of pts) {
-        const d = (px - x) ** 2 + (py - y) ** 2
-        if (d < bd) { bd = d; best = i }
-      }
-    })
-    return { i: best, d: Math.sqrt(bd) }
-  }
-  function pickActive() {
-    const n = nearest(pos.x, pos.y)
-    if (n.d > R * 0.82) return setActive(-1)
-    if (active >= 0 && n.i !== active) {
-      // a little hysteresis, so the reveal doesn't flicker on a line between two trails
-      const cur = Math.min(...TRAIL[active].map(([px, py]) => Math.hypot(px - pos.x, py - pos.y)))
-      if (cur < R * 0.82 && cur - n.d < 12) return
-    }
-    setActive(n.i)
-  }
   function tick(now) {
     raf = 0
     const dt = Math.min((now - last) / 1000, 0.1)
@@ -216,33 +241,33 @@ export function createLens({ root, lens, vis, mag, toFrame }) {
       sy.v = dt > 0 ? (ny - pos.y) / dt : 0
       put(nx, ny)
       if (now - ptr.at > T.rest || !ptr.inside) {
-        // at rest: glide on to the person whose trail is nearest the pointer, if one is close enough to mean it
+        // at rest: if a spot is near enough to mean it, carry on onto it (it pulls, like a magnet)
         const n = nearest(tx, ty)
-        snapTo = n.d < 170 ? PEOPLE[n.i].lens : null
-        if (snapTo) { phase = 'snap'; sx.x = pos.x; sy.x = pos.y }
-        else if (Math.abs(tx - pos.x) < 0.05 && Math.abs(ty - pos.y) < 0.05) { pickActive(); return }
+        snapTo = n.d < SNAP ? SPOTS[n.i] : null
+        if (snapTo && Math.hypot(snapTo[0] - pos.x, snapTo[1] - pos.y) > 0.5) { phase = 'snap'; sx.x = pos.x; sy.x = pos.y }
+        else if (Math.abs(tx - pos.x) < 0.05 && Math.abs(ty - pos.y) < 0.05) { pick(); return }
       }
     } else {
-      stepSpring(sx, snapTo[0], dt, 1.7, 1)
-      stepSpring(sy, snapTo[1], dt, 1.7, 1)
+      stepSpring(sx, snapTo[0], dt, 1.9, 1)
+      stepSpring(sy, snapTo[1], dt, 1.9, 1)
       put(sx.x, sy.x)
       if (Math.abs(sx.x - snapTo[0]) < 0.05 && Math.abs(sy.x - snapTo[1]) < 0.05 && Math.abs(sx.v) < 0.05 && Math.abs(sy.v) < 0.05) {
         put(snapTo[0], snapTo[1])
-        pickActive()
+        pick()
         return
       }
     }
-    pickActive()
+    pick()
     raf = requestAnimationFrame(tick)
   }
   function runLoop() {
-    if (raf || destroyed) return
+    if (raf || destroyed || paused) return
     last = performance.now()
     raf = requestAnimationFrame(tick)
   }
   function stopLoop() { if (raf) cancelAnimationFrame(raf); raf = 0 }
 
-  // ---- the tour: price, cart, card, label, then everyone at once
+  // ---- the tour: the four spots once, then the lens rests on the last
   let tourTimer = 0, tourNext = 0, tourLeft = 0, tourFn = null, paused = false
   function dwell(fn) {
     tourFn = fn; tourLeft = T.dwell
@@ -252,19 +277,11 @@ export function createLens({ root, lens, vis, mag, toFrame }) {
   function visit(i) {
     if (mode !== 'tour') return
     setActive(-1)
-    glideTo(PEOPLE[i].lens, T.glide, () => {
+    glideTo(SPOTS[i], T.glide, () => {
       setActive(i)
-      dwell(() => (i < PEOPLE.length - 1 ? visit(i + 1) : end()))
+      if (i < PEOPLE.length - 1) dwell(() => visit(i + 1))
+      else { tourFn = null; mode = 'rest' }
     })
-  }
-  function end() {
-    stopTour()
-    stopLoop()
-    stopGlide()
-    mode = 'end'
-    show(false)
-    setActive(-1)
-    revealAll(true)
   }
 
   function play() {
@@ -272,7 +289,7 @@ export function createLens({ root, lens, vis, mag, toFrame }) {
     seen = true
     root.classList.add('is-seen')
     mode = 'tour'
-    if (!root.classList.contains('is-lens')) put(PEOPLE[0].lens[0] - 120, PEOPLE[0].lens[1] + 64)
+    if (!shown) put(SPOTS[0][0] - 150, SPOTS[0][1] + 96)
     later(() => {
       if (mode !== 'tour') return
       show(true)
@@ -281,32 +298,22 @@ export function createLens({ root, lens, vis, mag, toFrame }) {
   }
 
   // ---- pointer (mouse) and taps
-  let intentT = 0, leaveT = 0
+  let intentT = 0
   const isMouse = (e) => e.pointerType === 'mouse'
   const glideIsTap = () => mode === 'tap' && !!glide
   function takeOver() {
     if (!seen) return
     stopTour()
-    cancel(leaveT)
     if (mode === 'pointer') return
     const h = stopGlide()
-    if (ended) revealAll(false)
     if (!shown) put(clamp(ptr.x, BOUND.x0, BOUND.x1), clamp(ptr.y, BOUND.y0, BOUND.y1))
     show(true, { dur: 220 })
     mode = 'pointer'
+    root.classList.add('is-ptr') // the lens is the pointer now
     phase = 'follow'
     sx.v = h.vx || 0; sy.v = h.vy || 0
     runLoop()
   }
-  function onEnter(e) {
-    if (!isMouse(e) || !seen) return
-    ptr.inside = true
-    cancel(leaveT)
-    const moved = setPtr(e)
-    if (mode === 'pointer') { phase = 'follow'; runLoop(); return }
-    if (moved) arm()
-  }
-  // hover intent: the pointer has to stay a moment before the lens leaves what it is doing
   function arm() {
     if (intentT) return
     intentT = later(() => { intentT = 0; if (ptr.inside) takeOver() }, T.intent)
@@ -315,46 +322,48 @@ export function createLens({ root, lens, vis, mag, toFrame }) {
   // and scrolling past must not cut the tour short
   let cx0 = null, cy0 = null
   function setPtr(e) {
-    const p = toFrame(e.clientX, e.clientY)
+    const p = toStage(e.clientX, e.clientY)
     ptr.x = p.x; ptr.y = p.y
     const moved = cx0 !== null && (Math.abs(e.clientX - cx0) > 1 || Math.abs(e.clientY - cy0) > 1)
     cx0 = e.clientX; cy0 = e.clientY
     if (moved || mode === 'pointer') ptr.at = performance.now()
     return moved
   }
+  function onEnter(e) {
+    if (!isMouse(e) || !seen) return
+    ptr.inside = true
+    const moved = setPtr(e)
+    if (mode === 'pointer') { phase = 'follow'; runLoop(); return }
+    if (moved) arm()
+  }
   function onMove(e) {
     if (!isMouse(e) || !seen) return
     ptr.inside = true
     const moved = setPtr(e)
     if (mode === 'pointer') { phase = 'follow'; runLoop() }
-    else if (moved && !glideIsTap()) arm() // the pointer was already over the stage when it played, or it is moving on after a click
+    else if (moved && !glideIsTap()) arm()
   }
   function onLeave(e) {
     if (!isMouse(e)) return
     ptr.inside = false
     cancel(intentT); intentT = 0
+    root.classList.remove('is-ptr')
     if (mode !== 'pointer') return
-    runLoop() // lets the lens finish its move and settle on someone
-    leaveT = later(() => { if (mode === 'pointer') end() }, T.settle)
+    runLoop() // lets the lens finish its move and settle on the nearest spot (or stay where it was left)
+    mode = 'rest'
   }
-  // a tap (or click, or Enter on a focused bubble) drops the lens on that person
-  function goTo(id) {
-    if (!seen) return
-    const i = PEOPLE.findIndex((p) => p.id === id)
-    if (i < 0) return
+  // a tap on a spot, or a click / Enter on a face, sends the lens there
+  function goTo(i) {
+    if (!seen || i < 0) return
     stopTour()
-    cancel(leaveT)
     stopLoop()
-    if (ended) revealAll(false)
+    root.classList.remove('is-ptr')
+    if (!shown) put(SPOTS[i][0], SPOTS[i][1] + 40)
     const wasShown = shown
-    if (!wasShown) {
-      const h = PEOPLE[i].lens
-      put(h[0], h[1] + 40)
-    }
     show(true, { dur: 220 })
     mode = 'tap'
     setActive(-1)
-    glideTo(PEOPLE[i].lens, wasShown ? T.tap : 520, () => setActive(i))
+    glideTo(SPOTS[i], wasShown ? T.tap : 520, () => setActive(i))
   }
 
   // ---- off screen / hidden tab: the tour waits where it is
@@ -370,26 +379,31 @@ export function createLens({ root, lens, vis, mag, toFrame }) {
     }
   }
 
-  // before the section scrolls in: lay the lens and its magnified copy on their own layers and paint them (at an
-  // alpha that rounds to nothing), so the first frame of the lens doesn't have to rasterise ~1000x600 px of page
+  // before the section scrolls in: lay the lens and its copy on their own layers and paint them (at an alpha that
+  // rounds to nothing), so the first frame of the lens doesn't have to rasterise the whole page copy
   function warm() {
     if (seen || shown || destroyed) return
-    put(PEOPLE[0].lens[0] - 120, PEOPLE[0].lens[1] + 64) // the tour sets off from low on the page, below the price
+    put(SPOTS[0][0] - 150, SPOTS[0][1] + 96)
     root.classList.add('is-lens')
     vis.style.opacity = '0.001'
   }
 
-  function endNow() { // reduced motion: how it ends up, without the getting there
+  function endNow() { // reduced motion: the lens resting on the first spot, its card open, everyone found
     seen = true
-    root.classList.add('is-seen', 'is-still')
-    end()
+    stillMode = true
+    mode = 'rest'
+    root.classList.add('is-seen', 'is-still', 'is-lens')
+    put(...SPOTS[0])
+    shown = true
+    vis.style.opacity = '1'
+    setActive(0)
   }
 
   return {
     play, warm, endNow, pause, goTo, onEnter, onMove, onLeave,
     destroy() {
       destroyed = true
-      stopLoop(); stopGlide(); visAnim?.cancel()
+      stopLoop(); stopGlide(); stopCursor(); visAnim?.cancel()
       timers.forEach(clearTimeout); timers.clear()
     },
   }

@@ -399,12 +399,12 @@ export default function AudiencesRoom({ onAsk }) {
 
 /* The way in, Figma 210:51 + 210:56 (secondary CTA + two links). Shared by all three audiences layouts:
    room (inside its stage), picker (under the window) and orbit (under the system, added Nov 24 for the 900 fit). */
-export function AskCta({ className, onAsk, links = true, children }) {
+export function AskCta({ className, onAsk, links = true, label = 'Ask them', children }) {
   return (
     <div className={className}>
       <button type="button" className="ar-cta" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
         <span className="ar-cta-flow" aria-hidden><span /></span>
-        <span>Ask them</span>
+        <span>{label}</span>
         <span className="ar-cta-arrow" aria-hidden>
           <svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff" fillOpacity="0.08" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
         </span>

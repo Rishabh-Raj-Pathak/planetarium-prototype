@@ -76,7 +76,9 @@
 .gb-root.is-awaiting .gb-node:not(.is-lit) { opacity: 0; transform: scale(0.3); }
 @media (prefers-reduced-motion: reduce) { .gb-trail { display: none; } }
 
-/* Full report 367:41, the secondary button style */
+/* Full report: the shared Ask them button (AskCta, audiences-room.css) */
+.gb-cta { align-self: flex-start; }
+/* old Full report 367:41 style, no longer used */
 .gb-link { position: relative; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; font: inherit; font-size: 14px; line-height: 20px; color: #fff; cursor: pointer;
   background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22) 100%), #111114;
   box-shadow: 0 4px 4px rgba(0,0,0,0.4), inset 0 -4px 8px rgba(79,209,255,0.22), inset 0 1px 0 rgba(255,255,255,0.12);

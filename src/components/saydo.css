@@ -1,10 +1,9 @@
-/* "They say one thing. They do another." Figma 413:2 (rest 413:27, hover 413:199, end 413:373), values copied from
-   the frames. The stage is the 1280x900 frame laid out in its own px (.sd-frame) and scaled to the column.
-   Motion: sayDoMotion.js (lens), and transitions here on transform + opacity only. Exits are their own, shorter move:
-   each element's resting rule holds its exit, its .is-rev / .is-seen / .is-end rule holds its entrance. */
+/* "They say one thing. They do another." (SayDo.jsx). Nov 27 rework: one product page in a Safari-style window, a lens,
+   one card. The page is laid out in its own 704x444 px (413:51) and shown at zoom 1.25; the lens copy at 1.7.
+   Motion: sayDoMotion.js (lens, cursors), and transform + opacity here. Exits are their own, shorter move. */
 
 .sd-root { position: relative; z-index: 3; overflow-x: clip; background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; padding: 88px 24px 68px;
-  --sd-pen: cubic-bezier(0.45, 0.05, 0.35, 1); --sd-marker: cubic-bezier(0.3, 0.1, 0.5, 1); }
+  --sd-marker: cubic-bezier(0.3, 0.1, 0.5, 1); --sd-out: cubic-bezier(0.22, 1, 0.36, 1); --sd-accel: cubic-bezier(0.4, 0, 1, 1); --sd-fade: cubic-bezier(0.25, 0.46, 0.45, 0.94); }
 .sd-inner { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; }
 /* on the desktop landing page the page's star sky runs on behind this section */
 .hm-root.has-pagesky .sd-root { background: transparent; }
@@ -18,26 +17,38 @@
 .sd-subhead { margin: 0; width: 400px; font-size: 18px; line-height: 28px; color: #9e9e9e; }
 .sd-subhead span { display: block; }
 
-/* the stage: 40px under the header (header foot 200, asked chip 240) */
-.sd-fit { position: relative; margin-top: 40px; }
-.sd-win { position: relative; transform-origin: 0 0; }
-.sd-frame { position: absolute; width: 1280px; height: 900px; }
-.sd-at { position: absolute; }
+/* the stage: the window (880x555), centred in the column, scaled to fit narrower ones */
+.sd-fit { position: relative; margin-top: 56px; }
+.sd-stage { position: relative; transform-origin: 0 0; }
+.sd-win { position: absolute; top: 0; width: 880px; height: 555px; border-radius: 12px;
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.5), 0 48px 96px -24px rgba(0,0,0,0.6); }
+.sd-win-page { position: absolute; left: 0; top: 0; }
+/* the window's own edge: a light hairline that is brighter along the top, like a lit Mac window */
+.sd-win-edge { position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1), inset 0 1px 0 rgba(255,255,255,0.14); }
+.sd-inner.is-ptr .sd-win, .sd-inner.is-ptr .sd-spot-btn { cursor: none; }
+.sd-spot-btn { position: absolute; width: 56px; height: 56px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
 
-/* asked chip 413:43 */
-.sd-asked { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; background: rgba(255,255,255,0.03); font-size: 12px; line-height: 16px; white-space: nowrap; }
-.sd-asked-k { display: inline-flex; align-items: center; gap: 4px; color: #9e9e9e; font-weight: 500; }
-.sd-asked-q { color: #fff; }
+/* ---- the page 413:51, in its own px */
+.sd-page { position: relative; width: 704px; height: 444px; overflow: hidden; border-radius: 9.6px; background: #16171b; font-size: 11px; line-height: 16px; color: #6e727b; }
+.sd-pg { position: absolute; inset: 0; }
+.sd-pg > * { position: absolute; white-space: nowrap; }
 
-/* ---- the product page 413:51 (and its 1.36x copy in the lens, laid out by zoom so the text stays crisp) */
-.sd-page-at { position: absolute; left: 288px; top: 304px; }
-.sd-page { position: relative; width: 704px; height: 444px; overflow: hidden; border-radius: 14px; background: #16171b; box-shadow: 0 24px 48px rgba(0,0,0,0.55), 0 2px 4px rgba(0,0,0,0.5); font-size: 11px; line-height: 16px; color: #6e727b; }
-.sd-page > * { position: absolute; white-space: nowrap; }
-.sd-pg-bar { left: 0; top: 0; width: 704px; height: 36px; background: #1d1e23; }
-.sd-pg-dot { top: 14px; width: 8px; height: 8px; border-radius: 50%; background: #2c2e34; }
-.sd-pg-back { left: 68px; top: 8px; font-size: 16px; line-height: 20px; color: #6e727b; }
-.sd-pg-url { left: 222px; top: 7px; width: 260px; height: 22px; border-radius: 6px; background: #101114; }
-.sd-pg-urlt { left: 248px; top: 10px; }
+/* Safari's compact toolbar, dark appearance: traffic lights, sidebar, back / forward, the address in the middle */
+.sd-tb { position: absolute; left: 0; top: 0; width: 704px; height: 36px; color: #8e9097;
+  background: linear-gradient(180deg, #2a2b30, #232428); box-shadow: inset 0 -1px 0 rgba(0,0,0,0.6), 0 1px 0 rgba(255,255,255,0.03); }
+.sd-tb-lights { position: absolute; left: 13px; top: 13px; display: flex; gap: 6.4px; }
+.sd-tb-lights i { width: 9.6px; height: 9.6px; border-radius: 50%; box-shadow: inset 0 0 0 0.5px rgba(0,0,0,0.25); }
+.sd-tb-lights .is-r { background: #ff5f57; }
+.sd-tb-lights .is-y { background: #febc2e; }
+.sd-tb-lights .is-g { background: #28c840; }
+.sd-tb-ic { position: absolute; top: 10px; }
+.sd-tb-ic.is-off { opacity: 0.4; }
+.sd-tb-url { position: absolute; left: 212px; top: 6px; width: 280px; height: 24px; display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 7px;
+  background: rgba(255,255,255,0.075); box-shadow: inset 0 0 0 0.5px rgba(255,255,255,0.05); font-size: 11.5px; color: #d8d9dc; }
+.sd-tb-url > svg:first-child { color: #9a9ca3; }
+.sd-tb-reload { position: absolute; right: 8px; top: 6.5px; color: #8e9097; }
+
 .sd-pg-logo { left: 28px; top: 48px; font-family: 'Instrument Serif', serif; font-size: 20px; line-height: 24px; color: #f2f2f3; }
 .sd-pg-nav { top: 54px; font-size: 12px; color: #8b9099; }
 /* photos carry their rounded corners (10 / 8) in their alpha: a radius clip on a scaled image costs this iGPU a
@@ -57,135 +68,112 @@
 .sd-pg-also { left: 552px; width: 124px; height: 112px; }
 .sd-pg-name { left: 552px; color: #e4e4e7; }
 .sd-pg-cost { left: 552px; }
-.sd-pg-edge { left: 0; top: 0; width: 704px; height: 1px; background: rgba(255,255,255,0.5); opacity: 0.6; }
-/* fog 413:82: 42% at rest, 32% once everyone is revealed (413:428) */
-.sd-fog { left: 0; top: 0; width: 704px; height: 444px; background: #0b0b0c; opacity: 0.42; transition: opacity 400ms var(--ease-ui); }
-.sd-root.is-end .sd-fog { opacity: 0.32; transition: opacity 700ms var(--ease-out) 120ms; }
 
-/* ---- trails 413:84 */
-.sd-traces { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
-.sd-tr { stroke-width: 2px; stroke-linecap: round; fill: none; }
-.sd-tr-b { stroke: #5eabff; stroke-opacity: 0.8; opacity: 0; transition: opacity 240ms var(--ease-ui); }
-.sd-stop-w circle:first-child { stroke: #fff; stroke-opacity: 0.44; }
-.sd-stop-w circle:last-child { fill: #fff; fill-opacity: 0.74; }
-.sd-stop-b { opacity: 0; transition: opacity 240ms var(--ease-ui); }
-.sd-stop-b circle:first-child { stroke: #5eabff; stroke-opacity: 0.8; }
-.sd-stop-b circle:last-child { fill: #5eabff; }
-/* end: all four trails turn blue, one after another */
-.sd-root.is-end .sd-tr-b, .sd-root.is-end .sd-stop-b { opacity: 1; transition: opacity 420ms var(--ease-out); transition-delay: calc(var(--i) * 70ms); }
-/* drawn in dot by dot from the avatar to where they stopped, once (delays from SayDo.jsx) */
-.sd-dots circle { fill: #fff; fill-opacity: 0.34; opacity: 0; }
-.sd-root.is-seen .sd-dots circle { opacity: 1; transition: opacity 120ms var(--ease-fade-in); }
-.sd-stop { opacity: 0; transform: scale(0.6); transform-box: fill-box; transform-origin: center; }
-.sd-root.is-seen .sd-stop { opacity: 1; transform: none; transition-property: opacity, transform; transition-duration: 240ms, 360ms; transition-timing-function: var(--ease-fade-in), var(--ease-pop-soft); }
+/* ---- a spot: breathes (a ring swelling out of a dot) until found, then shows the face of whoever stopped there */
+.sd-spot { position: absolute; width: 0; height: 0; }
+.sd-spot > * { position: absolute; display: block; max-width: none; }
+.sd-spot-dot { left: -3.5px; top: -3.5px; width: 7px; height: 7px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(22,23,27,0.6); transition: opacity 200ms var(--sd-accel), transform 200ms var(--sd-accel); }
+.sd-spot-ring { left: -9px; top: -9px; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.7); border-radius: 50%; opacity: 0;
+  animation: sd-breathe 2.8s var(--sd-out) infinite; transition: opacity 200ms var(--sd-accel); }
+.sd-spot-price .sd-spot-ring { animation-delay: 0s; }
+.sd-spot-cart .sd-spot-ring { animation-delay: 0.7s; }
+.sd-spot-card .sd-spot-ring { animation-delay: 1.4s; }
+.sd-spot-label .sd-spot-ring { animation-delay: 2.1s; }
+@keyframes sd-breathe { 0% { opacity: 0.8; transform: scale(0.4); } 70%, 100% { opacity: 0; transform: scale(1.3); } }
+.sd-spot-face { left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,0.7), 0 2px 6px rgba(0,0,0,0.6);
+  opacity: 0; transform: scale(0.5); transition: opacity 160ms var(--sd-accel), transform 160ms var(--sd-accel); }
+.sd-root.f-price .sd-spot-price .sd-spot-dot, .sd-root.f-cart .sd-spot-cart .sd-spot-dot, .sd-root.f-card .sd-spot-card .sd-spot-dot, .sd-root.f-label .sd-spot-label .sd-spot-dot, .sd-root.f-price .sd-spot-price .sd-spot-ring, .sd-root.f-cart .sd-spot-cart .sd-spot-ring, .sd-root.f-card .sd-spot-card .sd-spot-ring, .sd-root.f-label .sd-spot-label .sd-spot-ring { opacity: 0; transform: scale(0.4); animation: none; }
+.sd-root.f-price .sd-spot-price .sd-spot-face, .sd-root.f-cart .sd-spot-cart .sd-spot-face, .sd-root.f-card .sd-spot-card .sd-spot-face, .sd-root.f-label .sd-spot-label .sd-spot-face { opacity: 1; transform: none; transition: opacity 280ms var(--sd-fade) 120ms, transform 420ms cubic-bezier(0.3, 1.4, 0.5, 1) 120ms; }
+/* inside the glass the open spot's marker steps aside for that person's cursor */
+.sd-root.a-price .sd-mag .sd-spot-price, .sd-root.a-cart .sd-mag .sd-spot-cart, .sd-root.a-card .sd-mag .sd-spot-card, .sd-root.a-label .sd-mag .sd-spot-label { opacity: 0; }
+.sd-inner.is-off .sd-spot-ring { animation-play-state: paused; }
 
-/* ---- the page fades up under its fog, the people with it */
-.sd-scene .sd-page-at { opacity: 0; transform: translateY(16px); }
-.sd-root.is-seen .sd-scene .sd-page-at { opacity: 1; transform: none; transition: opacity 600ms var(--ease-fade-in), transform 800ms var(--ease-reveal); }
-.sd-person, .sd-at, .sd-m-asked, .sd-m-row { opacity: 0; transform: translateY(8px); }
-.sd-root.is-seen :is(.sd-person, .sd-at, .sd-m-asked, .sd-m-row) { opacity: 1; transform: none; transition: opacity 420ms var(--ease-fade-in), transform 560ms var(--ease-out); transition-delay: calc(80ms + var(--i, 0) * 60ms); }
-
-/* ---- people 413:103 */
-.sd-person { position: absolute; height: 82px; }
-.sd-bubble { position: absolute; top: 20px; display: block; margin: 0; padding: 10px 28px 12px 16px; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px 4px 14px 14px; background: #1a1a1c; color: inherit; font: inherit; text-align: left; cursor: pointer;
-  box-shadow: 0 10px 20px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06); }
-.sd-person.is-l .sd-bubble { left: 0; }
-.sd-person.is-r .sd-bubble { left: 20px; padding: 10px 16px 12px 28px; border-radius: 4px 14px 14px 14px; }
-.sd-bubble:focus-visible { outline: 2px solid #5eabff; outline-offset: 3px; }
-.sd-bubble-in { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
-.sd-meta { font-size: 11px; line-height: 16px; color: rgba(158,158,158,0.56); }
-/* the survey line strikes through (a marker swipe left to right), then dims to 56% like the frames */
-.sd-said { position: relative; font-size: 14px; line-height: 20px; color: #c8c8c8; }
-.sd-said-t { display: inline-block; position: relative; transition: opacity 200ms var(--ease-ui); }
-.sd-said-t::after { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; opacity: 0; transition: opacity 160ms var(--ease-accel), transform 0s linear 160ms; }
-.is-rev .sd-said-t { opacity: 0.56; transition: opacity 320ms var(--ease-ui) 120ms; }
-.is-rev .sd-said-t::after { transform: none; opacity: 1; transition: transform 280ms var(--sd-marker), opacity 60ms linear; }
-.sd-face-btn { position: absolute; top: 0; width: 40px; height: 40px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.sd-face { position: relative; display: block; width: 40px; height: 40px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.22); border-radius: 50%; background: #000;
-  box-shadow: 0 1.5px 1.5px rgba(0,0,0,0.6), 0 6px 7px rgba(0,0,0,0.8); }
-.sd-face img { position: absolute; left: 2px; top: 2px; width: 34px; height: 34px; }
-.sd-face.is-dim { opacity: 0.72; }
-.sd-face.is-sm { width: 28px; height: 28px; flex: none; box-shadow: 0 1px 1px rgba(0,0,0,0.6), 0 4px 5px rgba(0,0,0,0.8); }
-.sd-face.is-sm img { left: 1px; top: 1px; width: 24px; height: 24px; }
-.sd-stop-btn { position: absolute; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-
-/* ---- did chip 413:480 ("In the test"): rises under its bubble once the line is struck */
-.sd-chip { position: absolute; display: flex; align-items: center; gap: 10px; padding: 6px 16px 6px 6px; border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; background: #161618; white-space: nowrap; pointer-events: none;
-  box-shadow: 0 12px 24px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.08);
-  opacity: 0; transform: translateY(8px); transition: opacity 160ms var(--ease-accel), transform 180ms var(--ease-accel); }
-.sd-chip-copy { display: flex; flex-direction: column; }
-.sd-chip-meta { font-size: 11px; line-height: 16px; color: #5eabff; }
-.sd-chip-did { font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; }
-.sd-chip.is-rev, .is-rev .sd-chip { opacity: 1; transform: none; transition: opacity 280ms var(--ease-fade-in) 200ms, transform 420ms var(--ease-out) 200ms; }
-.sd-root.is-end .sd-chip.is-rev, .sd-root.is-end .is-rev .sd-chip { transition-delay: calc(200ms + var(--i) * 80ms); }
-.sd-root.is-end .is-rev .sd-said-t::after { transition-delay: calc(var(--i) * 80ms); }
+/* ---- a person's cursor, inside the glass: the arrow with their face, like a cursor in a shared file */
+.sd-cur { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+.sd-cur > * { position: absolute; display: block; max-width: none; }
+.sd-cur-arrow { left: -1px; top: -1px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,0.6)); }
+.sd-cur-face { left: 11px; top: 13px; width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px #fff, 0 2px 4px rgba(0,0,0,0.6); }
+.sd-cur-tap { left: -11px; top: -11px; width: 22px; height: 22px; box-sizing: border-box; border: 1.5px solid #5eabff; border-radius: 50%; opacity: 0; }
 
 /* ---- the lens 413:128 */
 .sd-lens { position: absolute; left: 0; top: 0; z-index: 5; width: 232px; height: 232px; pointer-events: none; }
-.sd-root.is-lens .sd-lens, .sd-root.is-lens .sd-mag { will-change: transform; }
+.sd-inner.is-lens .sd-lens, .sd-inner.is-lens .sd-mag { will-change: transform; }
 .sd-lens-vis { position: absolute; inset: 0; opacity: 0; }
 .sd-lens-shadow { position: absolute; left: -4px; top: 210px; width: 240px; height: 56px; }
-.sd-glass { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; background: #0e0e0e; box-shadow: 0 28px 56px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5); }
+.sd-glass { position: absolute; inset: 0; overflow: hidden; border-radius: 50%; background: #121316; box-shadow: 0 28px 56px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5); }
 .sd-mag { position: absolute; left: 0; top: 0; }
-.sd-mag-zoom { position: absolute; left: 0; top: 0; width: 1280px; height: 900px; }
-.sd-mag .sd-tr { stroke-width: 2px; }
-.sd-mt-dim .sd-tr { stroke: #2a1a14; stroke-opacity: 0.25; }
-.sd-mt-dim circle:first-child { fill: none; stroke: #2a1a14; stroke-opacity: 0.25; }
-.sd-mt-dim circle:last-child { fill: #2a1a14; fill-opacity: 0.3; }
-.sd-mt-lit .sd-tr { stroke: #2e6be6; }
-.sd-mt-lit circle:first-child { fill: none; stroke: #2e6be6; }
-.sd-mt-lit circle:last-child { fill: #2e6be6; }
-.sd-mt-lit { opacity: 0; transition: opacity 160ms var(--ease-ui); }
-.sd-mt-dim { transition: opacity 160ms var(--ease-ui); }
-.sd-mag[data-lit='price'] .sd-mt-price .sd-mt-lit, .sd-mag[data-lit='cart'] .sd-mt-cart .sd-mt-lit,
-.sd-mag[data-lit='card'] .sd-mt-card .sd-mt-lit, .sd-mag[data-lit='label'] .sd-mt-label .sd-mt-lit { opacity: 1; transition: opacity 260ms var(--ease-out); }
-.sd-mag[data-lit='price'] .sd-mt-price .sd-mt-dim, .sd-mag[data-lit='cart'] .sd-mt-cart .sd-mt-dim,
-.sd-mag[data-lit='card'] .sd-mt-card .sd-mt-dim, .sd-mag[data-lit='label'] .sd-mt-label .sd-mt-dim { opacity: 0; }
 .sd-bezel { position: absolute; inset: 0; box-sizing: border-box; border: 6px solid #18181a; border-radius: 50%; }
 .sd-rim { position: absolute; left: 6px; top: 6px; width: 220px; height: 220px; }
 .sd-edge { position: absolute; inset: -1px; border: 1px solid rgba(255,255,255,0.14); border-radius: 50%; }
+/* on a spot the lens rim turns blue: it found something */
+.sd-hit { position: absolute; inset: 2px; box-sizing: border-box; border: 2px solid #5eabff; border-radius: 50%; opacity: 0; transition: opacity 200ms var(--sd-accel); }
+.sd-lens.is-hit .sd-hit { opacity: 0.8; transition: opacity 320ms var(--sd-fade); }
 
-/* ---- hint 413:193 / proof line 413:474, and the button 413:194 */
+/* ---- the card beside the lens: what they said in a survey, struck through, then what they did in the test */
+.sd-card-at { position: absolute; top: 0; height: 232px; display: flex; align-items: center; }
+.sd-card-at.is-r { left: 252px; --dx: -10px; }
+.sd-card-at.is-l { right: 252px; justify-content: flex-end; --dx: 10px; }
+.sd-card { display: flex; align-items: flex-start; gap: 12px; padding: 12px 18px 14px 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; background: #161618; white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.5), 0 16px 32px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.08); }
+.sd-card-face { flex: none; width: 28px; height: 28px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,0.22); }
+.sd-card-copy { display: flex; flex-direction: column; gap: 10px; padding-top: 2px; }
+.sd-card-row { display: flex; flex-direction: column; gap: 2px; }
+.sd-card-k { font-size: 11px; line-height: 16px; color: rgba(158,158,158,0.72); }
+.sd-card-k.is-blue { color: #5eabff; }
+.sd-card-said { font-size: 14px; line-height: 20px; color: #c8c8c8; }
+/* resting state = the end state (struck, dimmed); the entrance animations below start from before it */
+.sd-card-said-t { position: relative; display: inline-block; opacity: 0.56; }
+.sd-card-said-t::after { content: ''; position: absolute; left: -2px; right: -2px; top: 11px; height: 1px; background: currentColor; transform-origin: 0 50%; }
+.sd-card-did { font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; }
+.sd-card.is-in { animation: sd-card-in 360ms var(--sd-out) both; }
+.sd-card.is-in .sd-card-said-t { animation: sd-dim 360ms var(--sd-fade) 640ms both; }
+.sd-card.is-in .sd-card-said-t::after { animation: sd-strike 300ms var(--sd-marker) 560ms both; }
+.sd-card.is-in .sd-card-did-row { animation: sd-rise 420ms var(--sd-out) 860ms both; }
+.sd-card.is-out { animation: sd-card-out 150ms var(--sd-accel) both; }
+@keyframes sd-card-in { from { opacity: 0; transform: translateX(var(--dx, 0)) scale(0.97); } }
+@keyframes sd-card-out { to { opacity: 0; transform: translateX(calc(var(--dx, 0px) * 0.6)); } }
+@keyframes sd-dim { from { opacity: 1; } }
+@keyframes sd-strike { from { transform: scaleX(0); } }
+@keyframes sd-rise { from { opacity: 0; transform: translateY(4px); } }
+
+/* ---- under the window: the four people (found ones lit, tap one to go there), the hint, the button */
+.sd-foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 40px; }
+.sd-who { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.sd-faces { display: flex; gap: 8px; flex: none; }
+.sd-face-btn { position: relative; width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #000; cursor: pointer; opacity: 0.36;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.18); transition: opacity 240ms var(--ease-ui, ease), box-shadow 240ms var(--ease-ui, ease); }
+.sd-face-btn img { display: block; width: 28px; height: 28px; border-radius: 50%; }
+.sd-face-btn.is-found { opacity: 1; }
+.sd-face-btn.is-on { box-shadow: 0 0 0 2px #0e0e0e, 0 0 0 3.5px #5eabff; }
+.sd-face-btn:focus-visible { outline: 2px solid #5eabff; outline-offset: 3px; }
+@media (hover: hover) { .sd-face-btn:not(.is-found):hover { opacity: 0.72; } }
 .sd-hint { position: relative; margin: 0; font-size: 14px; line-height: 20px; color: #9e9e9e; white-space: nowrap; }
-.sd-hint-b { position: absolute; left: 0; top: 0; opacity: 0; transform: translateY(4px); }
-.sd-hint-a { display: inline-block; transition: opacity 280ms var(--ease-fade-in) 200ms; }
-.sd-root.is-end .sd-hint-a { opacity: 0; transition: opacity 160ms var(--ease-accel); }
-.sd-hint-b { transition: opacity 140ms var(--ease-accel), transform 140ms var(--ease-accel); }
-.sd-root.is-end .sd-hint-b { opacity: 1; transform: none; transition: opacity 320ms var(--ease-fade-in) 420ms, transform 480ms var(--ease-out) 420ms; }
-.sd-link { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 6px 0 20px; box-sizing: border-box; border: 1px solid rgba(255,255,255,0.18); border-radius: 20px; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; white-space: nowrap; cursor: pointer;
-  background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22) 100%), #111114;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.6), inset 0 -6px 16px rgba(79,209,255,0.22), inset 0 1px 0 rgba(255,255,255,0.12);
-  transition: border-color 200ms var(--ease-ui), transform 180ms var(--ease-ui); }
-.sd-link-arrow { display: block; transition: transform 320ms var(--ease-out); }
-.sd-link:active { transform: scale(0.98); }
-.sd-link:focus-visible { outline: 2px solid #5eabff; outline-offset: 3px; }
-@media (hover: hover) {
-  .sd-link:hover { border-color: rgba(255,255,255,0.3); }
-  .sd-link:hover .sd-link-arrow { transform: translateX(2px); }
-}
+.sd-hint-a { display: inline-block; transition: opacity 280ms var(--sd-fade) 200ms; }
+.sd-hint-b { position: absolute; left: 0; top: 0; opacity: 0; transform: translateY(4px); transition: opacity 140ms var(--sd-accel), transform 140ms var(--sd-accel); }
+.sd-root.is-end .sd-hint-a { opacity: 0; transition: opacity 160ms var(--sd-accel); }
+.sd-root.is-end .sd-hint-b { opacity: 1; transform: none; transition: opacity 320ms var(--sd-fade) 420ms, transform 480ms var(--sd-out) 420ms; }
+.sd-cta { flex: none; }
 
-/* ---- reduced motion: the end state, set at once */
-.sd-root.is-still *, .sd-root.is-still *::after { transition: none !important; }
+/* ---- entrance: the window fades up, the row under it follows */
+.sd-win, .sd-foot { opacity: 0; transform: translateY(16px); }
+.sd-inner.is-seen :is(.sd-win, .sd-foot) { opacity: 1; transform: none; transition: opacity 600ms var(--sd-fade), transform 800ms cubic-bezier(0.16, 1, 0.3, 1); }
+.sd-inner.is-seen .sd-foot { transition-delay: 160ms; }
 
-/* ---- narrower desktops and tablets: the frame scales with the column (SayDo.jsx); the header stacks */
+/* ---- reduced motion: how it ends up, set at once */
+.sd-inner.is-still *, .sd-inner.is-still *::after { transition: none !important; animation: none !important; }
+
+/* ---- narrower desktops and tablets: the stage scales with the column (SayDo.jsx); the header stacks */
 @media (max-width: 1000px) {
   .sd-root { padding: 64px 16px 56px; }
   .sd-header { flex-direction: column; align-items: flex-start; gap: 12px; }
   .sd-heading { width: auto; max-width: 480px; font-size: 36px; line-height: 44px; letter-spacing: -1.44px; }
   .sd-subhead { width: auto; max-width: 480px; font-size: 16px; line-height: 24px; }
+  .sd-fit { margin-top: 32px; }
 }
 
-/* ---- phones: the scene alone (page, trails, faces), the people stacked under it */
-.sd-root.is-phone .sd-fit { margin-top: 20px; }
-.sd-m-asked { margin-top: 32px; --i: 0; }
-.sd-m { display: flex; flex-direction: column; gap: 24px; margin-top: 24px; }
-.sd-m-list { display: flex; flex-direction: column; gap: 16px; }
-.sd-m-row { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
-.sd-m-row .sd-bubble { position: relative; top: 0; left: 0; display: flex; align-items: flex-start; gap: 12px; max-width: 100%; padding: 10px 12px 12px 16px; border-radius: 14px 4px 14px 14px; }
-.sd-m-row .sd-bubble-in { white-space: normal; }
-.sd-m-face .sd-face { width: 28px; height: 28px; }
-.sd-m-face .sd-face img { left: 1px; top: 1px; width: 24px; height: 24px; }
-.sd-m-row .sd-chip { position: relative; max-width: 100%; }
-.sd-m-row .sd-chip-did { white-space: normal; }
-.sd-m .sd-hint { white-space: normal; min-height: 40px; }
-.sd-m .sd-link { align-self: flex-start; }
+/* ---- phones: the card sits under the window instead of beside the lens; the row stacks */
+.sd-m-card { min-height: 92px; margin-top: 16px; }
+.sd-m-card .sd-card { white-space: normal; }
+.sd-root.is-phone .sd-foot { flex-direction: column; align-items: flex-start; margin-top: 24px; }
+.sd-root.is-phone .sd-who { flex-direction: column; align-items: flex-start; gap: 12px; }
+.sd-root.is-phone .sd-hint { white-space: normal; min-height: 40px; }
