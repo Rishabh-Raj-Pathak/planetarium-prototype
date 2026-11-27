@@ -186,6 +186,21 @@ export default function AudiencesOrbit({ onAsk }) {
     const ang = BODIES.map((b) => b.deg)
     let speed = reduced ? 0 : 1, tilt = TILT, squash = 1, intro = reduced ? 1 : 0, introStart = 0
     let raf = 0, last = 0
+    let gNow = 0 // how far the orbit has closed into one rail (written by place)
+    // On one rail the six groups and six people take turns, evenly spaced, and keep the order they're in (nobody
+    // passes anybody): each frame every one eases toward its slot, so it can be interrupted and runs backwards.
+    const RIDERS = BODIES.map((b, i) => (b.kind === 'far' ? -1 : i)).filter((i) => i >= 0)
+    const STEP = 360 / RIDERS.length
+    const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180
+    const settle = (dt, gg) => {
+      const a0 = ang[RIDERS[0]]
+      const order = [...RIDERS].sort((p, q) => ((ang[p] - a0 + 360) % 360) - ((ang[q] - a0 + 360) % 360))
+      let sx = 0, sy = 0
+      order.forEach((i, j) => { const r = ((ang[i] - j * STEP) * Math.PI) / 180; sx += Math.cos(r); sy += Math.sin(r) })
+      const anchor = (Math.atan2(sy, sx) * 180) / Math.PI
+      const pull = 1 - Math.exp(-dt * 2.6 * gg)
+      order.forEach((i, j) => { ang[i] = (ang[i] + wrap(anchor + j * STEP - ang[i]) * pull + 360) % 360 })
+    }
     // Hero -> this section (Sid, Nov 24: "cooler and smoother, rn it's just an overlay"). The hero's question falls
     // into the planet (heroDrop.js, which writes where that happens as data-drop-open-start/end on the page). From
     // there the system opens with the scroll: the planet takes the question in, a ripple runs out along the orbit
@@ -220,19 +235,19 @@ export default function AudiencesOrbit({ onAsk }) {
     const place = () => {
       const open = shown ?? 0 // (shadows the scroll's value: everything below plays what's shown)
       const o = scroller ? ease(open) : 1 // the system opening (1 = fully open)
-      // the orbit closing into one rail as the page moves on (orbitThread.js writes where): the people spin back into
-      // the planet, the rails gather onto the group rail, the plane settles level, and that last rail hands over to
-      // the thread that unwinds into "What you get back". Read from this frame's scroll, like the thread's canvas.
-      let g = 0, hand = 0
+      // the orbit closing into one rail as the page moves on (orbitThread.js writes where): the rails gather onto the
+      // group rail, the plane settles level, and the people line up along that one rail (Nov 27, Rishabh: spinning
+      // them back into the planet left the section empty). The rail stays; a light runs round it and leaves it as the
+      // thread that drops into "What you get back". Read from this frame's scroll, like the thread's canvas.
+      let g = 0
       const oc = scroller?.dataset.orbitClose
       if (oc) {
-        const [c0, c1, h] = oc.split(',').map(Number)
+        const [c0, c1] = oc.split(',').map(Number)
         const sNow = scroller.__smooth ? scroller.__smooth.at(performance.now()) : scroller.scrollTop
         const x = Math.min(1, Math.max(0, (sNow - c0) / (c1 - c0)))
         g = x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2
-        const y = Math.min(1, Math.max(0, (sNow - h) / (c1 - h)))
-        hand = y * y * (3 - 2 * y)
       }
+      gNow = g
       const sq = squash + (1 - squash) * g
       const tiltNow = tilt + (TILT - tilt) * g
       const t = (tiltNow * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t)
@@ -240,7 +255,7 @@ export default function AudiencesOrbit({ onAsk }) {
       const bloom = 0.22 + 0.78 * o
       if (ringsRef.current) {
         ringsRef.current.style.transform = `rotate(${tiltNow.toFixed(3)}deg) scale(${bloom.toFixed(4)}, ${(bloom * sq).toFixed(4)})`
-        ringsRef.current.style.opacity = (Math.min(1, o * 1.6) * (1 - hand)).toFixed(3)
+        ringsRef.current.style.opacity = Math.min(1, o * 1.6).toFixed(3)
         // every rail eases onto the group rail; the others fade as they merge into it
         if (g !== (ringsRef.current.__g ?? 0)) { // written only when it changes: an SVG attribute repaints the rails
           ringsRef.current.__g = g
@@ -271,11 +286,12 @@ export default function AudiencesOrbit({ onAsk }) {
         planetRef.current.style.opacity = Math.min(1, p * 2.2).toFixed(3)
       }
       const ki = scroller ? Math.max(0, open * 1.25 - 0.25) : intro
-      const k = ease(ki) * (1 - g)
+      const k = ease(ki)
       const sec = performance.now() / 1000
-      MARKERS.forEach(([A, B, d0, v], m) => {
+      MARKERS.forEach(([A0, B0, d0, v], m) => {
         const n = markerRefs.current[m]
         if (!n) return
+        const A = A0 + (RAIL[0] - A0) * g, B = B0 + (RAIL[1] - B0) * g // the pixels ride the one rail too
         const r = ((d0 + (reduced ? 0 : v * sec)) * Math.PI) / 180
         const u = A * Math.cos(r) * k, w = B * sq * Math.sin(r) * k
         n.style.transform = `translate3d(${(CX + c * u - s * w - 1).toFixed(1)}px, ${(CY + s * u + c * w - 1).toFixed(1)}px, 0)`
@@ -284,10 +300,12 @@ export default function AudiencesOrbit({ onAsk }) {
       BODIES.forEach((b, i) => {
         const node = bodyRefs.current[i]
         if (!node) return
-        const [A, B] = ORBIT[b.kind]
+        // closing: the single people move out (and the far ones in) onto the group rail, beside the groups
+        const [A0, B0] = ORBIT[b.kind]
+        const A = A0 + (RAIL[0] - A0) * g, B = B0 + (RAIL[1] - B0) * g
         const r = (ang[i] * Math.PI) / 180
         // groups spin out from the planet; the rest fade in a beat later
-        const grow = b.kind === 'group' ? k : ease(Math.max(0, ki * 1.4 - 0.4)) * (1 - g)
+        const grow = b.kind === 'group' ? k : ease(Math.max(0, ki * 1.4 - 0.4))
         const u = A * Math.cos(r) * grow, v = B * sq * Math.sin(r) * grow
         const x = CX + c * u - s * v, y = CY + s * u + c * v
         const depth = (Math.sin(r) + 1) / 2
@@ -299,7 +317,8 @@ export default function AudiencesOrbit({ onAsk }) {
         const outward = Math.min(1, Math.max(0, (Math.hypot(u, v) - 92 + b.size * 0.15) / (b.size * 0.9)))
         const settled = Math.min(1, Math.max(0, (grow - 0.6) / 0.4))
         const clear = Math.max(outward, settled * settled * (3 - 2 * settled))
-        const op = (b.kind === 'far' ? 0.2 + 0.2 * depth : 0.6 + 0.4 * depth) * Math.min(1, grow * 1.6) * clear * clear * (3 - 2 * clear)
+        // the far ones are depth only: they thin out as the rails gather (12 on the rail is already a full ring)
+        const op = (b.kind === 'far' ? (0.2 + 0.2 * depth) * (1 - g) : 0.6 + 0.4 * depth) * Math.min(1, grow * 1.6) * clear * clear * (3 - 2 * clear)
         node.style.transform = `translate3d(${(x - b.size / 2).toFixed(2)}px, ${(y - b.size / 2).toFixed(2)}px, 0) scale(${(sz / b.size).toFixed(4)})`
         node.style.opacity = op.toFixed(3)
         node.style.zIndex = front ? 30 + Math.round(depth * 20) : 1 + Math.round(depth * 10)
@@ -350,7 +369,9 @@ export default function AudiencesOrbit({ onAsk }) {
       const tSquash = pointer.on ? 1 + pointer.y * 0.08 : 1
       tilt += (tTilt - tilt) * Math.min(1, dt * 2.4)
       squash += (tSquash - squash) * Math.min(1, dt * 2.4)
-      BODIES.forEach((b, i) => { ang[i] = (ang[i] + SPEED[b.kind] * speed * dt) % 360 })
+      // on one rail everyone moves at the groups' pace
+      BODIES.forEach((b, i) => { const v = SPEED[b.kind] + (SPEED.group - SPEED[b.kind]) * gNow; ang[i] = (ang[i] + v * speed * dt) % 360 })
+      if (gNow > 0.001 && !reduced) settle(dt, gNow)
       place()
       if (inView.current) raf = requestAnimationFrame(frame)
     }
