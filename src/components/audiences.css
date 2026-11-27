@@ -203,3 +203,9 @@
   .au-body, .au-ring-line { opacity: 1; }
   .au-ring-ans, .au-seg, .au-bubble, .au-row::before { transition: none; }
 }
+
+/* Big screens (Nov 27): from 1600 the nav is the 1920 frame's 1280, so the header, CTA and proof points widen to it and
+   share its edges with the sections below. The orbit system itself keeps its size (it already reaches past the column). */
+@media (min-width: 1600px) {
+  .au-inner { max-width: 1280px; }
+}

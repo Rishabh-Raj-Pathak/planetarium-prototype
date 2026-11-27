@@ -184,3 +184,13 @@
 .sd-root.is-phone .sd-foot { flex-direction: column; align-items: flex-start; margin-top: 24px; }
 .sd-root.is-phone .sd-who { flex-direction: column; align-items: flex-start; gap: 12px; }
 .sd-root.is-phone .sd-hint { white-space: normal; min-height: 40px; }
+
+/* Big screens (Nov 27): same rules as the orbit and "What you get back". One screen per section with the content centred
+   (the window and its type keep their size, never scaled up); from 1600 the column is the nav's 1280. */
+@media (min-width: 1001px) {
+  .sd-root { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+  .sd-inner { width: 100%; }
+}
+@media (min-width: 1600px) {
+  .sd-inner { max-width: 1280px; }
+}

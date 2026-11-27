@@ -27,7 +27,6 @@ const ARC = 0.55 * Math.PI // the stretch of rail the light runs along before th
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const span = (s, a, b) => clamp((s - a) / (b - a))
 const smooth = (a, b, x) => { const t = span(x, a, b); return t * t * (3 - 2 * t) }
-const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
 const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // the light on the thread's head: a tight white core in a soft aqua bloom (drawn once, stamped each frame)
@@ -140,7 +139,22 @@ export function startOrbitThread(root, { L } = {}) {
   const sH = sC1 - 0.05 * V
   // handed over once the first question's node is 40% down the screen, and never before the break has left the top
   // of the screen (the whole ring is above it then, so the canvas can let go of it unseen)
-  const sU1 = Math.max(sC1 + 0.36 * V, node0 - 0.4 * V, py + 60)
+  // the light reaches the break while the ring's foot is still well up the screen (about 40% down), whatever the
+  // screen's height: on a tall screen the sections below are taller, so the run down is longer, but the snap must not
+  // wait for it and happen under the nav (Nov 27, big screens)
+  const sB = Math.max(sC1 + 0.18 * V, py - 0.4 * V)
+  const sU1 = Math.max(sC1 + 0.36 * V, sB + 0.2 * V, node0 - 0.4 * V, py + 60)
+  // how far along the path the light is, by scroll: through (sC1, 0), (sB, the break), (sU1, the end) on a monotone
+  // cubic (Fritsch-Carlson), starting and ending at rest with its speed carried smoothly through the break
+  const d0 = LA / (sB - sC1), d1 = (LT - LA) / (sU1 - sB)
+  const m1 = (2 * d0 * d1) / (d0 + d1)
+  const herm = (t, y0, y1, h, mA, mB) => { const t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * mA + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * mB }
+  const headAt = (s) => {
+    if (s <= sC1) return 0
+    if (s >= sU1) return LT
+    if (s < sB) return herm((s - sC1) / (sB - sC1), 0, LA, sB - sC1, 0, m1)
+    return herm((s - sB) / (sU1 - sB), LA, LT, sU1 - sB, m1, 0)
+  }
   root.dataset.orbitClose = `${Math.round(sC0)},${Math.round(sC1)},${Math.round(sH)},${((pb * 180) / Math.PI).toFixed(2)},${dir}`
 
   // ---- the canvas: the viewport, behind the sections
@@ -177,8 +191,7 @@ export function startOrbitThread(root, { L } = {}) {
 
   const draw = (s) => {
     const hand = smooth(sH, sC1, s) // the canvas ring fading in over the orbit's own
-    const w = easeInOut(span(s, sC1, sU1)) // how far the light has run
-    const head = w * LT
+    const head = headAt(s) // how far the light has run
     const broke = smooth(LA - 8, LA + 110, head) // the gap opening as the light goes through the break
     // the nodes and the heading light as the head passes them (read every position first, then write)
     const headY = at(head)[1]
@@ -231,7 +244,7 @@ export function startOrbitThread(root, { L } = {}) {
       ctx.globalAlpha = 1
     }
     // the light: a bright run behind it and a bloom on it, first along the rail, then down the thread
-    const glow = smooth(0, 0.03, w) * (1 - smooth(0.92, 1, w))
+    const glow = smooth(0, 0.08, span(s, sC1, sB)) * (1 - smooth(0.92, 1, span(s, sB, sU1)))
     if (glow > 0.01) {
       const [bx, by, bi] = at(Math.max(0, head - 150))
       const lg = ctx.createLinearGradient(bx, by, hx, hy)

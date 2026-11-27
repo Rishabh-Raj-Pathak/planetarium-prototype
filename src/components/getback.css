@@ -229,3 +229,20 @@
   .gb-question { font-size: 24px; line-height: 32px; }
   .gb-fit { max-width: 688px; }
 }
+
+/* Big screens (Nov 27, Rishabh: these sections must hold up on bigger screens too). Same rules as the hero and the orbit
+   (Sid, Nov 23): content is never scaled up, only given more room.
+   - Height: one screen per section, like the orbit (.au-root.is-orbit is 100vh, content centred). The extra height is
+     split evenly above and below as padding, so the timeline (.gb-tl) can still start exactly at the section's top,
+     where the orbit's thread hands over to it (orbitThread.js reads that top).
+   - Width: from 1600 the nav is the 1920 frame's 1280; the column widens to 1280 so the section's edges sit on the nav's.
+     The rail takes the extra width; the stage keeps its 688. */
+@media (min-width: 1001px) {
+  .gb-root { --gb-x: max(0px, (100vh - 900px) / 2); padding-top: calc(88px + var(--gb-x)); padding-bottom: calc(68px + var(--gb-x)); }
+  .gb-tl { top: calc(-232px - var(--gb-x)); }
+}
+@media (min-width: 1600px) {
+  .gb-inner { max-width: 1280px; }
+  .gb-body { grid-template-columns: minmax(0, 480px) 688px; }
+  .gb-gg { max-width: 400px; } /* the open question's details keep Figma's measure (wider broke "and why" onto its own line) */
+}
