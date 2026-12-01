@@ -21,7 +21,8 @@
    smooth scroller, like the hero's threads, so it never draws a frame behind the page. */
 
 const W = 1120, CX = 560, CY = 288, RX = 500, RY = 176, TILT = -14 // AudiencesOrbit.jsx: the group rail
-const LINE_A = 0.2 // the section line's alpha (.gb-tl)
+const LINE_A = 0.2 // the section rail's alpha (.gb-tl)
+const RAIL_IN = 65, RAIL_OUT = 44 // the rail's fades at its top and foot (Figma 486:1650, getback.css .gb-tl)
 const GAP = 0.1 // how far (radians) the ring's cut end flicks back from the break
 const ARC = 0.55 * Math.PI // the stretch of rail the light runs along before the break
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
@@ -92,40 +93,61 @@ export function startOrbitThread(root, { L } = {}) {
   const PA = railAt(px, py)
 
   const tlR = tl.getBoundingClientRect()
-  const X = Math.round(tlR.left - rootR.left) + 0.5 // the section's line, on the pixel grid like the DOM one
+  const X = Math.round(tlR.left - rootR.left) + 0.5 // the section's rail, on the pixel grid like the DOM one
+  const X0 = X - 32 // the gutter left of the heading, where the thread comes down past it (Dec 1, option 5: the rail
+  // sits 6px inside the column, under the heading's first letter, so the thread passes the heading in the gutter and
+  // steps across into the rail between the header and the first step)
   const gbR = gb.getBoundingClientRect()
   const Gt = gbR.top - rootR.top + st // the section's top
-  const B = tlR.bottom - rootR.top + st // the line's foot
+  const R0 = tlR.top - rootR.top + st // the rail's top
+  const B = tlR.bottom - rootR.top + st // the rail's foot
+  const hd = gb.querySelector('.gb-header')
+  const Hb = hd ? hd.getBoundingClientRect().bottom - rootR.top + st : R0 - 100 // the header's foot
   const nodes = [...gb.querySelectorAll('.gb-node')]
   const passes = [...gb.querySelectorAll('.lit-pass')] // the heading and the subhead light as the head goes by
-  const node0 = nodes[0] ? nodes[0].getBoundingClientRect().top + nodes[0].offsetHeight / 2 - rootR.top + st : Gt + 240
+  // the light comes to rest on the open step (option 5 opens on "Two offers", the one step with its stage drawn)
+  const open = gb.querySelector('.gb-tab.is-on .gb-node') || nodes[0]
+  const node0 = open ? open.getBoundingClientRect().top + open.offsetHeight / 2 - rootR.top + st : Gt + 240
 
   // ---- the path the light takes: along the rail to the break, then the thread: off the break going left, curving
   // down into the gutter, then straight down the section
   const path = []
   const NA = 56
   for (let i = 0; i < NA; i++) path.push(E(pb - dir * ARC * (1 - i / NA)))
-  let J = Gt + 24 // where the thread is in the gutter and running straight down
+  // the step across from the gutter into the rail: under the header, ending just above the rail's top
+  const Y2 = R0 - 6
+  const Y1 = Math.min(Hb + 16, Y2 - 48)
+  let J = Math.min(Gt + 24, Y1) // where the thread is in the gutter and running straight down
   if (J < py + 120) J = py + 120
+  const Ys = Math.max(J, Y1), Ye = Math.max(Ys + 48, Y2) // (a short page: the step still has room)
   // the cut end falls: it leaves the break heading down and out (about 28 degrees below the rail, so the snap reads
   // as a break, not a bend), swings out towards the gutter and arrives there running straight down
   const fall = Math.min(0.35 * (J - py) + 40, 150)
   const c1 = [px - 0.88 * fall, py + 0.47 * fall]
-  const c2 = [X, J - 0.55 * (J - py)]
+  const c2 = [X0, J - 0.55 * (J - py)]
   const NC = 110
   for (let i = 0; i <= NC; i++) {
     const t = i / NC, u = 1 - t
     path.push([
-      u * u * u * px + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * X,
+      u * u * u * px + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * X0,
       u * u * u * py + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * J,
     ])
   }
-  // the light comes to rest on the first question's node, not the line's foot (Nov 27, Rishabh: it ran straight down
-  // past every question as you scrolled in; from "A price" on, the section's own light steps down one question per
-  // turn, on a timer, GetBack.jsx). The line below the first question fades in as the light arrives (draw()).
-  const E0 = Math.max(node0, J + 40)
+  // down the gutter past the heading, then a soft step across into the rail (an S that leaves and lands running
+  // straight down, so it reads as one cord routed round the heading, not a kink)
+  const NG = 24
+  for (let i = 1; i <= NG; i++) path.push([X0, J + ((Ys - J) * i) / NG])
+  const NS = 40
+  for (let i = 1; i <= NS; i++) {
+    const t = i / NS, e = t * t * (3 - 2 * t)
+    path.push([X0 + (X - X0) * e, Ys + (Ye - Ys) * t])
+  }
+  // the light comes to rest on the open step's node, not the rail's foot (Nov 27, Rishabh: it ran straight down past
+  // every question as you scrolled in; from there the section's own light takes over, GetBack.jsx). The rail below
+  // that step fades in as the light arrives (draw()).
+  const E0 = Math.max(node0, Ye + 40)
   const NV = 60
-  for (let i = 1; i <= NV; i++) path.push([X, J + ((E0 - J) * i) / NV])
+  for (let i = 1; i <= NV; i++) path.push([X, Ye + ((E0 - Ye) * i) / NV])
   const cum = [0]
   for (let i = 1; i < path.length; i++) cum.push(cum[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]))
   const LT = cum[cum.length - 1]
@@ -147,7 +169,9 @@ export function startOrbitThread(root, { L } = {}) {
   // screen's height: on a tall screen the sections below are taller, so the run down is longer, but the snap must not
   // wait for it and happen under the nav (Nov 27, big screens)
   const sB = Math.max(sC1 + 0.18 * V, py - 0.4 * V)
-  const sU1 = Math.max(sC1 + 0.36 * V, sB + 0.2 * V, node0 - 0.4 * V, py + 60)
+  // (Dec 1: and no later than the section's top, where a reader rests with it filling the screen; the open step
+  // sits lower now, Two offers, and 40% down came 6px past that)
+  const sU1 = Math.max(sC1 + 0.36 * V, sB + 0.2 * V, Math.min(node0 - 0.4 * V, Gt - 8), py + 60)
   // how far along the path the light is, by scroll: through (sC1, 0), (sB, the break), (sU1, the end) on a monotone
   // cubic (Fritsch-Carlson), starting and ending at rest with its speed carried smoothly through the break
   const d0 = LA / (sB - sC1), d1 = (LT - LA) / (sU1 - sB)
@@ -228,10 +252,12 @@ export function startOrbitThread(root, { L } = {}) {
     const [hx, hy, hi] = at(head)
     // the thread paid out so far, from the break
     if (head > LA) {
-      const f = smooth(py, sU1, s) // once the break is off the top, the part above the section lets go
+      // once the break is off the top, everything above the rail lets go (the gutter run and the step across), so the
+      // rail is left as Figma draws it: fading in over its top 65px and out over its last 44px (getback.css .gb-tl)
+      const f = smooth(py, sU1, s)
       const g = ctx.createLinearGradient(0, py, 0, B)
       const stop = (y, al) => g.addColorStop(clamp((y - py) / (B - py)), `rgba(255,255,255,${al.toFixed(3)})`)
-      stop(py, PA * hand * (1 - f)); stop(Gt, LINE_A * (1 - f)); stop(Gt + 120, LINE_A); stop(B - 80, LINE_A); stop(B, 0)
+      stop(py, PA * hand * (1 - f)); stop(R0, LINE_A * (1 - f)); stop(R0 + RAIL_IN, LINE_A); stop(B - RAIL_OUT, LINE_A); stop(B, 0)
       ctx.strokeStyle = g
       ctx.beginPath()
       ctx.moveTo(px, py)
@@ -245,7 +271,7 @@ export function startOrbitThread(root, { L } = {}) {
     if (rest > 0.01) {
       const g = ctx.createLinearGradient(0, E0, 0, B)
       g.addColorStop(0, `rgba(255,255,255,${(LINE_A * rest).toFixed(3)})`)
-      g.addColorStop(clamp((B - 80 - E0) / (B - E0)), `rgba(255,255,255,${(LINE_A * rest).toFixed(3)})`)
+      g.addColorStop(clamp((B - RAIL_OUT - E0) / (B - E0)), `rgba(255,255,255,${(LINE_A * rest).toFixed(3)})`)
       g.addColorStop(1, 'rgba(255,255,255,0)')
       ctx.strokeStyle = g
       ctx.beginPath()

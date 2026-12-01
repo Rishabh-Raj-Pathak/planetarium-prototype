@@ -3,7 +3,8 @@ import { startOrbitThread } from './orbitThread.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Audiences from './Audiences.jsx'
 import GetBack from './GetBack.jsx'
-import SayDo from './SayDo.jsx'
+// "They say one thing" (SayDo.jsx) is off the page since Dec 1: option 5 of "What you get back" replaces the third
+// and fourth sections (the file stays, for now)
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -824,7 +825,6 @@ export default function Home({ onSignIn }) {
               <div className="hm-below-in">
                 <Audiences onAsk={onSignIn} />
                 <GetBack onAsk={onSignIn} />
-                <SayDo onAsk={onSignIn} />
               </div>
             </div>
           )}
@@ -849,7 +849,6 @@ export default function Home({ onSignIn }) {
       )}
       {phone && <Audiences onAsk={onSignIn} />}
       {phone && <GetBack onAsk={onSignIn} />}
-      {phone && <SayDo onAsk={onSignIn} />}
     </div>
   )
 }

@@ -1,26 +1,29 @@
-/* Motion for "What you get back" (GetBack.jsx). animation.md rules: transform + opacity only, curves from §2,
-   nothing starts with a jolt (every move opens on a fade), exits are their own shorter move, reduced motion shows
+/* Motion for "What you get back", option 5 (GetBack.jsx). animation.md rules: transform + opacity only, curves from
+   §2, nothing starts with a jolt (every move opens on a fade), exits are their own shorter move, reduced motion shows
    the end state. Two pieces:
 
-   playScene(scene)  the entrance of one tab's stage, played the first time the section is seen and on every tab
-                     change: the creative is dealt in, the report card rises, the call writes itself word by word,
-                     the question types into the Asked chip, the chart fills (bars slide in with their glow, tanks
-                     rise, donut arcs sweep round) while the numbers count on the same curve, then the review lands
-                     on its tether. All Web Animations (compositor) + one short rAF loop for the counting and typing.
+   playScene(scene)  one step's stage arriving, the first time it is well up the screen and on every step change (or a
+                     replay). It reads as zooming into the answer: the product's Data tab comes up sharp, then goes soft
+                     and dim as the Overview card lifts out in front of it (a focus pull, done as a cross-fade between a
+                     sharp and a soft bake, §6.2, never an animated blur). On the card the question types into the Asked
+                     chip, the call writes itself in, the two versions are dealt, their bars fill while the numbers
+                     count on the same curve, and the winner lights up once the numbers are in. What people said lands
+                     beside it, one person at a time. All Web Animations + one short rAF loop for counting and typing.
 
-   startTether(stage) the review hangs off the object it talks about. The stage leans a few px with the pointer (the
-                     creative more than the card, so they part a little) and the review follows its anchor on a
-                     spring, so it trails and settles a beat late. Drag the review: it stretches away (elastic, never
-                     past REACH) and springs home carrying the throw. One rAF loop that stops when everything rests. */
+   startTether(stage) the quotes hang off the card. The stage leans a few px with the pointer (the card, nearer, more
+                     than the product behind it) and each quote follows the card on a spring, so it trails and settles
+                     a beat late. Drag a quote: it stretches away (elastic, never past REACH) and springs home carrying
+                     the throw. One rAF loop that stops when everything rests. */
 
 const css = (b) => `cubic-bezier(${b.join(', ')})`
 export const EASE = {
-  out: [0.22, 1, 0.36, 1], // easeOutQuint: most arrivals
-  reveal: [0.16, 1, 0.3, 1], // big reveals
-  fill: [0.25, 0.55, 0.3, 1], // ARRIVE: already moving as it shows, lands soft (bars, tanks, arcs)
-  pop: [0.3, 1.25, 0.5, 1], // small pops, a hair past and back (the review's face)
-  accel: [0.4, 0, 1, 1], // leaving
-  move: [0.42, 0, 0.18, 1], // layout making room
+  out: [0.22, 1, 0.36, 1], // --ease-out: most arrivals
+  reveal: [0.16, 1, 0.3, 1], // --ease-reveal: big reveals (the card)
+  fill: [0.25, 0.55, 0.3, 1], // ARRIVE: already moving as it shows, lands soft (bars)
+  pop: [0.3, 1.25, 0.5, 1], // --ease-pop-soft, gentler: a face, a chip (a hair past and back)
+  dissolve: [0.4, 0, 0.6, 1], // DISSOLVE: the focus pull's cross-fade
+  accel: [0.4, 0, 1, 1], // --ease-accel: leaving
+  move: [0.42, 0, 0.18, 1], // --ease-move: layout making room
 }
 export const still = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -54,15 +57,15 @@ export function bezier([x1, y1, x2, y2]) {
   }
 }
 
-// typing pace of the site's other typed text (animation.md §3): ~30 ms a character, a little uneven, seeded so it
-// types the same way every time
+// typing pace of the site's other typed text, quick (the question is shown, not dictated), seeded so it types the
+// same way every time
 function typeTimes(text, seed) {
   let a = seed >>> 0
   const r = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
   const out = []
   let t = 0
   for (let i = 0; i < text.length; i++) {
-    t += 9 + r() * 8 + (text[i - 1] === ' ' ? 4 : 0) // quick: the question is shown, not dictated
+    t += 10 + r() * 9 + (text[i - 1] === ' ' ? 5 : 0)
     out.push(t)
   }
   return out
@@ -83,80 +86,94 @@ export function playScene(scene, { seed = 1 } = {}) {
     return a
   }
   // fade + small rise; the opacity lands in the first half so nothing is half-seen for long
-  const rise = (el, delay, dur = 480, y = 6, ease = EASE.out, extra = '') =>
+  const rise = (el, delay, dur = 420, y = 6, ease = EASE.out, extra = '') =>
     A(el, [{ opacity: 0, transform: `translate3d(0, ${y}px, 0) ${extra}` }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'none' }], { delay, dur, ease })
 
-  /* Product pace (Nov 27, Rishabh: "who would wait for all this?"): the whole card lands in ~1.5 s. Beats overlap
-     instead of queueing: the chart starts filling while the call is still writing in, the review lands while the bars
-     run. Fast because nothing waits, not because anything is rushed (animation.md §3, Hold to Delete). */
-  // 1. the creative(s), dealt back to front
-  qa('.gb-cre').forEach((el, i) => rise(el, i * 60, 560, 14, EASE.reveal, 'scale(0.98)'))
-  // 2. the report card
-  rise(q('.gb-card'), 60, 600, 16, EASE.reveal)
-  // 3. the label, then the call writes itself word by word, its reason right behind it
-  rise(q('.gb-label'), 140, 300, 4)
-  qa('.gb-head .gb-w').forEach((w, i) => rise(w, 180 + i * 16, 340, 6))
-  qa('.gb-why .gb-w').forEach((w, i) => rise(w, 300 + i * 6, 300, 4))
-  // 4. the question types into the Asked chip, quickly (the ghost text keeps the chip's width, so nothing moves)
+  /* Product pace (the whole card is in by ~2.4 s): beats overlap instead of queueing, so it is quick because nothing
+     waits, not because anything is rushed (animation.md §3). Nothing writes at the same time as something else: the
+     question types, then the call writes in, then the numbers count; the quotes land between those. */
+  // 1. the product: the Data tab comes up in focus, then the focus pull (sharp -> soft, both at their own opacity;
+  //    the soft copy adds onto the sharp one, plus-lighter, so the cross-fade never dips)
+  const dash = q('.gb-dash')
+  if (dash) {
+    rise(dash, 0, 640, 10, EASE.out)
+    A(q('.gb-dash-sharp'), [{ opacity: 0.55 }, { opacity: 0.55, offset: 0.3 }, { opacity: 0 }], { delay: 0, dur: 1180, ease: EASE.dissolve })
+    A(q('.gb-dash-soft'), [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 0.4 }], { delay: 0, dur: 1180, ease: EASE.dissolve })
+  }
+  // 2. the card lifts out in front of it
+  const tCard = 260
+  A(q('.gb-card'), [
+    { opacity: 0, transform: 'translate3d(0, 18px, 0) scale(0.965)' },
+    { opacity: 1, offset: 0.45 },
+    { opacity: 1, transform: 'none' },
+  ], { delay: tCard, dur: 760, ease: EASE.reveal, origin: '50% 30%' })
+  // 3. the question types into the Asked chip (the ghost text keeps the chip's width, so nothing moves)
   const chip = q('.gb-asked')
-  A(chip, [{ opacity: 0, transform: 'scale(0.98)' }, { opacity: 1, transform: 'none' }], { delay: 320, dur: 260, ease: EASE.out, origin: 'left center' })
+  A(chip, [{ opacity: 0, transform: 'scale(0.98)' }, { opacity: 1, transform: 'none' }], { delay: tCard + 180, dur: 280, ease: EASE.out, origin: 'left center' })
   const typed = q('.gb-q-typed')
+  let typedEnd = tCard + 240
   if (typed) {
     const text = typed.dataset.text
     const times = typeTimes(text, seed)
-    jobs.push({ at: 380, dur: times[times.length - 1], run: (ms) => { let n = 0; while (n < times.length && times[n] <= ms) n++; typed.textContent = text.slice(0, n) }, end: () => { typed.textContent = text }, start: () => { typed.textContent = ''; chip?.classList.add('is-typing') }, done: () => chip?.classList.remove('is-typing') })
+    const at = tCard + 240
+    typedEnd = at + times[times.length - 1]
+    jobs.push({ at, dur: times[times.length - 1], run: (ms) => { let n = 0; while (n < times.length && times[n] <= ms) n++; typed.textContent = text.slice(0, n) }, end: () => { typed.textContent = text }, start: () => { typed.textContent = ''; chip?.classList.add('is-typing') }, done: () => chip?.classList.remove('is-typing') })
   }
-  // 5. the chart, already filling while the question types
-  const tC = 440
+  // 4. the call writes itself in, word by word
+  const tHead = typedEnd - 60
+  const words = qa('.gb-head .gb-w')
+  words.forEach((w, i) => rise(w, tHead + i * 24, 380, 6))
+  // 5. the two versions are dealt, the winner first
+  const tVer = tHead + 120
+  qa('.gb-ver').forEach((v, i) => {
+    const at = tVer + i * 90
+    rise(v, at, 560, 12, EASE.reveal)
+    rise(v.querySelector('.gb-meta'), at + 120, 380, 4)
+  })
+  // 6. the bars fill and the numbers count on the same curve; the lit dots come on once each fill has landed
+  const tBar = tVer + 240
+  let barEnd = tBar
   const countJob = (el, at, dur, ease) => {
     if (!el) return
     const end = parseFloat(el.dataset.n), f = bezier(ease)
     jobs.push({ at, dur, run: (ms) => { el.textContent = `${Math.round(end * f(ms / dur))}%` }, end: () => { el.textContent = `${end}%` } })
   }
-  let chartEnd = tC
-  rise(q('.gb-ans-title'), tC, 280, 4)
-  qa('.gb-row').forEach((row, i) => {
-    const at = tC + i * 70
-    rise(row.querySelector('.gb-row-head'), at, 300, 4)
-    A(row.querySelector('.gb-bar'), [{ opacity: 0 }, { opacity: 1 }], { delay: at, dur: 260 })
-    const fill = row.querySelector('.gb-fill')
+  qa('.gb-ver').forEach((v, i) => {
+    const at = tBar + i * 90
+    rise(v.querySelector('.gb-share-row'), at, 340, 4)
+    A(v.querySelector('.gb-bar'), [{ opacity: 0 }, { opacity: 1 }], { delay: at, dur: 260 })
+    const fill = v.querySelector('.gb-fill')
     const w = parseFloat(fill?.dataset.w || 0)
-    // the fill slides in from the bar's left edge: clipped there only while it moves, so its glow is whole at rest
-    const clip = row.querySelector('.gb-fill-clip')
-    const fa = A(fill, [{ opacity: 0, transform: `translate3d(${-w - 16}px, 0, 0)` }, { opacity: 1, offset: 0.16 }, { opacity: 1, transform: 'none' }], { delay: at + 40, dur: 760, ease: EASE.fill })
-    if (clip && fa) { clip.style.clipPath = 'inset(-24px -40px -24px 0)'; const off = () => { clip.style.clipPath = '' }; fa.finished.then(off, off) }
-    countJob(row.querySelector('.gb-num'), at + 40, 760, EASE.fill)
-    A(row.querySelector('.gb-lit'), [{ opacity: 0 }, { opacity: 1 }], { delay: at + 560, dur: 360, ease: EASE.out })
-    chartEnd = Math.max(chartEnd, at + 800)
+    const dur = 620 + w * 2.4 // the longer bar takes longer, as a hand pouring it would
+    // slides in from the track's left edge: clipped there only while it moves, so its glow is whole at rest
+    const clip = v.querySelector('.gb-fill-clip')
+    const fa = A(fill, [{ opacity: 0, transform: `translate3d(${-w - 12}px, 0, 0)` }, { opacity: 1, offset: 0.18 }, { opacity: 1, transform: 'none' }], { delay: at + 60, dur, ease: EASE.fill })
+    if (clip && fa) { clip.style.clipPath = 'inset(-16px -24px -16px 0)'; const off = () => { clip.style.clipPath = '' }; fa.finished.then(off, off) }
+    countJob(v.querySelector('.gb-num'), at + 60, dur, EASE.fill)
+    A(v.querySelector('.gb-lit'), [{ opacity: 0 }, { opacity: 1 }], { delay: at + 60 + dur - 200, dur: 360, ease: EASE.out })
+    barEnd = Math.max(barEnd, at + 60 + dur)
   })
-  qa('.gb-tick').forEach((el, i) => A(el, [{ opacity: 0, transform: 'translate3d(0, -4px, 0)' }, { opacity: 1, transform: 'none' }], { delay: chartEnd - 240 + i * 40, dur: 300, ease: EASE.out }))
-  rise(q('.gb-legend-tick'), chartEnd - 160, 300, 4)
-  qa('.gb-tank-col').forEach((col, i) => {
-    const at = tC + i * 100
-    const h = parseFloat(col.dataset.h)
-    A(col.querySelector('.gb-tank'), [{ opacity: 0 }, { opacity: 1 }], { delay: at, dur: 260 })
-    A(col.querySelector('.gb-tank-rise'), [{ opacity: 0, transform: `translate3d(0, ${h + 4}px, 0)` }, { opacity: 1, offset: 0.14 }, { opacity: 1, transform: 'none' }], { delay: at + 40, dur: 820, ease: EASE.fill })
-    countJob(col.querySelector('.gb-num'), at + 40, 820, EASE.fill)
-    A(col.querySelector('.gb-tank-lit'), [{ opacity: 0 }, { opacity: 1 }], { delay: at + 620, dur: 360 })
-    rise(col.querySelector('.gb-tank-label'), at + 120, 300, 4)
-    chartEnd = Math.max(chartEnd, at + 860)
-  })
-  if (q('.gb-donut')) {
-    A(q('.gb-donut-base'), [{ opacity: 0, transform: 'scale(0.96) rotate(-8deg)' }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'none' }], { delay: tC, dur: 620, ease: EASE.reveal, origin: '98px 98px' })
-    qa('.gb-arc').forEach((el, i) => A(el, [{ opacity: 0, transform: 'rotate(-32deg)' }, { opacity: 1, offset: 0.3 }, { opacity: 1, transform: 'none' }], { delay: tC + 100 + i * 80, dur: 760, ease: EASE.fill, origin: '98px 98px' }))
-    rise(q('.gb-donut-centre'), tC + 200, 340, 4)
-    qa('.gb-leg-row').forEach((el, i) => rise(el, tC + 60 + i * 60, 320, 4))
-    chartEnd = tC + 100 + 2 * 80 + 760
+  // 7. the numbers are in: the winner lights up, then what to do about it
+  const tWin = barEnd - 180
+  A(q('.gb-win'), [{ opacity: 0 }, { opacity: 1 }], { delay: tWin, dur: 640, ease: EASE.out })
+  A(q('.gb-pre'), [{ opacity: 1 }, { opacity: 0 }], { delay: tWin, dur: 640, ease: EASE.out })
+  const next = q('.gb-next')
+  rise(next, tWin + 160, 420, 6)
+  A(q('.gb-do'), [{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'none' }], { delay: tWin + 200, dur: 420, ease: EASE.pop, origin: 'left center' })
+  // 8. what people said, one at a time: the face first, then the bubble opening out of its tail corner
+  const quote = (el, at) => {
+    if (!el) return at
+    A(el.querySelector('.gb-face'), [{ opacity: 0, transform: 'scale(0.5)' }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }], { delay: at, dur: 460, ease: EASE.pop, origin: '50% 50%' })
+    A(el.querySelector('.gb-bubble'), [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'none' }], { delay: at + 70, dur: 520, ease: EASE.reveal, origin: '0 100%' })
+    rise(el.querySelector('.gb-qt-group'), at + 150, 320, 4)
+    const qw = [...el.querySelectorAll('.gb-qt-text .gb-w')]
+    qw.forEach((w, i) => rise(w, at + 190 + i * 10, 300, 3))
+    return at + 190 + qw.length * 10 + 300
   }
-  rise(q('.gb-insight'), chartEnd - 300, 420, 8)
-  // 6. the review lands on its tether while the chart is still settling
-  const tR = 700
-  A(q('.gb-avatar'), [{ opacity: 0, transform: 'scale(0.5)' }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }], { delay: tR, dur: 460, ease: EASE.pop, origin: '33px 29px' })
-  A(q('.gb-bubble'), [{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'none' }], { delay: tR + 60, dur: 480, ease: EASE.reveal })
-  rise(q('.gb-rv-group'), tR + 140, 280, 4)
-  const rw = qa('.gb-rv-q .gb-w')
-  rw.forEach((w, i) => rise(w, tR + 180 + i * 6, 280, 3))
-  const end = Math.max(chartEnd, tR + 180 + rw.length * 6 + 280)
+  const qs = qa('.gb-quote')
+  const tQ1 = tBar + 160 // while the bars run (nothing else is writing then)
+  let end = quote(qs[0], tQ1)
+  end = Math.max(end, quote(qs[1], tWin + 520), tWin + 640)
 
   // counters + typing: one loop, from the same clock as the animations
   const t0 = performance.now()
@@ -178,7 +195,7 @@ export function playScene(scene, { seed = 1 } = {}) {
 
   return {
     end,
-    review: tR,
+    quotes: [tQ1, tWin + 520],
     cancel() {
       dead = true
       cancelAnimationFrame(raf)
@@ -205,21 +222,19 @@ function step(s, target, dt, f, z) {
     s.x += s.v * h
   }
 }
-const REACH = 140 // the review stretches towards this and never past it
+const REACH = 140 // a quote stretches towards this and never past it
 const elastic = (d) => d / (1 + Math.abs(d) / REACH)
+const S = () => ({ x: { x: 0, v: 0 }, y: { x: 0, v: 0 } })
 
 export function startTether(stage, { scale = () => 1 } = {}) {
-  const S = () => ({ x: { x: 0, v: 0 }, y: { x: 0, v: 0 } })
-  const layer = { cre: S(), card: S() }
-  const rev = S()
+  const layer = { dash: S(), card: S() }
+  let quotes = [] // [{ el, s, drag }]
   const pointer = { on: false, nx: 0, ny: 0 }
-  const drag = { on: false, id: 0, sx: 0, sy: 0, dx: 0, dy: 0, hist: [] }
-  let raf = 0, last = 0, review = null, anchor = 'creative', els = {}
+  let raf = 0, last = 0, els = {}
 
   const find = () => {
-    els = { cre: stage.querySelector('.gb-layer-cre'), card: stage.querySelector('.gb-layer-card') }
-    review = stage.querySelector('.gb-review')
-    anchor = review?.dataset.anchor === 'card' ? 'card' : 'cre'
+    els = { dash: stage.querySelector('.gb-layer-dash'), card: stage.querySelector('.gb-layer-card') }
+    quotes = [...stage.querySelectorAll('.gb-quote')].map((el) => ({ el, s: S(), drag: { on: false } }))
   }
   const settled = (s) => Math.abs(s.x.x) < 0.05 && Math.abs(s.y.x) < 0.05 && Math.abs(s.x.v) < 0.05 && Math.abs(s.y.v) < 0.05
   const write = (el, s) => { if (el) el.style.transform = settled(s) ? '' : `translate3d(${s.x.x.toFixed(2)}px, ${s.y.x.toFixed(2)}px, 0)` }
@@ -227,23 +242,29 @@ export function startTether(stage, { scale = () => 1 } = {}) {
   const frame = (now) => {
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016)
     last = now
-    // the pointer leans the stage: the creative (nearer) more than the card
+    // the pointer leans the stage: the card (nearer) more than the product behind it
     const tx = pointer.on ? pointer.nx : 0, ty = pointer.on ? pointer.ny : 0
-    step(layer.cre.x, tx * 8, dt, 3.2, 0.8); step(layer.cre.y, ty * 6, dt, 3.2, 0.8)
-    step(layer.card.x, tx * 3, dt, 3.2, 0.8); step(layer.card.y, ty * 2, dt, 3.2, 0.8)
-    write(els.cre, layer.cre); write(els.card, layer.card)
-    // the review: on its anchor, a beat late, plus wherever a finger or the mouse pulls it
-    const a = layer[anchor]
-    if (drag.on) {
-      rev.x.x = a.x.x + elastic(drag.dx); rev.y.x = a.y.x + elastic(drag.dy)
-      rev.x.v = rev.y.v = 0
-    } else {
-      step(rev.x, a.x.x, dt, drag.home ? 2.76 : 2.2, drag.home ? 0.69 : 0.72)
-      step(rev.y, a.y.x, dt, drag.home ? 2.76 : 2.2, drag.home ? 0.69 : 0.72)
+    step(layer.dash.x, tx * 2, dt, 3.2, 0.8); step(layer.dash.y, ty * 1.5, dt, 3.2, 0.8)
+    step(layer.card.x, tx * 6, dt, 3.2, 0.8); step(layer.card.y, ty * 4, dt, 3.2, 0.8)
+    write(els.dash, layer.dash); write(els.card, layer.card)
+    // each quote: on the card, a beat late, plus wherever a finger or the mouse pulls it
+    const a = layer.card
+    let rest = !pointer.on && settled(layer.dash) && settled(a)
+    for (const qd of quotes) {
+      const { s, drag } = qd
+      if (drag.on) {
+        s.x.x = a.x.x + elastic(drag.dx); s.y.x = a.y.x + elastic(drag.dy)
+        s.x.v = s.y.v = 0
+        rest = false
+      } else {
+        step(s.x, a.x.x, dt, drag.home ? 2.76 : 2.2, drag.home ? 0.69 : 0.72)
+        step(s.y, a.y.x, dt, drag.home ? 2.76 : 2.2, drag.home ? 0.69 : 0.72)
+        if (!settled(s)) rest = false
+        else drag.home = false
+      }
+      write(qd.el, s)
     }
-    write(review, rev)
-    const rest = !pointer.on && !drag.on && settled(layer.cre) && settled(layer.card) && settled(rev)
-    if (rest) { raf = 0; drag.home = false; return }
+    if (rest) { raf = 0; return }
     raf = requestAnimationFrame(frame)
   }
   const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame) } }
@@ -257,39 +278,43 @@ export function startTether(stage, { scale = () => 1 } = {}) {
     wake()
   }
   const onLeave = () => { pointer.on = false; wake() }
+  let held = null
   const onDown = (e) => {
-    const el = e.target.closest?.('.gb-review')
+    const el = e.target.closest?.('.gb-quote')
     if (!el || e.button > 0) return
-    find()
-    if (el !== review) return
+    const qd = quotes.find((x) => x.el === el)
+    if (!qd) return
     e.preventDefault()
-    review.setPointerCapture(e.pointerId)
+    el.setPointerCapture(e.pointerId)
     const k = scale()
-    Object.assign(drag, { on: true, id: e.pointerId, sx: e.clientX, sy: e.clientY, dx: (rev.x.x - layer[anchor].x.x), dy: (rev.y.x - layer[anchor].y.x), k, hist: [] })
-    drag.ox = drag.dx; drag.oy = drag.dy
-    review.classList.add('is-held')
+    Object.assign(qd.drag, { on: true, id: e.pointerId, sx: e.clientX, sy: e.clientY, k, hist: [], ox: qd.s.x.x - layer.card.x.x, oy: qd.s.y.x - layer.card.y.x })
+    qd.drag.dx = qd.drag.ox; qd.drag.dy = qd.drag.oy
+    el.classList.add('is-held')
+    held = qd
     wake()
   }
   const onDrag = (e) => {
-    if (!drag.on || e.pointerId !== drag.id) return
-    const raw = (v) => v / drag.k
-    drag.dx = drag.ox + raw(e.clientX - drag.sx); drag.dy = drag.oy + raw(e.clientY - drag.sy)
-    drag.hist.push([performance.now(), elastic(drag.dx), elastic(drag.dy)])
-    if (drag.hist.length > 6) drag.hist.shift()
+    const d = held?.drag
+    if (!d?.on || e.pointerId !== d.id) return
+    d.dx = d.ox + (e.clientX - d.sx) / d.k; d.dy = d.oy + (e.clientY - d.sy) / d.k
+    d.hist.push([performance.now(), elastic(d.dx), elastic(d.dy)])
+    if (d.hist.length > 6) d.hist.shift()
   }
   const onUp = (e) => {
-    if (!drag.on || e.pointerId !== drag.id) return
-    drag.on = false
-    drag.home = true
-    review.classList.remove('is-held')
+    const d = held?.drag
+    if (!d?.on || e.pointerId !== d.id) return
+    d.on = false
+    d.home = true
+    held.el.classList.remove('is-held')
     // a throw carries into the spring; no movement for 60 ms means it was placed, not thrown (animation.md §4)
-    const h = drag.hist, now = performance.now()
+    const h = d.hist, now = performance.now()
     if (h.length > 1 && now - h[h.length - 1][0] < 60) {
       const [t1, x1, y1] = h[0], [t2, x2, y2] = h[h.length - 1]
-      const dt = Math.max(0.008, (t2 - t1) / 1000)
+      const dts = Math.max(0.008, (t2 - t1) / 1000)
       const cap = (v) => Math.max(-1200, Math.min(1200, v))
-      rev.x.v = cap((x2 - x1) / dt); rev.y.v = cap((y2 - y1) / dt)
+      held.s.x.v = cap((x2 - x1) / dts); held.s.y.v = cap((y2 - y1) / dts)
     }
+    held = null
     wake()
   }
 
@@ -302,13 +327,19 @@ export function startTether(stage, { scale = () => 1 } = {}) {
   find()
 
   return {
-    // a new tab is on the stage: forget the old elements; the review starts a little off its anchor and swings in
-    reset(kick) {
-      for (const el of [els.cre, els.card, review]) if (el) el.style.transform = ''
+    // a new stage: forget the old elements. A quote can start a little off the card and swing in (kick, per quote)
+    reset() {
+      for (const el of [els.dash, els.card, ...quotes.map((x) => x.el)]) if (el) el.style.transform = ''
+      held = null
       find()
-      rev.x.x = layer[anchor].x.x + (kick?.[0] || 0); rev.y.x = layer[anchor].y.x + (kick?.[1] || 0)
-      rev.x.v = rev.y.v = 0
-      if (kick) { write(review, rev); wake() }
+    },
+    kick(i, [kx, ky]) {
+      const qd = quotes[i]
+      if (!qd || qd.drag.on) return
+      qd.s.x.x = layer.card.x.x + kx; qd.s.y.x = layer.card.y.x + ky
+      qd.s.x.v = qd.s.y.v = 0
+      write(qd.el, qd.s)
+      wake()
     },
     stop() {
       cancelAnimationFrame(raf)
