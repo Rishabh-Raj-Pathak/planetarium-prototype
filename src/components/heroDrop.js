@@ -84,7 +84,7 @@ export function startHeroDrop(root, { L, drop = null }) {
   const au = planet.closest('.au-root')
   const auEnd = au ? au.getBoundingClientRect().bottom - rootR.top + st0 - V : Infinity
   const M = Math.min(root.scrollHeight - V, auEnd)
-  if (M < V * 0.5) return () => {}
+  if (!Number.isFinite(M) || !(V > 0) || M < V * 0.5) return () => {}
   const k = L.s // stage px -> screen px
   // positions in page px (as if unscrolled). Measured with no drop animation running (the caller cancels first) and
   // the scene's sink taken out, so they are the resting layout.
@@ -121,15 +121,24 @@ export function startHeroDrop(root, { L, drop = null }) {
   const scrub = (el, fn, list = UNI, origin) => {
     if (!el) return
     if (origin) el.style.transformOrigin = origin
-    const kf = list.map((s) => ({ offset: s / M, ...fn(s) }))
-    const a = timeline
-      ? el.animate(kf, { timeline, fill: 'both', easing: 'linear', rangeStart: '0px', rangeEnd: `${M}px` })
-      : el.animate(kf, { duration: 1000, fill: 'both', easing: 'linear' })
+    // offsets kept inside [0, 1]: a sample rounded a hair past the end (1.0000025 at 1280x720) made the browser throw,
+    // and the throw took the whole landing page down
+    const kf = list.map((s) => ({ offset: clamp(s / M), ...fn(s) }))
+    let a
+    try {
+      a = timeline
+        ? el.animate(kf, { timeline, fill: 'both', easing: 'linear', rangeStart: '0px', rangeEnd: `${M}px` })
+        : el.animate(kf, { duration: 1000, fill: 'both', easing: 'linear' })
+    } catch (err) {
+      // one bad track loses its own motion, never the page
+      console.warn('heroDrop: skipped an animation', err)
+      return
+    }
     if (!timeline) a.pause()
     anims.push(a)
   }
   const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => clamp(a + ((b - a) * i) / n, 0, M))
-  const merge = (...lists) => [...new Set(lists.flat().map((v) => Math.round(v * 100) / 100))].sort((a, b) => a - b)
+  const merge = (...lists) => [...new Set(lists.flat().map((v) => clamp(Math.round(v * 100) / 100, 0, M)))].sort((a, b) => a - b)
   const UNI = range(0, M, N)
   // the pod, the box handing over to it and the planet taking it in share one dense set of samples, so their
   // handovers line up to the frame

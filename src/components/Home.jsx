@@ -5,6 +5,7 @@ import Audiences from './Audiences.jsx'
 import GetBack from './GetBack.jsx'
 // "They say one thing" (SayDo.jsx) is off the page since Dec 1: option 5 of "What you get back" replaces the third
 // and fourth sections (the file stays, for now)
+import Trip from './Trip.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -137,7 +138,10 @@ function PageStars({ L, rootRef }) {
       const V = root.clientHeight
       // one sky for the whole page: "What you get back" is see-through too (Nov 27, Rishabh: the stars carry on into it,
       // with the orbit's thread), so it runs to the page's foot
-      const M = Math.max(0, root.scrollHeight - V)
+      let M = Math.max(0, root.scrollHeight - V)
+      // "Four reasons: the trip" has its own sky that pans sideways with its camera: the page's sky ends where it starts
+      const trip = root.querySelector('.tr-root:not(.is-stack)')
+      if (trip) M = Math.min(M, Math.max(0, Math.round(trip.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop)))
       // tall enough to fill the screen at the very bottom of the page, and never past it (no extra scroll)
       const h = Math.round(V + 0.5 * M)
       const next = `${L.w}x${h}x${M}`
@@ -825,6 +829,7 @@ export default function Home({ onSignIn }) {
               <div className="hm-below-in">
                 <Audiences onAsk={onSignIn} />
                 <GetBack onAsk={onSignIn} />
+                <Trip onAsk={onSignIn} />
               </div>
             </div>
           )}
@@ -849,6 +854,7 @@ export default function Home({ onSignIn }) {
       )}
       {phone && <Audiences onAsk={onSignIn} />}
       {phone && <GetBack onAsk={onSignIn} />}
+      {phone && <Trip onAsk={onSignIn} />}
     </div>
   )
 }

@@ -71,7 +71,11 @@ export function startSmoothScroll(root, { still = false } = {}) {
   const go = () => { moving = true; if (!raf) raf = requestAnimationFrame(tick) }
   const push = (d) => { target = clampT(target + d); go() }
   // for other frame loops: the page's position for this frame, stepped first if it hasn't been yet
-  root.__smooth = { at: (now) => { step(now); return root.scrollTop } }
+  root.__smooth = {
+    at: (now) => { step(now); return root.scrollTop },
+    // glide to a place on the page at the same calm pace (the trip's progress nav)
+    to: (y) => { target = clampT(y); go() },
+  }
 
   const onWheel = (e) => {
     if (e.ctrlKey || e.defaultPrevented) return // pinch-zoom on a trackpad
