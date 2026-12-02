@@ -6,9 +6,11 @@
                      replay). It reads as zooming into the answer: the product's Data tab comes up sharp, then goes soft
                      and dim as the Overview card lifts out in front of it (a focus pull, done as a cross-fade between a
                      sharp and a soft bake, §6.2, never an animated blur). On the card the question types into the Asked
-                     chip, the call writes itself in, the two versions are dealt, their bars fill while the numbers
-                     count on the same curve, and the winner lights up once the numbers are in. What people said lands
-                     beside it, one person at a time. All Web Animations + one short rAF loop for counting and typing.
+                     chip, the call writes itself in, the proof is dealt (versions, price rows, the post and its rates,
+                     or the page), bars fill while their numbers count on the same curve (on the page, the shipping
+                     line is marked and pinned instead), and the winner lights up once the numbers are in. What people
+                     said lands beside it, one person at a time. All Web Animations + one short rAF loop for counting
+                     and typing. The card's parts carry data-deal / data-bar / data-rise / data-after hooks.
 
    startTether(stage) the quotes hang off the card. The stage leans a few px with the pointer (the card, nearer, more
                      than the product behind it) and each quote follows the card on a spring, so it trails and settles
@@ -123,24 +125,28 @@ export function playScene(scene, { seed = 1 } = {}) {
   const tHead = typedEnd - 60
   const words = qa('.gb-head .gb-w')
   words.forEach((w, i) => rise(w, tHead + i * 24, 380, 6))
-  // 5. the two versions are dealt, the winner first
+  // 5. the proof is dealt in reading order (the two versions, the price rows, the post and its rates, the page)
   const tVer = tHead + 120
-  qa('.gb-ver').forEach((v, i) => {
+  const dealt = new Map()
+  qa('[data-deal]').forEach((v, i) => {
     const at = tVer + i * 90
+    dealt.set(v, at)
     rise(v, at, 560, 12, EASE.reveal)
-    rise(v.querySelector('.gb-meta'), at + 120, 380, 4)
+    rise(v.querySelector('[data-deal-sub]'), at + 120, 380, 4)
   })
-  // 6. the bars fill and the numbers count on the same curve; the lit dots come on once each fill has landed
-  const tBar = tVer + 240
+  // 6. the bars fill and the numbers count on the same curve; the lit dots come on once each fill has landed. Each
+  //    bar starts 240 ms after its own row was dealt.
+  const bars = qa('[data-bar]')
+  const tBar = bars.length ? (dealt.get(bars[0]) ?? tVer) + 240 : tVer + 240
   let barEnd = tBar
   const countJob = (el, at, dur, ease) => {
     if (!el) return
     const end = parseFloat(el.dataset.n), f = bezier(ease)
     jobs.push({ at, dur, run: (ms) => { el.textContent = `${Math.round(end * f(ms / dur))}%` }, end: () => { el.textContent = `${end}%` } })
   }
-  qa('.gb-ver').forEach((v, i) => {
-    const at = tBar + i * 90
-    rise(v.querySelector('.gb-share-row'), at, 340, 4)
+  bars.forEach((v, i) => {
+    const at = (dealt.get(v) ?? tVer + i * 90) + 240
+    v.querySelectorAll('[data-rise]').forEach((el) => rise(el, at, 340, 4))
     A(v.querySelector('.gb-bar'), [{ opacity: 0 }, { opacity: 1 }], { delay: at, dur: 260 })
     const fill = v.querySelector('.gb-fill')
     const w = parseFloat(fill?.dataset.w || 0)
@@ -153,10 +159,22 @@ export function playScene(scene, { seed = 1 } = {}) {
     A(v.querySelector('.gb-lit'), [{ opacity: 0 }, { opacity: 1 }], { delay: at + 60 + dur - 200, dur: 360, ease: EASE.out })
     barEnd = Math.max(barEnd, at + 60 + dur)
   })
-  // 7. the numbers are in: the winner lights up, then what to do about it
+  // 6b. the website has no bars: once the page has landed its shipping line is marked, a pin drops on it, and how
+  //     many left there opens out of the pin
+  const mark = q('[data-mark]')
+  if (mark) {
+    const tM = (dealt.get(q('.gb-site')) ?? tVer) + 420
+    A(mark, [{ opacity: 0 }, { opacity: 1 }], { delay: tM, dur: 420, ease: EASE.out })
+    A(q('[data-pin]'), [{ opacity: 0, transform: 'scale(0.4)' }, { opacity: 1, offset: 0.4 }, { opacity: 1, transform: 'none' }], { delay: tM + 160, dur: 460, ease: EASE.pop, origin: '50% 50%' })
+    // the callout (273, 144) grows from the pin's dot (340, 123): 67px in, 21px above its own top
+    A(q('[data-callout]'), [{ opacity: 0, transform: 'scale(0.86)' }, { opacity: 1, offset: 0.45 }, { opacity: 1, transform: 'none' }], { delay: tM + 320, dur: 520, ease: EASE.reveal, origin: '67px -21px' })
+    barEnd = Math.max(barEnd, tM + 840)
+  }
+  // 7. the numbers are in: the winner lights up and the footnote comes in, then what to do about it
   const tWin = barEnd - 180
   A(q('.gb-win'), [{ opacity: 0 }, { opacity: 1 }], { delay: tWin, dur: 640, ease: EASE.out })
   A(q('.gb-pre'), [{ opacity: 1 }, { opacity: 0 }], { delay: tWin, dur: 640, ease: EASE.out })
+  qa('[data-after]').forEach((el) => rise(el, tWin, 380, 4))
   const next = q('.gb-next')
   rise(next, tWin + 160, 420, 6)
   A(q('.gb-do'), [{ opacity: 0, transform: 'scale(0.92)' }, { opacity: 1, offset: 0.5 }, { opacity: 1, transform: 'none' }], { delay: tWin + 200, dur: 420, ease: EASE.pop, origin: 'left center' })

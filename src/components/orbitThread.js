@@ -105,7 +105,7 @@ export function startOrbitThread(root, { L } = {}) {
   const Hb = hd ? hd.getBoundingClientRect().bottom - rootR.top + st : R0 - 100 // the header's foot
   const nodes = [...gb.querySelectorAll('.gb-node')]
   const passes = [...gb.querySelectorAll('.lit-pass')] // the heading and the subhead light as the head goes by
-  // the light comes to rest on the open step (option 5 opens on "Two offers", the one step with its stage drawn)
+  // the light comes to rest on the open step (option 5 opens on the first, "A price")
   const open = gb.querySelector('.gb-tab.is-on .gb-node') || nodes[0]
   const node0 = open ? open.getBoundingClientRect().top + open.offsetHeight / 2 - rootR.top + st : Gt + 240
 

@@ -1,18 +1,22 @@
 import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './getback.css'
 import { AskCta } from './AudiencesRoom.jsx'
-import { TABS, FIRST, SKY, ASSET } from './getbackData.js'
+import { TABS, FIRST, SKY, ASSET, FILES } from './getbackData.js'
 import { playScene, exitScene, startTether, still, EASE } from './getbackMotion.js'
 
-/* "What you get back", the landing page's third section, option 5 (Figma website file, frame 486:1575, Dec 1).
+/* "What you get back", the landing page's third section, option 5 (Figma website file, frame 486:1575, and the four
+   tab states in 571:64, Dec 1).
    Left: four steps on a rail, the open one with a line on what it does. The orbit's thread carries on into the rail
    (orbitThread.js) and its light comes to rest on the open step. Right: the study as it looks in the product: the Data
    tab behind, soft and faded, the Overview card lifted in front of it, and what two people said pinned to the card.
+   Each step's card shows its proof its own way: a price ladder, two offers, an ad in a feed, a product page.
    Motion (getbackMotion.js): the stage plays its entrance the first time it is well up the screen, on a step change,
-   and again when the open step is clicked. Steps move on by themselves (one turn of DUR ms each) once more than one
-   step has its stage; until then the light rests on the open step. The quotes hang on a tether and can be pulled. */
+   and again when the open step is clicked. Steps move on by themselves, one turn of DUR ms each (the entrance, then
+   time to read it); the light runs down the rail to the next step, its lit stretch reaching back to the rail's top.
+   The quotes hang on a tether and can be pulled. */
 
-const DUR = 5200 // one step's turn, once there is more than one to step through
+const DUR = 7000 // one step's turn: its entrance (~3.8 s) and about 3 s to read the card
+const RUN = 400 // the lit stretch behind the light, drawn this long and scaled to reach from the rail's top
 const cx = (...c) => c.filter(Boolean).join(' ')
 const ease = (b) => `cubic-bezier(${b.join(', ')})`
 const READY = TABS.map((t, i) => (t.stage ? i : -1)).filter((i) => i >= 0)
@@ -60,10 +64,29 @@ function Ad({ ad }) {
   )
 }
 
-function Version({ v }) {
-  const b = v.bar
+/* A share bar (496:65, 572:208, 573:228): the track, its faint empty dots, the fill, bright dots over it. Grey fills
+   (the prices that aren't the answer) have no glow. */
+function Bar({ b, w, empty }) {
+  const e = b.empty || [empty, 4, w - 8]
+  const inset = 'inset 0 -2px 4px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.32)'
   return (
-    <div className={cx('gb-ver', v.win && 'is-win')}>
+    <div className="gb-bar" style={{ width: w }}>
+      <img className="gb-dots" alt="" src={ASSET(e[0])} style={{ left: e[1], width: e[2] }} />
+      <span className="gb-fill-clip">
+        <span className="gb-fill" data-w={b.w} style={{ width: b.w, background: b.fill, boxShadow: b.glow ? `0 0 10px rgba(${b.glow},0.2), ${inset}` : inset }} />
+      </span>
+      <img className="gb-dots gb-lit" alt="" src={ASSET(b.lit[0])} style={{ left: 4, width: b.lit[1] }} />
+    </div>
+  )
+}
+
+// The motion reads these hooks (getbackMotion.js): data-deal (dealt in reading order), data-deal-sub (settles just
+// after its parent), data-bar (holds a bar that fills while its number counts), data-rise (comes in as its bar starts),
+// data-after (comes in once the numbers are in), .gb-pre / .gb-win (the winner lights up once the numbers are in).
+
+function Version({ v }) {
+  return (
+    <div className={cx('gb-ver', v.win && 'is-win')} data-deal data-bar>
       {v.win && <><span className="gb-pre" aria-hidden /><span className="gb-win" aria-hidden /></>}
       {v.stars && (
         <span className="gb-ver-sky" aria-hidden>
@@ -71,25 +94,108 @@ function Version({ v }) {
         </span>
       )}
       <Ad ad={v.ad} />
-      <div className="gb-meta">
+      <div className="gb-meta" data-deal-sub>
         <span className="gb-meta-k">{v.name}</span>
         <span className="gb-meta-v">{v.what}</span>
       </div>
       <div className="gb-share">
-        <div className="gb-share-row"><span className="gb-num" data-n={v.v}>{v.v}%</span><span className="gb-share-k">{v.label}</span></div>
-        <div className="gb-bar">
-          <img className="gb-dots" alt="" src={ASSET(b.empty[0])} style={{ left: b.empty[1], width: b.empty[2] }} />
-          <span className="gb-fill-clip">
-            <span className="gb-fill" data-w={b.w} style={{ width: b.w, background: b.fill, boxShadow: `0 0 10px rgba(${b.glow},0.2), inset 0 -2px 4px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.32)` }} />
-          </span>
-          <img className="gb-dots gb-lit" alt="" src={ASSET(b.lit[0])} style={{ left: 4, width: b.lit[1] }} />
-        </div>
+        <div className="gb-share-row" data-rise><span className="gb-num" data-n={v.v}>{v.v}%</span><span className="gb-share-k">{v.label}</span></div>
+        <Bar b={v.bar} w={161} />
       </div>
     </div>
   )
 }
 
+// Two offers (495:66): the two versions side by side
+function Versions({ p }) {
+  return <div className="gb-vers">{p.versions.map((v) => <Version key={v.id} v={v} />)}</div>
+}
+
+// A price (572:204): one row per price, the sweet spot lit, your own price in pink
+function Ladder({ p }) {
+  return (
+    <div className="gb-ladder">
+      {p.rows.map((r) => (
+        <div key={r.price} className={cx('gb-rung', r.win && 'is-win', (r.win || r.bright) && 'is-bright')} data-deal data-bar>
+          {r.win && <><span className="gb-pre" aria-hidden /><span className="gb-win" aria-hidden /></>}
+          <div className="gb-rung-price">
+            <span className="gb-rung-p">{r.price}</span>
+            {r.sub && <span className="gb-rung-sub">{r.sub}</span>}
+          </div>
+          <Bar b={r.bar} w={212} empty={p.empty} />
+          <div className="gb-rung-share" data-rise><span className="gb-num" data-n={r.v}>{r.v}%</span></div>
+        </div>
+      ))}
+      <p className="gb-ladder-note" data-after>{p.note}</p>
+    </div>
+  )
+}
+
+// Two ads (573:204): the winning ad as it ran in the feed, and how many stopped on each
+function Feed({ p }) {
+  const s = p.post
+  return (
+    <div className="gb-feed">
+      <div className="gb-post is-win" data-deal>
+        <span className="gb-pre" aria-hidden /><span className="gb-win" aria-hidden />
+        <div className="gb-post-head">
+          <img className="gb-post-brand" alt="" src={ASSET('ads-brand.webp')} width="18" height="18" draggable="false" />
+          <span className="gb-post-names"><span className="gb-post-name">{s.brand}</span><span className="gb-post-meta">{s.meta}</span></span>
+        </div>
+        <div className="gb-post-media">
+          <img alt="" src={ASSET('ads-video.webp')} width="156" height="196" draggable="false" />
+          <span className="gb-post-scrim" />
+          <span className="gb-post-len">{s.length}</span>
+          <span className="gb-post-cap">{s.caption}</span>
+        </div>
+      </div>
+      <div className="gb-rates">
+        <p className="gb-rates-k" data-deal>{p.label}</p>
+        {p.rates.map((r) => (
+          <div key={r.name} className={cx('gb-rate', r.win && 'is-win')} data-deal data-bar>
+            <div className="gb-rate-top">
+              <img className="gb-rate-thumb" alt="" src={ASSET(r.thumb)} width="28" height="35" draggable="false" />
+              <span className="gb-rate-name"><span className="gb-rate-k">{r.name}</span><span className="gb-rate-v">{r.what}</span></span>
+              <span className="gb-num" data-n={r.v} data-rise>{r.v}%</span>
+            </div>
+            <Bar b={r.bar} w={210} empty={p.empty} />
+          </div>
+        ))}
+        <p className="gb-rates-note" data-after>{p.note}</p>
+      </div>
+    </div>
+  )
+}
+
+// A website (574:204): the product page in a browser, the shipping line marked and pinned where people left
+function Site({ p }) {
+  return (
+    <div className="gb-site" data-deal>
+      <div className="gb-site-bar">
+        <img alt="" src={ASSET('site-dots.svg')} width="31" height="7" />
+        <span className="gb-site-url">{p.url}</span>
+      </div>
+      <div className="gb-site-page">
+        <span className="gb-site-logo">washed.</span>
+        <span className="gb-site-nav">{'Shop     Bundles     Journal'}</span>
+        <img className="gb-site-img" alt="" src={ASSET('site-product.webp')} width="150" height="146" draggable="false" />
+        <span className="gb-site-name">{p.name}</span>
+        <span className="gb-site-line">{p.line}</span>
+        <span className="gb-site-price">{p.price}</span>
+        <span className="gb-site-ship"><span className="gb-site-mark" data-mark aria-hidden /><span className="gb-site-ship-t">{p.ship}</span></span>
+        <span className="gb-site-cta">{p.cta}</span>
+        {/* the pin's 12px dot sits in a 48px bake that holds its glow (574:223) */}
+        <img className="gb-site-pin" data-pin alt="" src={ASSET('site-pin.webp')} width="48" height="48" draggable="false" />
+        <span className="gb-site-left" data-callout><b>{p.left[0]}</b><span>{p.left[1]}</span></span>
+      </div>
+    </div>
+  )
+}
+
+const PROOF = { ladder: Ladder, versions: Versions, feed: Feed, site: Site }
+
 function Card({ c }) {
+  const Proof = PROOF[c.proof.kind]
   return (
     <div className="gb-card" style={{ left: c.x, top: c.y, width: c.w }}>
       <div className="gb-card-body">
@@ -101,7 +207,7 @@ function Card({ c }) {
           </span>
         </div>
         <p className="gb-head"><Words text={c.headline} /></p>
-        <div className="gb-vers">{c.versions.map((v) => <Version key={v.id} v={v} />)}</div>
+        <Proof p={c.proof} />
       </div>
       <div className="gb-next">
         <span className="gb-do"><img alt="" src={ASSET('bulb.svg')} width="12" height="12" />Do this first</span>
@@ -130,8 +236,8 @@ function Scene({ st, sceneRef }) {
       {st.dash && (
         <div className="gb-layer gb-layer-dash" aria-hidden>
           <div className="gb-dash">
-            <img className="gb-dash-sharp" alt="" src={ASSET('dash-sharp.webp')} width="712" height="580" draggable="false" />
-            <img className="gb-dash-soft" alt="" src={ASSET('dash-soft.webp')} width="712" height="580" draggable="false" />
+            <img className="gb-dash-sharp" alt="" src={ASSET(`${st.dash}-sharp.webp`)} width="712" height="580" draggable="false" />
+            <img className="gb-dash-soft" alt="" src={ASSET(`${st.dash}-soft.webp`)} width="712" height="580" draggable="false" />
           </div>
         </div>
       )}
@@ -151,11 +257,12 @@ export default function GetBack({ onAsk }) {
   const [seen, setSeen] = useState(false)
   const [fit, setFit] = useState({ s: 1, stack: false })
   const rootRef = useRef(null), stageRef = useRef(null), bodyRef = useRef(null), sceneRef = useRef(null)
-  const railRef = useRef(null), headRef = useRef(null)
+  const railRef = useRef(null), headRef = useRef(null), runRef = useRef(null)
   const rects = useRef(null)
   const tether = useRef(null)
   const live = useRef({ inView: false, hover: false, hidden: false, threaded: true })
-  const turnAnim = useRef(null)
+  const turnAnim = useRef(null) // the light's run to the next step: [the head, its lit stretch]
+  const steps = () => [...(railRef.current?.querySelectorAll(':scope > .gb-tab') || [])] // (the rail's first child is its line)
   const playing = useRef(0) // when the stage's entrance ends (performance.now() ms)
   const swapping = useRef(0)
   const reduced = useRef(still())
@@ -168,12 +275,14 @@ export default function GetBack({ onAsk }) {
   // Turns (once several steps have their stage) run only while the section is on screen, the orbit's light has
   // arrived, nobody is pointing at the rail or the stage, and the tab is visible.
   function syncTurn() {
-    const a = turnAnim.current
-    if (!a) return
+    const as = turnAnim.current
+    if (!as) return
     const L = live.current
     const run = L.inView && L.threaded && !L.hover && !L.hidden
-    if (run && a.playState === 'paused') a.play()
-    else if (!run && a.playState === 'running') a.pause()
+    for (const a of as) {
+      if (run && a.playState === 'paused') a.play()
+      else if (!run && a.playState === 'running') a.pause()
+    }
   }
   // the orbit's light comes down the thread to the open step (orbitThread.js clears .is-awaiting when it arrives);
   // until then the step waits, dim. Phones and reduced motion have no thread, so it is never awaited there.
@@ -194,9 +303,8 @@ export default function GetBack({ onAsk }) {
 
   // decode the stage's pictures at idle, so the entrance never waits on an image decode
   useEffect(() => {
-    const files = ['dash-sharp.webp', 'dash-soft.webp', 'ad-photo.webp', 'face-humor.png', 'face-mom.png', 'chat.svg', 'bulb.svg', 'b-empty.svg', 'b-lit.svg', 'a-empty.svg', 'a-lit.svg']
     const keep = []
-    const go = () => files.forEach((f) => { const im = new Image(); im.src = ASSET(f); keep.push(im); im.decode?.().catch(() => {}) })
+    const go = () => FILES.forEach((f) => { const im = new Image(); im.src = ASSET(f); keep.push(im); im.decode?.().catch(() => {}) })
     const id = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200)
     return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id))
   }, [])
@@ -288,24 +396,38 @@ export default function GetBack({ onAsk }) {
     return () => { ks.forEach(clearTimeout); p.cancel(); playing.current = 0 }
   }, [shown, seen, play])
 
+  // the lit stretch behind the light reaches from the rail's top down to the open step's node (Figma 571:64: none on
+  // A price, 116 on Two offers, 228 on Two ads, 340 on A website). Drawn RUN px long, scaled from its foot.
+  const runLen = useRef(0)
+  useLayoutEffect(() => {
+    const el = steps()[tab], tl = railRef.current?.querySelector('.gb-tl'), run = runRef.current
+    if (!el || !tl || !run) return
+    runLen.current = Math.max(0, el.offsetTop + 8 - tl.offsetTop) // the node sits 8px down the step (.gb-node)
+    run.style.transform = `scaleY(${runLen.current / RUN})`
+  }, [tab, fit])
+
   // the open step's turn (only once several steps have a stage): the light runs down the rail from this step to the
-  // next one's, linear (progress, animation.md §2.1), moved by px on the compositor; the next step opens as it lands
+  // next one's, linear (progress, animation.md §2.1), moved by px on the compositor, its lit stretch growing with it;
+  // the next step opens as it lands. From the last step it fades where it is and the first step opens.
   useEffect(() => {
-    const head = headRef.current
-    if (!head || !seen || reduced.current || READY.length < 2) return
-    const els = railRef.current?.children
+    const head = headRef.current, run = runRef.current
+    if (!head || !run || !seen || reduced.current || READY.length < 2) return
+    const els = steps()
     const nx = nextReady(tab)
-    const dy = nx > tab && els ? els[nx].offsetTop - els[tab].offsetTop : 0
+    const dy = nx > tab && els[nx] && els[tab] ? els[nx].offsetTop - els[tab].offsetTop : 0
+    const opt = { duration: DUR, easing: 'linear', fill: 'forwards' }
     const b = head.animate([
       { transform: 'translate3d(0, 0, 0)', opacity: 1 },
       { opacity: 1, offset: 0.96 },
       { transform: `translate3d(0, ${dy}px, 0)`, opacity: dy ? 1 : 0 },
-    ], { duration: DUR, easing: 'linear', fill: 'forwards' })
-    turnAnim.current = b
+    ], opt)
+    const L = runLen.current
+    const r = run.animate([{ transform: `scaleY(${L / RUN})` }, { transform: `scaleY(${(L + dy) / RUN})` }], opt)
+    turnAnim.current = [b, r]
     syncTurn()
     let alive = true
     b.finished.then(() => { if (alive && live.current.threaded) select(nx) }, () => {})
-    return () => { alive = false; b.cancel(); turnAnim.current = null }
+    return () => { alive = false; b.cancel(); r.cancel(); turnAnim.current = null }
   }, [tab, seen, select, turn])
 
   const onKey = (e) => {
@@ -315,7 +437,7 @@ export default function GetBack({ onAsk }) {
     const n = READY[(READY.indexOf(tab) + d + READY.length) % READY.length]
     picked.current = true
     select(n)
-    railRef.current?.children[n]?.focus()
+    steps()[n]?.focus()
   }
   const hover = (on) => (e) => { if (e.pointerType !== 'touch') { live.current.hover = on; syncTurn() } }
   const st = TABS[shown].stage
@@ -351,7 +473,7 @@ export default function GetBack({ onAsk }) {
                   <span className="gb-node" aria-hidden />
                   {i === tab && (
                     <span className="gb-trail" aria-hidden>
-                      <span ref={headRef} className="gb-trail-head"><i className="gb-trail-run" /></span>
+                      <span ref={headRef} className="gb-trail-head"><i ref={runRef} className="gb-trail-run" /></span>
                     </span>
                   )}
                   <span className="gb-type">{t.type}</span>
