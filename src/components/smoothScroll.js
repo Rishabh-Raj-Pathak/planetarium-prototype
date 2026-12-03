@@ -36,11 +36,28 @@ const LINE = 16 // px per "line" for wheels that report lines
 const grid = () => 2 / (window.devicePixelRatio || 1)
 
 const editable = (el) => !!el && (el.isContentEditable || /^(input|textarea|select)$/i.test(el.tagName))
+// a focused control keeps its own keys: Space presses a button or a link, arrows move a slider, a radio or a tab
+const PRESS_ROLES = /^(button|link|checkbox|radio|switch|tab|option|menuitem\w*)$/
+const NAV_ROLES = /^(slider|spinbutton|radio|tab|option|listbox|combobox|menuitem\w*|tree\w*|grid)$/
+const owns = (el, key) => {
+  if (!el?.getAttribute) return false
+  const role = el.getAttribute('role') || ''
+  if (key === ' ') return /^(button|a|summary)$/i.test(el.tagName) || PRESS_ROLES.test(role)
+  return NAV_ROLES.test(role)
+}
 
 export function startSmoothScroll(root, { still = false } = {}) {
   if (still || !root) return () => {}
   let target = root.scrollTop, aim = target, pos = target, vel = 0
   let raf = 0, last = 0, wrote = pos, stepped = -1, moving = false
+  // the page's position as last written or scrolled. Reading scrollTop makes the browser bring style and layout up
+  // to date on the spot, and five frame loops ask for it every frame (Dec 3: a forced style pass per frame on the
+  // hero, at rest). The scroll event runs before those loops in every frame, so this is always current for them.
+  let cur = pos
+  // The scroll event that follows our own write needs no read either (we know where we put it). Reading there forced
+  // a second style pass every frame of a glide, on top of the frame's own (Dec 3: ~3 ms a frame through the drop).
+  let mine = false
+  const y = () => { if (!mine) cur = root.scrollTop; return cur }
   const max = () => Math.max(0, root.scrollHeight - root.clientHeight)
   const clampT = (v) => Math.min(max(), Math.max(0, v))
 
@@ -61,7 +78,9 @@ export function startSmoothScroll(root, { still = false } = {}) {
     if (aim === target && Math.abs(target - pos) < q && Math.abs(vel) < 12) { pos = target; vel = 0; moving = false; last = 0 }
     // on the grid (the very end of the page may sit off it: it is written as it is)
     const at = target >= max() - 0.5 && Math.abs(target - pos) < q ? target : Math.round(pos / q) * q
-    if (Math.abs(at - wrote) > 0.01) { root.scrollTop = at; wrote = root.scrollTop }
+    // (read straight back: the write has just brought layout up to date, and a write that lands where the page already
+    // is sends no scroll event, so it mustn't leave `mine` set for someone else's)
+    if (Math.abs(at - wrote) > 0.01) { const was = wrote; root.scrollTop = at; cur = wrote = root.scrollTop; if (wrote !== was) mine = true }
   }
   const tick = (now) => {
     raf = 0
@@ -72,7 +91,9 @@ export function startSmoothScroll(root, { still = false } = {}) {
   const push = (d) => { target = clampT(target + d); go() }
   // for other frame loops: the page's position for this frame, stepped first if it hasn't been yet
   root.__smooth = {
-    at: (now) => { step(now); return root.scrollTop },
+    at: (now) => { step(now); return cur },
+    // for scroll handlers: the page's position now, read from the page only when someone else moved it
+    y,
     // glide to a place on the page at the same calm pace (the trip's progress nav)
     to: (y) => { target = clampT(y); go() },
   }
@@ -87,7 +108,7 @@ export function startSmoothScroll(root, { still = false } = {}) {
     push(dy)
   }
   const onKey = (e) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || editable(e.target)) return
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || editable(e.target) || owns(e.target, e.key)) return
     const V = root.clientHeight
     const d = { ArrowDown: 80, ArrowUp: -80, PageDown: 0.85 * V, PageUp: -0.85 * V, ' ': (e.shiftKey ? -0.85 : 0.85) * V }[e.key]
     if (e.key === 'Home') { e.preventDefault(); target = 0; go(); return }
@@ -97,14 +118,22 @@ export function startSmoothScroll(root, { still = false } = {}) {
     push(d)
   }
   // anything else that moves the page (a scrollbar, find in page, a focus): it becomes the new resting place
-  const adopt = () => { cancelAnimationFrame(raf); raf = 0; moving = false; last = 0; target = aim = pos = wrote = root.scrollTop; vel = 0 }
-  const onScroll = () => { if (Math.abs(root.scrollTop - wrote) > 2) adopt() }
+  const adopt = () => { cancelAnimationFrame(raf); raf = 0; moving = false; last = 0; mine = false; target = aim = pos = wrote = cur = root.scrollTop; vel = 0 }
+  const onScroll = () => {
+    const ours = mine
+    mine = false
+    if (!ours && Math.abs(y() - wrote) > 2) adopt()
+  }
+  // the scrollbar (its pointer lands on the scroller itself) takes over at once, even mid-glide
+  const onDown = (e) => { if (e.target === root) adopt() }
 
   root.addEventListener('wheel', onWheel, { passive: false })
   window.addEventListener('keydown', onKey)
   root.addEventListener('scroll', onScroll, { passive: true })
   root.addEventListener('touchstart', adopt, { passive: true }) // a finger takes over at once
+  root.addEventListener('pointerdown', onDown, { passive: true })
   return () => {
+    root.removeEventListener('pointerdown', onDown)
     cancelAnimationFrame(raf)
     if (root.__smooth) delete root.__smooth
     root.removeEventListener('wheel', onWheel)

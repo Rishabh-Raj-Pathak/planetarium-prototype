@@ -20,7 +20,10 @@ const LIGHTS = [
   ['178,45,255', 320, 44, 0.26, 37, 1, 0.5],
 ]
 const ARC_STEPS = 16
-const BEAD_GAP = 14 // px between beads; under a bead's radius so the chain reads as one streak
+// px between beads; well under a bead's half-length (65-80px) so the chain reads as one streak. Dec 3: was 14 (about
+// 90 beads, each its own layer: a third of the page's layers, re-committed every frame of the drop); at 26 the beads
+// still overlap 5 deep and the streak looks the same, with half the layers
+const BEAD_GAP = 26
 
 // the border line as [x, y, distance] points, clockwise from the bottom centre: sides as end points, arcs sampled
 function outline(w, h, r) {
@@ -92,8 +95,14 @@ export function startAura(host, rim, { still = false } = {}) {
     }
   }
   requestAnimationFrame(() => { host.classList.add('is-on'); rim?.classList.add('is-on') }) // one frame unlit, then fade in
-  let gone = false
+  let gone = false, off = false
   return {
+    // off screen: the lights hold where they are (90 animations ticking for nobody cost a style pass every frame)
+    pause: (v) => {
+      if (still || gone || off === !!v) return
+      off = !!v
+      anims.forEach(([an]) => (off ? an.pause() : an.play()))
+    },
     stop: () => {
       if (gone) return
       gone = true

@@ -218,10 +218,12 @@ export default function AudiencesOrbit({ onAsk }) {
     let shown = null
     const OPEN_TAU = 0.22, OPEN_RATE = 1.4 // s, and at most this much of the opening per second
     const readOpen = () => {
+      // far from view nothing here is drawn: skip the scroll read and the frame (the observer reads it again on the way back)
+      if (shown !== null && !inView.current) return
       const d = scroller.dataset
       if (d.dropOpenStart) {
         const a = +d.dropOpenStart, b = +d.dropOpenEnd
-        open = Math.min(1, Math.max(0, (scroller.scrollTop - a) / (b - a)))
+        open = Math.min(1, Math.max(0, ((scroller.__smooth ? scroller.__smooth.y() : scroller.scrollTop) - a) / (b - a)))
       } else {
         const r = el.getBoundingClientRect(), vh = window.innerHeight
         open = Math.min(1, Math.max(0, (vh * 0.94 - r.top) / (vh * 0.58)))
@@ -231,10 +233,12 @@ export default function AudiencesOrbit({ onAsk }) {
     }
     if (scroller) { scroller.addEventListener('scroll', readOpen, { passive: true }); readOpen() }
     else shown = open
-    const io = new IntersectionObserver(([e]) => {
-      inView.current = e.isIntersecting
-      if (e.isIntersecting && !raf && !reduced) { last = performance.now(); raf = requestAnimationFrame(frame) }
-    }, { threshold: 0 })
+    const io = new IntersectionObserver((es) => {
+      inView.current = es[es.length - 1].isIntersecting
+      if (!inView.current) return
+      if (scroller) readOpen()
+      else if (!raf && !reduced) { last = performance.now(); raf = requestAnimationFrame(frame) }
+    }, { rootMargin: '25% 0px 25% 0px', threshold: 0 })
     io.observe(el)
 
     const place = () => {

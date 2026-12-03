@@ -1,0 +1,126 @@
+/* "A crowd, never a person" (Crowd.jsx). Values are Figma frame 674:177's (Dec 3), on a 1280x900 stage (the frame's
+   x minus 80). Motion: crowdMotion.js, transform + opacity only; the crowd itself is a WebGL canvas. */
+
+.cw-root { position: relative; z-index: 3; height: var(--cw-v, 100vh); background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif; }
+.cw-root p, .cw-root h2, .cw-root ul { margin: 0; padding: 0; }
+.cw-root.is-drag { user-select: none; -webkit-user-select: none; }
+
+/* the frame's star field 674:178, drifting at 0.15x the scroll: a screen-tall tile layer the motion slides down */
+.cw-sky { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cw-stars { position: absolute; left: 0; top: 0; width: 100%; height: var(--cw-v, 100vh); background: url('/home/trip/stars.png') repeat; will-change: transform; }
+.cw-root.is-still .cw-stars { will-change: auto; }
+
+.cw-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 900px; transform-origin: 0 0; pointer-events: none; }
+
+/* ---- the crowd 674:320 */
+.cw-crowd { position: absolute; left: 120px; top: 160px; width: 1040px; height: 700px; }
+.cw-crowd > * { position: absolute; }
+/* the sphere's wide soft light (a 1x bake, smooth) and the limb light along its top, both centred on the sphere */
+.cw-haze { left: 200px; top: 20px; width: 640px; height: 640px; max-width: none; will-change: transform, opacity; }
+.cw-rim { left: 280px; top: 100px; width: 480px; height: 480px; max-width: none; will-change: transform, opacity; }
+/* the ring's faint orbit (crowd_100: a thin aqua line under the 100) */
+.cw-orbit { left: 424px; top: 244px; width: 192px; height: 192px; box-sizing: border-box; border-radius: 50%; border: 1px solid rgba(79,209,255,0.14);
+  box-shadow: 0 0 8px rgba(79,209,255,0.1), inset 0 0 8px rgba(79,209,255,0.06); opacity: 0; will-change: opacity; }
+.cw-dots { left: 0; top: 0; width: 1040px; height: 700px; }
+/* reduced motion: the three baked states; added light, so the crossfade never dips */
+.cw-stills { inset: 0; isolation: isolate; }
+.cw-still { position: absolute; left: 0; top: 0; width: 1040px; height: 700px; max-width: none; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity 240ms var(--ease-ui); }
+.cw-still.is-on { opacity: 1; }
+
+/* ---- the copy 674:321 */
+.cw-copy { position: absolute; left: 340px; top: 96px; width: 600px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.cw-h { font-size: 48px; line-height: 56px; font-weight: 400; letter-spacing: -1.92px; color: #fff; white-space: nowrap; }
+.cw-sub { font-size: 18px; line-height: 28px; color: #9e9e9e; }
+
+/* ---- the readout 674:324, centred on the sphere */
+.cw-readout { position: absolute; left: 560px; top: 471px; width: 160px; height: 58px; contain: strict; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; pointer-events: none; }
+.cw-count { font-size: 32px; line-height: 40px; letter-spacing: -0.64px; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cw-unit { position: relative; display: block; width: 160px; height: 16px; font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; }
+.cw-unit > span { position: absolute; left: 0; top: 0; width: 160px; transition: opacity 160ms var(--ease-ui); }
+.cw-unit-floor, .cw-readout.is-floor .cw-unit-view { opacity: 0; }
+.cw-readout.is-floor .cw-unit-floor { opacity: 1; }
+
+/* ---- built from 674:333 (left) and never inferred 674:346 (right, right-aligned) */
+.cw-built, .cw-never { display: flex; flex-direction: column; gap: 12px; }
+.cw-stage > .cw-built { position: absolute; left: 80px; top: 436px; align-items: flex-start; }
+.cw-stage > .cw-never { position: absolute; left: 1026px; top: 400px; width: 174px; align-items: flex-end; }
+.cw-label { font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; }
+.cw-pills { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+.cw-built .cw-pills { align-items: flex-start; }
+.cw-never .cw-pills { align-items: flex-end; }
+/* a pill: the page under 88%, its colour from 20% to 10%, a 1px stroke from 12% to 3% white inside (the stroke takes
+   its pixel, so the label sits 13 px in, as in the frame) */
+.cw-pill { position: relative; display: flex; align-items: center; height: 28px; box-sizing: border-box; padding: 0 13px; border-radius: 14px;
+  background: linear-gradient(90deg, rgba(var(--pc), 0.2), rgba(var(--pc), 0.1)), rgba(14,14,14,0.88); box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+.cw-pill::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.cw-pill.is-never { --pc: 255,255,255; background: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03)), rgba(14,14,14,0.88); color: #9e9e9e; }
+.cw-pill.is-never span { text-decoration: line-through; }
+
+/* ---- narrow it down 675:177; its own coordinates from here */
+.cw-slider { position: absolute; left: 320px; top: 744px; width: 640px; height: 72px; }
+.cw-slider > * { position: absolute; }
+.cw-track { left: 0; top: 28px; width: 640px; height: 40px; border-radius: 20px; overflow: hidden; background: rgba(255,255,255,0.04); }
+.cw-track::after { content: ''; position: absolute; inset: 0; border-radius: 20px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
+.cw-track > * { position: absolute; }
+/* 51 ticks every 12 px; past the floor they are fainter */
+.cw-ticks { top: 24px; height: 8px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.14) 0 2px, transparent 2px 12px); }
+.cw-ticks.is-a { left: 19px; width: 446px; }
+.cw-ticks.is-b { left: 475px; width: 146px; background: repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 12px); }
+/* locked: below 100. Hatched (2 px lines, 8 px apart along the track, rising to the right) */
+.cw-locked { left: 468px; top: 0; width: 172px; height: 40px;
+  background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 5.657px), rgba(255,255,255,0.02); }
+/* the aurora fill: the floor's bake, uncovered to the knob. The window slides, the picture slides back, and the
+   window's right end is a soft masked edge under the knob (the fill's glow never stops on a line) */
+.cw-fill { left: 0; top: 0; width: 0; height: 0; opacity: 0; will-change: opacity; }
+.cw-fill-win { position: absolute; left: -1200px; top: 4px; width: 1200px; height: 88px; will-change: transform;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 34px), transparent); }
+.cw-fill-img { position: absolute; left: 1176px; top: 0; width: 500px; height: 88px; max-width: none; will-change: transform; }
+/* a pool of light just ahead of the knob */
+.cw-head { left: 0; top: 16px; width: 160px; height: 64px; opacity: 0; mix-blend-mode: plus-lighter; will-change: transform, opacity; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(79,209,255,0.3), rgba(34,211,197,0.14) 55%, rgba(34,211,197,0)); }
+.cw-scale { left: 0; top: 0; width: 640px; height: 16px; }
+.cw-scale > span { position: absolute; top: 0; font-size: 12px; line-height: 16px; color: #9e9e9e; text-align: center; white-space: nowrap; transition: color 160ms var(--ease-ui); }
+.cw-scale > span.is-on { color: #fff; }
+.cw-scale > .cw-gone { right: 0; text-align: right; text-decoration: line-through; }
+/* the floor: the one bright line on the track; brighter while the knob presses on it */
+.cw-floor, .cw-floor-hi { left: 467px; top: 24px; width: 2px; height: 48px; pointer-events: none; }
+.cw-floor { background: #9eecff; box-shadow: 0 0 8px rgba(79,209,255,0.8); }
+.cw-floor-hi { background: #fff; box-shadow: 0 0 16px #4fd1ff; opacity: 0; transition: opacity 160ms var(--ease-ui); }
+.cw-slider.is-press .cw-floor-hi { opacity: 1; }
+.cw-hit { left: -8px; top: 20px; width: 656px; height: 56px; pointer-events: auto; cursor: pointer; touch-action: pan-y; }
+/* the knob: centred on its x (the motion sets translateX) */
+.cw-knob { left: -16px; top: 32px; width: 32px; height: 32px; border-radius: 50%; pointer-events: auto; cursor: grab; touch-action: pan-y; outline: none; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.cw-knob::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; } /* a bigger target than it looks */
+.cw-knob-glow { position: absolute; left: -24px; top: -24px; width: 80px; height: 80px; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(79,209,255,0.5), rgba(79,209,255,0.18) 60%, rgba(79,209,255,0)); transition: opacity 200ms var(--ease-ui); }
+.cw-knob-sq { position: absolute; inset: 0; will-change: transform; }
+.cw-knob-body { position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(circle 14.4px at 50% 45%, rgba(255,255,255,0.95), rgba(200,236,255,0.75) 55%, rgba(120,190,235,0.55));
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.6), 0 0 16px rgba(79,209,255,0.55), 0 2px 6px rgba(0,0,0,0.4);
+  transition: transform 180ms var(--ease-ui); }
+.cw-root.is-drag .cw-knob, .cw-root.is-drag .cw-hit { cursor: grabbing; }
+.cw-root.is-drag .cw-knob-body, .cw-knob:active .cw-knob-body { transform: scale(0.96); }
+@media (hover: hover) { .cw-knob:hover .cw-knob-glow { opacity: 0.35; } }
+.cw-root.is-drag .cw-knob-glow { opacity: 0.45; }
+.cw-knob:focus-visible .cw-knob-body { outline: 1px solid rgba(255,255,255,0.5); outline-offset: 3px; }
+
+/* ---- the caption 675:274 */
+.cw-caption { position: absolute; left: 458px; top: 840px; width: 364px; font-size: 12px; line-height: 16px; color: #9e9e9e; text-align: center; white-space: nowrap; }
+
+/* ---- phones: the floor, stacked */
+.cw-root.is-stack { height: auto; padding: 72px 16px 80px; }
+.cw-scopy { display: flex; flex-direction: column; gap: 16px; max-width: 600px; margin: 0 auto; text-align: center; }
+.cw-root.is-stack .cw-h { white-space: normal; text-wrap: balance; }
+.cw-sview { position: relative; max-width: 720px; margin: 32px auto 0; aspect-ratio: 720 / 584; border-radius: 12px; overflow: hidden; }
+.cw-sview::after { content: ''; position: absolute; inset: 0; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); pointer-events: none; }
+.cw-sview-in { position: absolute; left: 0; top: 0; width: 720px; height: 584px; transform-origin: 0 0; transform: scale(var(--k, 0.5)); }
+.cw-sview-frame { position: absolute; left: -280px; top: -236px; width: 1280px; height: 900px; background: #0e0e0e url('/home/trip/stars.png') -80px 0 / 1280px 900px; }
+.cw-sview-frame .cw-still { opacity: 1; mix-blend-mode: normal; }
+.cw-scaption { max-width: 720px; margin: 12px auto 0; font-size: 12px; line-height: 16px; color: #9e9e9e; text-align: center; }
+.cw-sgroups { display: flex; flex-direction: column; gap: 32px; max-width: 720px; margin: 40px auto 0; }
+.cw-sgroups .cw-never, .cw-sgroups .cw-never .cw-pills { align-items: flex-start; }
+.cw-sgroups .cw-never .cw-pills { flex-direction: row; flex-wrap: wrap; }

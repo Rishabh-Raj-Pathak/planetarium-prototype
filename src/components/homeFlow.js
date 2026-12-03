@@ -13,7 +13,10 @@
 
 import { reviewFor } from './homeReviews.js'
 
-const RATE = 24 // samples per second for long paths
+// samples per second for long paths. Dec 3: was 24. Every person spawned parsed ~320 six-part transforms (9-11 ms on
+// the main thread every 1.6 s, a dropped frame each time). The paths are gentle curves: at 12 a step is 6-10 px and
+// the straight line between two samples is off the curve by far less than a pixel.
+const RATE = 12
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
@@ -208,11 +211,12 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
   const live = new Set()
   const timers = new Set()
   let dead = false
+  let off = false // the hero is off screen (Home.jsx): nothing new starts and what's running holds
   let faceI = Math.floor(Math.random() * 20)
   let groupI = 0
   let laneI = 0
   let lastGlint = 0
-  const hidden = () => document.hidden
+  const hidden = () => document.hidden || off
   const g = geo() // fixed for this run; the page restarts the engine when the layout changes
   const map = (x, y) => [g.ax + (x - 720) * g.sx, g.ay + (y - 548) * g.sy]
   const laneAt = LANES.map((l) => mappedPath(l.P, map, 40 * g.size))
@@ -272,7 +276,10 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
   let holding = null // { who, card }
   const sampleOf = (who) => {
     const t = clamp((who.anims[0].currentTime || 0) / who.dur, 0, 1)
-    return who.pos[Math.round(t * (who.pos.length - 1))]
+    // between the two nearest samples, as the animation itself does, so the card lands on the face exactly
+    const f = t * (who.pos.length - 1), i = Math.min(who.pos.length - 2, Math.floor(f)), u = f - i
+    const a = who.pos[i], b = who.pos[i + 1]
+    return a.map((v, j) => v + (b[j] - v) * u)
   }
   const whoAt = (x, y) => {
     let best = null
@@ -324,7 +331,7 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
     const done = () => {
       card.remove()
       who.el.classList.remove('is-held')
-      who.anims.forEach((a) => { held.delete(a); if (!dead && !frozen && !document.hidden) a.play() })
+      who.anims.forEach((a) => { held.delete(a); if (!dead && !frozen && !hidden()) a.play() })
     }
     if (frozen || dead) { done(); return }
     // back into the stream: the answer drops first, the person settles back into their tilt and carries on
@@ -430,13 +437,20 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
   if (traces) Object.keys(TRACES).filter((k) => !TRACES[k].wide || g.extras).forEach((k, i) => later(() => pulseLoop(k), 1400 + i * 900 + rand(0, 600)))
 
   // pause everything with the tab (CSS loops are paused by html.pl-hidden; Web Animations need this)
-  const onVis = () => live.forEach((a) => (document.hidden ? a.pause() : held.has(a) ? null : a.play()))
+  const onVis = () => live.forEach((a) => (hidden() ? a.pause() : held.has(a) ? null : a.play()))
   document.addEventListener('visibilitychange', onVis)
 
   return {
     fireSource: (type) => { const k = SOURCE_TRACE[type]; if (k) firePulse(k, true) },
     hoverAt,
     hoverSource,
+    // the hero off screen: everyone holds where they are and the strands stop drawing; back on screen, it carries on
+    pause: (v) => {
+      if (dead || off === !!v) return
+      off = !!v
+      onVis()
+      strands?.pause(off)
+    },
     stop: () => {
       dead = true
       release()
@@ -911,10 +925,10 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
     for (let i = 0; i < IN; i++) if (inL[i] > 0) inL[i] -= dt
   }
 
-  let raf = 0, last = 0, stopped = false
+  let raf = 0, last = 0, stopped = false, paused = false
   const tick = (now) => {
     raf = 0
-    if (stopped || document.hidden) return
+    if (stopped || paused || document.hidden) return
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 0 // a hitch pauses instead of jumping
     last = now
     clock += dt
@@ -947,7 +961,7 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
     raf = requestAnimationFrame(tick)
   }
   const onVis = () => {
-    if (document.hidden) { cancelAnimationFrame(raf); raf = 0 } else if (!raf && !stopped) { last = 0; raf = requestAnimationFrame(tick) }
+    if (document.hidden || paused) { cancelAnimationFrame(raf); raf = 0 } else if (!raf && !stopped) { last = 0; raf = requestAnimationFrame(tick) }
   }
 
   draw() // the first frame is already full of light
@@ -956,6 +970,12 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
     document.addEventListener('visibilitychange', onVis)
   }
   return {
+    // off screen: the canvas keeps its last frame and the loop stops; back on screen it carries on from there
+    pause: (v) => {
+      if (frozen || stopped || paused === !!v) return
+      paused = !!v
+      onVis()
+    },
     stop: () => {
       stopped = true
       cancelAnimationFrame(raf)

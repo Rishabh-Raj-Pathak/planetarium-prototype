@@ -308,15 +308,20 @@ export function startOrbitThread(root, { L } = {}) {
   }
 
   // one loop while the story could be on screen; it stops itself when the scroll rests
+  let phase = -1 // 0 before the story, 1 in it, 2 past it
   const frame = (now) => {
     raf = 0
     const s = root.__smooth ? root.__smooth.at(now) : root.scrollTop
     const live = s > sH && s < sU1
     setAwaiting(s < sU1)
-    if (live) { show(true); if (s !== lastS) draw(s) } else {
+    if (live) { show(true); if (s !== lastS) draw(s); phase = 1 } else {
       show(false)
-      if (s >= sU1) { nodes.forEach((n) => n.classList.add('is-lit')); passes.forEach((n) => n.classList.add('is-passed')) }
-      else if (s <= sH) { nodes.forEach((n) => n.classList.remove('is-lit')); passes.forEach((n) => n.classList.remove('is-passed')) }
+      // the end states are set once, when the scroll crosses into them, not on every frame spent there
+      const p = s >= sU1 ? 2 : 0
+      if (p !== phase) {
+        phase = p
+        nodes.forEach((n) => n.classList.toggle('is-lit', p === 2)); passes.forEach((n) => n.classList.toggle('is-passed', p === 2))
+      }
     }
     const moved = s !== lastS
     lastS = s
@@ -324,7 +329,7 @@ export function startOrbitThread(root, { L } = {}) {
   }
   const wake = () => { if (!raf) raf = requestAnimationFrame(frame) }
   root.addEventListener('scroll', wake, { passive: true })
-  const onResize = () => { size(); lastS = NaN; wake() }
+  const onResize = () => { size(); lastS = NaN; phase = -1; wake() }
   window.addEventListener('resize', onResize)
   frame(performance.now())
 

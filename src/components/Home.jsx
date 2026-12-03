@@ -6,6 +6,11 @@ import GetBack from './GetBack.jsx'
 // "They say one thing" (SayDo.jsx) is off the page since Dec 1: option 5 of "What you get back" replaces the third
 // and fourth sections (the file stays, for now)
 import Trip from './Trip.jsx'
+import Crowd from './Crowd.jsx'
+import Proof from './Proof.jsx'
+import Pricing from './Pricing.jsx'
+import Faq from './Faq.jsx'
+import Finale from './Finale.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -127,13 +132,24 @@ function pageStarList(L, h) {
   }
   return out
 }
+/* Calls back with true / false as `el` comes within a quarter screen of the page's view or leaves it (the page scrolls
+   inside .hm-root). The hero's loops use it to stop drawing for nobody once the page has moved on (animation.md 10). */
+function watchOnScreen(el, root, cb) {
+  if (!el) return () => {}
+  const io = new IntersectionObserver((es) => cb(es[es.length - 1].isIntersecting), { root, rootMargin: '25% 0px 25% 0px' })
+  io.observe(el)
+  return () => io.disconnect()
+}
+
 function PageStars({ L, rootRef }) {
   const hostRef = useRef(null)
   useEffect(() => {
     const host = hostRef.current, root = rootRef.current
     if (!host || !root || !L) return
     const pointer = { x: 0, y: 0, vy: 0, on: false }
-    let sky = null, anim = null, key = '', timer = 0, onScroll = null
+    let sky = null, anim = null, key = '', timer = 0, onScroll = null, shown = true
+    // the sky ends where the trip starts (the trip has its own): past it, the canvas stops redrawing
+    const unwatch = watchOnScreen(host, root, (v) => { shown = v; sky?.pause(!v) })
     const build = () => {
       const V = root.clientHeight
       // one sky for the whole page: "What you get back" is see-through too (Nov 27, Rishabh: the stars carry on into it,
@@ -153,6 +169,7 @@ function PageStars({ L, rootRef }) {
       // every frame, never half rate: an every-other-frame redraw made every other frame heavier, which showed as a
       // judder in the scroll (Nov 24, "vibrating")
       sky = startStarSky(host, { stars: pageStarList(L, h), w: L.w, h, pointer, still: still() })
+      sky.pause(!shown)
       if (still() || M < 1) return
       const kf = [{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(0,${(0.5 * M).toFixed(1)}px,0)` }]
       let tl = null
@@ -184,7 +201,7 @@ function PageStars({ L, rootRef }) {
     root.addEventListener('pointerleave', leave)
     build()
     return () => {
-      clearTimeout(timer); ro.disconnect()
+      clearTimeout(timer); ro.disconnect(); unwatch()
       root.removeEventListener('pointermove', move)
       root.removeEventListener('pointerleave', leave)
       if (onScroll) root.removeEventListener('scroll', onScroll)
@@ -221,6 +238,24 @@ export default function Home({ onSignIn }) {
   const pointer = useRef({ x: 0, y: 0, on: false }).current
   // hero -> orbit: heroDrop.js writes the column's geometry here, the stream light (homeFlow.js) reads it each frame
   const drop = useRef({ geo: null }).current
+  // The sections below the hero never read the hero's state, so they are built once: typing in the box (a render
+  // per character) and the face pile re-render the hero only, not the whole page (Dec 3: the page re-rendered every
+  // 80 ms while the example question typed itself out)
+  const signInRef = useRef(onSignIn)
+  useEffect(() => { signInRef.current = onSignIn })
+  const ask = useCallback((...a) => signInRef.current?.(...a), [])
+  const below = useMemo(() => (
+    <>
+      <Audiences onAsk={ask} />
+      <GetBack onAsk={ask} />
+      <Trip onAsk={ask} />
+      <Crowd onAsk={ask} />
+      <Proof onAsk={ask} />
+      <Pricing onAsk={ask} />
+      <Faq onAsk={ask} />
+      <Finale onAsk={ask} />
+    </>
+  ), [ask])
   const [L, setL] = useState(null) // layout + sky mapping
   const [flowKey, setFlowKey] = useState('')
   const [text, setText] = useState(() => (still() ? EXAMPLES.Website : ''))
@@ -313,10 +348,12 @@ export default function Home({ onSignIn }) {
   useEffect(() => {
     const root = wrapRef.current
     if (!root) return
-    let docked = null
+    let docked = null, seam = ''
     const on = () => {
-      const st = root.scrollTop
-      if (seamRef.current) seamRef.current.style.opacity = Math.min(1, st / 160).toFixed(3)
+      const st = root.__smooth ? root.__smooth.y() : root.scrollTop // (no forced style pass when the glide moved it)
+      // written only when it changes: past the first 160px every scroll event would dirty the style for nothing
+      const op = Math.min(1, st / 160).toFixed(3)
+      if (op !== seam && seamRef.current) { seam = op; seamRef.current.style.opacity = op }
       const d = st > 24
       if (d !== docked) { docked = d; navRef.current?.classList.toggle('is-docked', d) }
       if (st > 48) setMenuOpen(false)
@@ -399,7 +436,9 @@ export default function Home({ onSignIn }) {
       },
     })
     flowRef.current = flow
-    return () => { flow.stop(); flowRef.current = null }
+    // the hero off screen: its people hold and its strands stop drawing
+    const unwatch = watchOnScreen(sceneRef.current || boxRef.current, wrapRef.current, (v) => flow.pause(!v))
+    return () => { unwatch(); flow.stop(); flowRef.current = null }
   }, [flowKey])
 
   // where the pointer is, in sky px (stream light in homeFlow.js, star lean + touch in homeStars.js)
@@ -437,16 +476,18 @@ export default function Home({ onSignIn }) {
     const box = boxRef.current
     if (!box || !auraRef.current) return
     let aura = startAura(auraRef.current, auraRimRef.current, { still: still() })
-    let size = `${box.offsetWidth}x${box.offsetHeight}`, t = 0
+    let size = `${box.offsetWidth}x${box.offsetHeight}`, t = 0, off = false
     const ro = new ResizeObserver(() => {
       const next = `${box.offsetWidth}x${box.offsetHeight}`
       if (next === size) return
       size = next
       clearTimeout(t)
-      t = setTimeout(() => { aura.stop(); setTimeout(() => { aura = startAura(auraRef.current, auraRimRef.current, { still: still() }) }, 380) }, 200)
+      t = setTimeout(() => { aura.stop(); setTimeout(() => { aura = startAura(auraRef.current, auraRimRef.current, { still: still() }); aura.pause(off) }, 380) }, 200)
     })
     ro.observe(box)
-    return () => { ro.disconnect(); clearTimeout(t); aura.stop() }
+    // the box off screen: its edge lights hold where they are
+    const unwatch = watchOnScreen(box, wrapRef.current, (v) => { off = !v; aura.pause(off) })
+    return () => { ro.disconnect(); unwatch(); clearTimeout(t); aura.stop() }
   }, [auraKey])
 
   // typing: erase 16 ms a character, pause 140 ms, type 30 ms ±22 ms (animation.md §3). Interruptible.
@@ -826,11 +867,7 @@ export default function Home({ onSignIn }) {
           {L && <div ref={seamRef} className="hm-seam" style={{ top: L.pageH - 320 }} aria-hidden />}
           {L && (
             <div className="hm-below" style={{ top: L.pageH + (L.gap || 0) }}>
-              <div className="hm-below-in">
-                <Audiences onAsk={onSignIn} />
-                <GetBack onAsk={onSignIn} />
-                <Trip onAsk={onSignIn} />
-              </div>
+              <div className="hm-below-in">{below}</div>
             </div>
           )}
         </>
@@ -852,9 +889,7 @@ export default function Home({ onSignIn }) {
           {typeMenu}
         </div>
       )}
-      {phone && <Audiences onAsk={onSignIn} />}
-      {phone && <GetBack onAsk={onSignIn} />}
-      {phone && <Trip onAsk={onSignIn} />}
+      {phone && below}
     </div>
   )
 }
