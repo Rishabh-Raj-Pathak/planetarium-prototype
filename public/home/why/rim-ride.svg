@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="126" viewBox="760 660 592 126" fill="none"><g transform="translate(776.000 680.690)">
+<g id="c_light_caught_on_the_surface" style="mix-blend-mode:plus-lighter">
+<path d="M7.4375 0C185.304 3.8439 359.198 23.8142 527.718 58.5049C480.776 85.1527 387.457 103.313 280 103.313C125.36 103.313 0 65.7054 0 19.3135C0 12.6669 2.57374 6.20117 7.4375 0Z" fill="url(#c_paint0_radial_0_16)"/>
+</g>
+<defs>
+<radialGradient id="c_paint0_radial_0_16" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(263.859 51.6567) scale(263.859 51.6567)">
+<stop stop-color="#7FE0FF" stop-opacity="0.1"/>
+<stop offset="0.5" stop-color="#2EC8FF" stop-opacity="0.035"/>
+<stop offset="1" stop-color="#2EC8FF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</g><g transform="translate(761.000 660.539)">
+<g id="a_atmosphere" filter="url(#a_filter0_f_0_12)" style="mix-blend-mode:plus-lighter">
+<path d="M15 15C109.13 16.83 203.11 23.27 296.62 34.28C390.12 45.3 483.02 60.89 575 80.99" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke="url(#a_paint0_linear_0_12)"/>
+</g>
+<defs>
+<filter id="a_filter0_f_0_12" x="-4.76837e-07" y="-4.76837e-07" width="590.001" height="95.9911" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="5" result="effect1_foregroundBlur_0_12"/>
+</filter>
+<linearGradient id="a_paint0_linear_0_12" x1="15" y1="47.995" x2="575" y2="47.995" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2EC8FF" stop-opacity="0"/>
+<stop offset="0.35" stop-color="#2EC8FF" stop-opacity="0.1"/>
+<stop offset="0.5" stop-color="#7FE0FF" stop-opacity="0.16"/>
+<stop offset="0.65" stop-color="#2EC8FF" stop-opacity="0.1"/>
+<stop offset="1" stop-color="#2EC8FF" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</g><g transform="translate(850.000 676.210)">
+<g id="g_glow" filter="url(#g_filter0_f_0_11)" style="mix-blend-mode:plus-lighter">
+<path d="M6.00004 6.00004C73.11 9.17004 140.1 14.69 206.82 22.55C273.55 30.4 339.98 40.59 406 53.09" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="url(#g_paint0_linear_0_11)"/>
+</g>
+<defs>
+<filter id="g_filter0_f_0_11" x="0" y="0" width="412" height="59.0904" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_0_11"/>
+</filter>
+<linearGradient id="g_paint0_linear_0_11" x1="6.00004" y1="29.545" x2="406" y2="29.545" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2EC8FF" stop-opacity="0"/>
+<stop offset="0.3" stop-color="#2EC8FF" stop-opacity="0.22"/>
+<stop offset="0.5" stop-color="#7FE0FF" stop-opacity="0.55"/>
+<stop offset="0.7" stop-color="#2EC8FF" stop-opacity="0.22"/>
+<stop offset="1" stop-color="#2EC8FF" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</g><g transform="translate(855.250 682.460)">
+<g id="k_core" style="mix-blend-mode:plus-lighter">
+<path d="M0.750015 0.750015C67.86 3.93002 134.85 9.45001 201.57 17.3C268.3 25.16 334.73 35.35 400.75 47.86" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="url(#k_paint0_linear_0_13)"/>
+</g>
+<defs>
+<linearGradient id="k_paint0_linear_0_13" x1="0.750015" y1="24.305" x2="400.75" y2="24.305" gradientUnits="userSpaceOnUse">
+<stop stop-color="#2EC8FF" stop-opacity="0"/>
+<stop offset="0.28" stop-color="#2EC8FF" stop-opacity="0.45"/>
+<stop offset="0.5" stop-color="white" stop-opacity="0.95"/>
+<stop offset="0.72" stop-color="#2EC8FF" stop-opacity="0.45"/>
+<stop offset="1" stop-color="#2EC8FF" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</g><g transform="translate(1056.000 699.670) rotate(6.7) translate(-28.000 -7.000)">
+<g id="h_hot_spot" filter="url(#h_filter0_f_0_10)" style="mix-blend-mode:plus-lighter">
+<ellipse cx="28" cy="7" rx="24" ry="3" fill="#7FE0FF" fill-opacity="0.7"/>
+</g>
+<defs>
+<filter id="h_filter0_f_0_10" x="0" y="0" width="56" height="14" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_0_10"/>
+</filter>
+</defs>
+</g></svg>

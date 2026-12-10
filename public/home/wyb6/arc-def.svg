@@ -1,0 +1,33 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="66.813" height="53.8534" viewBox="0 0 66.813 53.8534" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Arc: Definitely" filter="url(#filter0_dii_0_689)">
+<path d="M14.5399 14C27.868 14.4 40.9408 17.7565 52.813 23.8268L44.6184 39.8534C35.1207 34.9971 24.6625 32.3119 14 31.9919L14.5399 14Z" fill="url(#paint0_linear_0_689)"/>
+</g>
+<defs>
+<filter id="filter0_dii_0_689" x="0" y="2.64496e-07" width="66.813" height="53.8534" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="7"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0.831 0 0 0 0 0.573 0 0 0 0.45 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_689"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_689" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="1"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.25 0"/>
+<feBlend mode="normal" in2="shape" result="effect2_innerShadow_0_689"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.08 0"/>
+<feBlend mode="normal" in2="effect2_innerShadow_0_689" result="effect3_innerShadow_0_689"/>
+</filter>
+<linearGradient id="paint0_linear_0_689" x1="14.5399" y1="14" x2="52.813" y2="23.8269" gradientUnits="userSpaceOnUse">
+<stop stop-color="#00D492" stop-opacity="0.5"/>
+<stop offset="0.45" stop-color="#00D492" stop-opacity="0.85"/>
+<stop offset="0.8" stop-color="#00D492"/>
+<stop offset="1" stop-color="#4DE1B3"/>
+</linearGradient>
+</defs>
+</svg>

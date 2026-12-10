@@ -1,0 +1,17 @@
+<svg width="12" height="68" viewBox="0 0 12 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="pulse: leo glow" filter="url(#filter0_f_0_19)" style="mix-blend-mode:plus-lighter">
+<path d="M6 6V62" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="url(#paint0_linear_0_19)"/>
+</g>
+<defs>
+<filter id="filter0_f_0_19" x="0" y="0" width="12" height="68" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_0_19"/>
+</filter>
+<linearGradient id="paint0_linear_0_19" x1="6.5" y1="6" x2="6.5" y2="62" gradientUnits="userSpaceOnUse">
+<stop stop-color="#5EABFF" stop-opacity="0"/>
+<stop offset="0.75" stop-color="#5EABFF" stop-opacity="0.5"/>
+<stop offset="1" stop-color="#5EABFF" stop-opacity="0"/>
+</linearGradient>
+</defs>
+</svg>

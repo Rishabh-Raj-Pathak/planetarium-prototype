@@ -3,14 +3,10 @@ import { startOrbitThread } from './orbitThread.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Audiences from './Audiences.jsx'
 import GetBack from './GetBack.jsx'
-// "They say one thing" (SayDo.jsx) is off the page since Dec 1: option 5 of "What you get back" replaces the third
-// and fourth sections (the file stays, for now)
-import Trip from './Trip.jsx'
-import Crowd from './Crowd.jsx'
-import Proof from './Proof.jsx'
-import Pricing from './Pricing.jsx'
-import Faq from './Faq.jsx'
-import Finale from './Finale.jsx'
+// Dec 10: the page is the four sections of Figma Desktop - 1 (473:2): hero, audiences, what you get back, why teams
+// test. The rest (crowd, proof, pricing, FAQ, finale, and the old trip and "they say one thing") are out of the code;
+// they're in git history (commit d154370) if any comes back
+import WhyTest from './WhyTest.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -148,15 +144,15 @@ function PageStars({ L, rootRef }) {
     if (!host || !root || !L) return
     const pointer = { x: 0, y: 0, vy: 0, on: false }
     let sky = null, anim = null, key = '', timer = 0, onScroll = null, shown = true
-    // the sky ends where the trip starts (the trip has its own): past it, the canvas stops redrawing
+    // the sky ends where "why teams test" starts (it has its own): past it, the canvas stops redrawing
     const unwatch = watchOnScreen(host, root, (v) => { shown = v; sky?.pause(!v) })
     const build = () => {
       const V = root.clientHeight
       // one sky for the whole page: "What you get back" is see-through too (Nov 27, Rishabh: the stars carry on into it,
       // with the orbit's thread), so it runs to the page's foot
       let M = Math.max(0, root.scrollHeight - V)
-      // "Four reasons: the trip" has its own sky that pans sideways with its camera: the page's sky ends where it starts
-      const trip = root.querySelector('.tr-root:not(.is-stack)')
+      // "Why teams test" pins with its own sky, which travels sideways per reason: the page's sky ends where it starts
+      const trip = root.querySelector('.wt-root:not(.is-stack)')
       if (trip) M = Math.min(M, Math.max(0, Math.round(trip.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop)))
       // tall enough to fill the screen at the very bottom of the page, and never past it (no extra scroll)
       const h = Math.round(V + 0.5 * M)
@@ -248,12 +244,7 @@ export default function Home({ onSignIn }) {
     <>
       <Audiences onAsk={ask} />
       <GetBack onAsk={ask} />
-      <Trip onAsk={ask} />
-      <Crowd onAsk={ask} />
-      <Proof onAsk={ask} />
-      <Pricing onAsk={ask} />
-      <Faq onAsk={ask} />
-      <Finale onAsk={ask} />
+      <WhyTest onAsk={ask} />
     </>
   ), [ask])
   const [L, setL] = useState(null) // layout + sky mapping

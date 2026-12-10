@@ -432,7 +432,7 @@ export function startHomeFlow({ people, streams, traces, glints, cards, box, geo
   }
   facesReady.then(begin)
   if (frozen) { // reduced motion: the people stand still mid-flow, nothing else runs; a hover still answers, without motion
-    return { fireSource: () => {}, hoverAt, hoverSource: () => {}, stop: () => { dead = true; release(); strands?.stop(); live.forEach((a) => a.cancel()) } }
+    return { fireSource: () => {}, hoverAt, hoverSource: () => {}, pause: () => {}, stop:() => { dead = true; release(); strands?.stop(); live.forEach((a) => a.cancel()) } }
   }
   if (traces) Object.keys(TRACES).filter((k) => !TRACES[k].wide || g.extras).forEach((k, i) => later(() => pulseLoop(k), 1400 + i * 900 + rand(0, 600)))
 

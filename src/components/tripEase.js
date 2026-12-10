@@ -1,4 +1,4 @@
-/* The trip's curves (animation.md 2), as functions of 0..1 (tripData.js and tripMotion.js share them). */
+/* The landing's curves (animation.md 2), as functions of 0..1 (GetBack.jsx and WhyTest.jsx share them). */
 
 export function bezier(x1, y1, x2, y2) {
   const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx
