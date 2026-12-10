@@ -4,9 +4,10 @@ import './audiences-room.css'
 
 /* Scale for a w x h scene inside the audiences section: never wider than the section, and small enough that the whole
    section (padding + header + scene + CTA) fits the viewport height. Height alone never shrinks it below 0.72. */
-export function fitScale(section, box, w, h) {
+// `skip`: room above the header that needn't fit on the screen with the rest
+export function fitScale(section, box, w, h, skip = 0) {
   const byW = section.clientWidth / w
-  const other = section.offsetHeight - box.offsetHeight
+  const other = section.offsetHeight - box.offsetHeight - skip
   const byH = (window.innerHeight - other) / h
   return Math.min(1, byW, Math.max(0.72, byH))
 }

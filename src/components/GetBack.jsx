@@ -18,8 +18,10 @@ import { bezier } from './tripEase.js'
 const A = (f) => `/home/wyb6/${f}`
 const cx = (...c) => c.filter(Boolean).join(' ')
 
-// Figma 778:177, in frame px (1440 x 1176)
-const W = 1440, H = 1176
+// Figma 778:177, in frame px (1440 x 1176). Dec 10: the frame grew to 1256 with everything but the sky 80px lower
+// (more room between sections); here the 1176 composition simply sits ROOM lower in its box. Positions below stay
+// in the 1176 composition's px.
+const W = 1440, H = 1176, ROOM = 80
 // render bounds of each light layer (scripts: light3.py), [x, y, w, h]
 const LIGHT = {
   horizon: [104, 340, 1232, 504],
@@ -310,8 +312,8 @@ export default function GetBack() {
 
   return (
     <section ref={rootRef} className={cx('gb-root', fit.stack && 'is-stack', seen && 'is-seen', on && 'is-on')} aria-labelledby="gb-heading">
-      <div ref={fitRef} className="gb-fit" style={fit.stack ? undefined : { height: Math.round(H * fit.s) }}>
-        <div className="gb-stage" style={{ '--s': fit.s }}>
+      <div ref={fitRef} className="gb-fit" style={fit.stack ? undefined : { height: Math.round((H + ROOM) * fit.s) }}>
+        <div className="gb-stage" style={fit.stack ? undefined : { '--s': fit.s, top: ROOM * fit.s }}>
           {/* header 778:280 */}
           <header className="gb-header">
             <Lit as="h2" id="gb-heading" className="gb-heading lit-pass" text="Know what to change before you launch." />

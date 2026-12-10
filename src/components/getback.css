@@ -1,4 +1,5 @@
-/* "What you get back" (Figma 778:177, a 1440 x 1176 frame with an 80px margin). Values copied from the frame.
+/* "What you get back" (Figma 778:177, a 1440 x 1176 frame with an 80px margin; since Dec 10 it sits 80px lower in a
+   1256 box, GetBack.jsx ROOM). Values copied from the frame.
    GetBack.jsx tells the story; everything here moves with transform and opacity only, and nothing animates a paint
    property. The beat after the light reaches the question (ms, GetBack.jsx T): rim 0, streams 240 + 90 each, answers
    640 after their stream, needle 1300, impact 1820, donut 2000. Leaving is one quick move: 240 ms, accelerating. */

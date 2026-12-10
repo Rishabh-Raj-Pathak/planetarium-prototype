@@ -351,7 +351,7 @@ function StackView({ s }) {
 }
 
 export default function WhyTest({ onAsk }) {
-  const rootRef = useRef(null), pinRef = useRef(null), stageRef = useRef(null)
+  const rootRef = useRef(null), pinRef = useRef(null), stageRef = useRef(null), roomRef = useRef(null)
   const refs = useRef({})
   // st: the state reached; go: the journey begun towards the next one; back: the last change went backwards
   const [{ st, go, back }, setFlags] = useState({ st: 0, go: 0, back: false })
@@ -395,6 +395,9 @@ export default function WhyTest({ onAsk }) {
       const s = Math.min(1, W / 1440, V / 900)
       const ox = Math.round((W - 1440 * s) / 2), oy = Math.round((V - 900 * s) / 2)
       stage.style.transform = `translate(${ox}px, ${oy}px) scale(${s})`
+      // Dec 10 (Figma 909:689 is 980 tall, the 900 composition 80px lower): the room sits before the pinned screen, at
+      // the frame's scale, so the pin and the scroll story start where they did
+      if (roomRef.current) roomRef.current.style.height = `${Math.round(80 * s)}px`
       root.style.setProperty('--wt-v', `${V}px`)
       root.style.height = `${Math.round(V * (1 + PIN / 100))}px`
       geo.current.V = V
@@ -504,6 +507,9 @@ export default function WhyTest({ onAsk }) {
   }
 
   return (
+    <>
+    {/* room before the section (Dec 10): the page's sky runs on through it (Home.jsx PageStars ends at .wt-root) */}
+    <div ref={roomRef} className="wt-room" aria-hidden />
     <section ref={rootRef} className={cx('wt-root', reduced && 'is-still')} aria-labelledby="wt-title">
       <h2 id="wt-title" className="wt-sr">Why teams test with Planetarium</h2>
       <div ref={pinRef} className="wt-pin">
@@ -514,5 +520,6 @@ export default function WhyTest({ onAsk }) {
         </div>
       </div>
     </section>
+    </>
   )
 }

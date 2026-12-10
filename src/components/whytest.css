@@ -26,6 +26,9 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 
+/* room before the pinned screen (Dec 10, WhyTest.jsx sets its height): see-through, the page's sky shows */
+.wt-room { position: relative; height: 80px; pointer-events: none; }
+
 /* the pin: one screen held for four screens of scroll; the stage is the 1440 x 900 frame scaled to fit */
 .wt-pin { position: sticky; top: 0; height: var(--wt-v, 100vh); overflow: hidden; }
 .wt-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
