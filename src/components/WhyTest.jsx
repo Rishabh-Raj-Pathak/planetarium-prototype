@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './whytest.css'
 import { AskCta } from './AudiencesRoom.jsx'
 import { bezier } from './tripEase.js'
+import { startWhyMotion, PIN, GO } from './whyMotion.js'
 
 /* "Why teams test", the landing page's fourth section (Figma website file: state 1 is 909:689 in Desktop - 1, states
    2-4 are 910:689, 911:689 and 913:694 in "Why teams test: states (Dec 10)", motion notes 914:702 / 709 / 715).
@@ -13,30 +14,20 @@ import { bezier } from './tripEase.js'
                  a change, and the answer runs the loop into the second try (state 3).
    3. Everyone   the audience lifts into the hero's prompt box, the team's questions arrive with their cursors, the
                  edge lights end to end and the section's only call to action comes last (state 4).
-   The section pins for three screens of scroll. A state starts once the scroll has rested on it for 140 ms
-   (animation.md, scrollytelling) and scrolling back returns it at once. whytest.css runs each beat (transform and
-   opacity only); this file adds the figures that count and the prompt that types itself. Under 760 wide the states
-   stack as still frames; reduced motion keeps the pin and crossfades between end frames. */
+   The section pins for four screens of scroll. The journeys between the states (the comments pouring into one
+   audience, its slide along the edge, its lift into the prompt box) follow the scroll on whyMotion.js's frame loop;
+   whytest.css plays each state's beats once it's reached (transform and opacity only); this file adds the figures
+   that count and the prompt that types itself. Under 760 wide the states stack as still frames; reduced motion keeps
+   the pin and crossfades between end frames. */
 
 const A = (f) => `/home/why/${f}`
 const cx = (...c) => c.filter(Boolean).join(' ')
-const PIN = 300 // vh of scroll the section holds the screen for
-const AT = [-35, 70, 150, 230] // where states 1-4 start: vh of the section's top above the screen's top
-const GO = [10, 170, 250] // where a reason's label glides to
+// reduced motion only: where states 1-4 start (vh of the section's top above the screen's top), halfway through each
+// journey; everyone else gets the journeys themselves (whyMotion.js)
+const AT = [-35, 82, 185, 305]
 const DWELL = 140
 const EASE = { out: bezier(0.22, 1, 0.36, 1), arrive: bezier(0.25, 0.55, 0.3, 1) }
 const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-/* the audience's slide along the edge is a spring (response 0.46 s, damping 0.86; animation.md §5.1), sampled into a
-   CSS linear() curve over the 600 ms the transition runs */
-function springCurve(response, damping, ms) {
-  const w0 = (2 * Math.PI) / response, k = damping * w0, wd = w0 * Math.sqrt(1 - damping * damping)
-  const x = (t) => 1 - Math.exp(-k * t) * (Math.cos(wd * t) + (k / wd) * Math.sin(wd * t))
-  const n = 40
-  const pts = Array.from({ length: n + 1 }, (_, i) => (i === n ? '1' : `${x((i / n) * (ms / 1000)).toFixed(4)} ${((i / n) * 100).toFixed(1)}%`))
-  return `linear(${pts.join(', ')})`
-}
-const SPRING = typeof CSS !== 'undefined' && CSS.supports?.('transition-timing-function', 'linear(0, 1)') ? springCurve(0.46, 0.86, 600) : null
 
 const HEADS = [
   { h: 'People don’t always do what they say', w: 406, sub: 'Surveys and digital twins copy the polite answer. Behavioral twins learn from 735M public comments instead.' },
@@ -46,15 +37,16 @@ const HEADS = [
 const REASONS = ['Behavior', 'Instant', 'Everyone']
 const SAID_LABEL = 'What they tell a survey'
 const SAID = ['“I’d definitely buy that.”', '“Price doesn’t matter to me.”', '“I cook from scratch every night.”']
+const SAID_AT = [300, 410, 540] // ms: each answer lands a little later than the gap before (no metronome)
 const TOPICS = [
-  { label: 'Recipe requests', x: 664, y: 332, c: '#77dbff', rgb: '46,200,255' },
-  { label: 'Cooking techniques', x: 934, y: 264, c: '#96c8ff', rgb: '94,171,255' },
-  { label: 'Dish reactions', x: 1154, y: 378, c: '#aaaeff', rgb: '124,131,255' },
-  { label: 'Ingredient substitutions', x: 842, y: 622, c: '#cd77ff', rgb: '178,45,255' },
+  { label: 'Recipe requests', x: 664, y: 332, c: '#77dbff', rgb: '46,200,255', at: 1300 },
+  { label: 'Cooking techniques', x: 934, y: 264, c: '#96c8ff', rgb: '94,171,255', at: 1410 },
+  { label: 'Dish reactions', x: 1154, y: 378, c: '#aaaeff', rgb: '124,131,255', at: 1500 },
+  { label: 'Ingredient substitutions', x: 842, y: 622, c: '#cd77ff', rgb: '178,45,255', at: 1570 },
 ]
 const POSTS = [
-  { x: 1084, y: 266, text: 'Made the 20 minute ragu. Keeper.', n: '2.1k', of: 'reactions' },
-  { x: 1034, y: 592, text: 'Any good dupe for a $400 dutch oven?', n: '312', of: 'replies' },
+  { x: 1084, y: 266, text: 'Made the 20 minute ragu. Keeper.', n: '2.1k', of: 'reactions', at: 1800 },
+  { x: 1034, y: 592, text: 'Any good dupe for a $400 dutch oven?', n: '312', of: 'replies', at: 2000 },
 ]
 const AUDIENCE = { name: 'Home cooking and recipes', people: 40857, who: 'who post and react to recipes' }
 const RUNS = [
@@ -98,11 +90,12 @@ function Voice({ v, quote, faces }) {
   )
 }
 
-/* One composition (1440 x 900) showing state `st` (0 = before the first reason plays). `live` hands the figures and
-   the typed prompt to the motion; a still shows their end values. */
-function Frame({ st, live, back, refs, onStep }) {
+/* One composition (1440 x 900) showing state `st` (0 = before the first reason plays). `go` is the journey begun
+   towards the next state (the old state's things leave as it begins; a still has go = st). `live` hands the figures
+   and the typed prompt to the motion; a still shows their end values. `scrub` hands the journeys to whyMotion.js. */
+function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
   const n = (k) => (live ? (el) => { refs.current[k] = el } : undefined)
-  const head = st >= 4 ? 2 : st === 3 ? 1 : 0
+  const head = go >= 4 ? 2 : go >= 3 ? 1 : 0
   const cur = head
   const rowRef = useRef(null)
 
@@ -116,7 +109,8 @@ function Frame({ st, live, back, refs, onStep }) {
   }, [])
 
   return (
-    <div className={cx('wt-frame', `at-${st}`, st >= 1 && 's1', st >= 2 && 's2', st >= 3 && 's3', st >= 4 && 's4', back && 'is-back')}>
+    <div className={cx('wt-frame', `at-${st}`, st >= 1 && 's1', st >= 2 && 's2', st >= 3 && 's3', st >= 4 && 's4',
+      go >= 2 && 'g2', go >= 3 && 'g3', go >= 4 && 'g4', scrub && 'is-scrub', back && 'is-back')}>
       {/* the sky (909:690), three frames wide so wide screens see it run on */}
       <svg className="wt-sky" width="4320" height="900" viewBox="-1440 0 4320 900" aria-hidden>
         {[-1440, 0, 1440].map((o) => STARS.map(([x, y, a], i) => <rect key={`${o}-${i}`} x={x + o} y={y} width="2" height="2" fill="#fff" fillOpacity={a} />))}
@@ -130,16 +124,27 @@ function Frame({ st, live, back, refs, onStep }) {
         </div>
       ))}
 
-      {/* state 1: public comments gathering by topic (909:761), then pouring into one audience (910:811) */}
+      {/* the planet (938:2): its surface hides the stars below the edge, the limb fades out at both ends */}
+      <div className="wt-planet" aria-hidden>
+        <span className="wt-surface" />
+        <img className="wt-limb" src={A('limb.svg')} width="1441" height="93" alt="" draggable="false" />
+      </div>
+
+      {/* state 1: public comments gathering by topic (909:761), then pouring into one audience (910:811). The dots
+          (whyMotion.js) skim the horizon on their way in, so they sit over the planet and under the labels */}
       <div className="wt-particles" aria-hidden><img src={A('particles.webp')} width="786" height="438" alt="" draggable="false" /></div>
       <div className="wt-pour" aria-hidden><div className="wt-pour-in"><img src={A('pour.webp')} width="692" height="446" alt="" draggable="false" /></div></div>
+      {scrub && <canvas className="wt-dots" width="1000" height="680" aria-hidden />}
       <div className="wt-topics" aria-hidden>
-        {TOPICS.map((t, i) => (
-          <span key={t.label} className="wt-topic" style={{ left: t.x, top: t.y, color: t.c, '--c': t.rgb, '--i': i }}>{t.label}</span>
+        {/* the outer span dims as its comments leave (whyMotion.js), the pill itself pops in (whytest.css) */}
+        {TOPICS.map((t) => (
+          <span key={t.label} className="wt-topic-at" style={{ left: t.x, top: t.y }}>
+            <span className="wt-topic" style={{ color: t.c, '--c': t.rgb, '--d': `${t.at}ms` }}>{t.label}</span>
+          </span>
         ))}
       </div>
-      {POSTS.map((p, i) => (
-        <div key={p.text} className="wt-post" style={{ left: p.x, top: p.y, '--i': i }} aria-hidden>
+      {POSTS.map((p) => (
+        <div key={p.text} className="wt-post" style={{ left: p.x, top: p.y, '--d': `${p.at}ms` }} aria-hidden>
           <Face src="v2-1" j={0} />
           <span className="wt-post-body">
             <span className="wt-post-text">{p.text}</span>
@@ -152,18 +157,13 @@ function Frame({ st, live, back, refs, onStep }) {
         <span className="wt-said-label">{SAID_LABEL}</span>
         <ul className="wt-said-list">
           {SAID.map((s, i) => (
-            <li key={s} className="wt-said-item" style={{ '--i': i }}>
+            <li key={s} className="wt-said-item" style={{ '--d': `${SAID_AT[i]}ms` }}>
               <s className="wt-said-text">{s}<span className="wt-strike" aria-hidden /></s>
             </li>
           ))}
         </ul>
       </div>
 
-      {/* the planet (938:2): its surface hides the stars below the edge, the limb fades out at both ends */}
-      <div className="wt-planet" aria-hidden>
-        <span className="wt-surface" />
-        <img className="wt-limb" src={A('limb.svg')} width="1441" height="93" alt="" draggable="false" />
-      </div>
       {/* the edge lit end to end (935:8), in two halves that travel out from the middle */}
       <div className="wt-rim4 is-l" aria-hidden><img src={A('rim-l.svg')} width="696" height="122" alt="" draggable="false" /></div>
       <div className="wt-rim4 is-r" aria-hidden><img src={A('rim-r.svg')} width="696" height="122" alt="" draggable="false" /></div>
@@ -205,12 +205,16 @@ function Frame({ st, live, back, refs, onStep }) {
           card, then lifts into the prompt box. The rider turns back as the ride turns, so it stays upright. */}
       <div className="wt-ride is-node">
         <div className="wt-rider">
-          <img className="wt-waiting" src={A('waiting.svg')} width="12" height="12" alt="" draggable="false" aria-hidden />
-          <span className="wt-node" aria-hidden>
-            <img className="wt-node-ring" src={A('group-ring.svg')} width="56" height="56" alt="" draggable="false" />
-            {[[20, 8], [8, 30], [32, 30]].map(([x, y], j) => (
-              <span key={j} className="wt-nf" style={{ left: x, top: y, '--j': j }}><img src={A(`node-${j + 1}.png`)} width="20" height="20" alt="" draggable="false" /></span>
-            ))}
+          {/* the outer spans are the journeys' (whyMotion.js: the dot swells as comments land, the group flies into
+              the prompt box); the inner ones keep their own pop */}
+          <span className="wt-waiting-at" aria-hidden><img className="wt-waiting" src={A('waiting.svg')} width="12" height="12" alt="" draggable="false" /></span>
+          <span className="wt-fly" aria-hidden>
+            <span className="wt-node">
+              <img className="wt-node-ring" src={A('group-ring.svg')} width="56" height="56" alt="" draggable="false" />
+              {[[20, 8, 200], [8, 30, 290], [32, 30, 370]].map(([x, y, d], j) => (
+                <span key={j} className="wt-nf" style={{ left: x, top: y, '--d': `${d}ms` }}><img src={A(`node-${j + 1}.png`)} width="20" height="20" alt="" draggable="false" /></span>
+              ))}
+            </span>
           </span>
           <div className="wt-card">
             <span className="wt-card-name">{AUDIENCE.name}</span>
@@ -255,7 +259,7 @@ function Frame({ st, live, back, refs, onStep }) {
           </div>
           <div className="wt-aud">
             <span className="wt-aud-l">
-              <span className="wt-aud-faces">{[1, 2, 3, 4].map((f, j) => <span key={f} style={{ '--j': j }}><img src={A(`c-${f}.png`)} width="28" height="28" alt="" draggable="false" /></span>)}</span>
+              <span className="wt-aud-faces">{[40, 120, 190, 250].map((d, j) => <span key={j} style={{ '--d': `${d}ms` }}><img src={A(`c-${j + 1}.png`)} width="28" height="28" alt="" draggable="false" /></span>)}</span>
               <span className="wt-aud-label"><span className="wt-aud-name">{AUDIENCE.name}</span><span className="wt-dim">ready to answer</span></span>
             </span>
             <span className="wt-pick"><span>Pick audience</span><img src={A('chevron.svg')} width="12" height="12" alt="" draggable="false" /></span>
@@ -319,7 +323,7 @@ function runType(el, text, delay) {
 }
 
 // when each figure starts, in ms after its state starts (whytest.css carries the same beats)
-const BEAT = { people: 1500, secs1: 930, share1: 1080, secs2: 3100, share2: 3250, type: 1400 }
+const BEAT = { people: 760, secs1: 1000, share1: 1200, secs2: 3950, share2: 4150, type: 860 }
 
 // what each still shows, for screen readers (the stills themselves are pictures)
 const STILL_LABEL = {
@@ -349,12 +353,13 @@ function StackView({ s }) {
 export default function WhyTest({ onAsk }) {
   const rootRef = useRef(null), pinRef = useRef(null), stageRef = useRef(null)
   const refs = useRef({})
-  const [st, setSt] = useState(0)
-  const [back, setBack] = useState(false)
+  // st: the state reached; go: the journey begun towards the next one; back: the last change went backwards
+  const [{ st, go, back }, setFlags] = useState({ st: 0, go: 0, back: false })
   const [stack, setStack] = useState(false)
   const [reduced] = useState(still)
   const geo = useRef({ top: 0, V: 900 })
   const scroller = useRef(null)
+  const motion = useRef(null)
 
   // phones (under 760) get the stills, and so does any screen that would draw the frame under 0.7 of its size: past
   // that the text gets too small, and browser zoom (which shrinks the screen in CSS px) would do nothing
@@ -378,7 +383,6 @@ export default function WhyTest({ onAsk }) {
     if (stack) return
     const root = rootRef.current, pin = pinRef.current, stage = stageRef.current
     if (!root || !pin || !stage) return
-    if (SPRING) root.style.setProperty('--wt-spring', SPRING)
     scroller.current = root.closest('.hm-root') || document.scrollingElement
     const sc = scroller.current
     const measure = () => {
@@ -395,6 +399,7 @@ export default function WhyTest({ onAsk }) {
       root.style.height = `${Math.round(V * (1 + PIN / 100))}px`
       geo.current.V = V
       measure()
+      motion.current?.resize() // the dots' canvas follows the frame's scale
     }
     const ro = new ResizeObserver(layout)
     ro.observe(pin)
@@ -405,9 +410,18 @@ export default function WhyTest({ onAsk }) {
     return () => { ro.disconnect(); ro2.disconnect(); root.style.height = '' }
   }, [stack])
 
-  // the scroll picks the state; it starts once the scroll has rested on it for 140 ms
+  // the scroll story: the journeys follow the scroll, the states start as each journey lands (whyMotion.js)
   useEffect(() => {
-    if (stack) return
+    if (stack || reduced) return
+    const sc = scroller.current, frame = stageRef.current?.querySelector('.wt-frame')
+    if (!sc || !frame) return
+    motion.current = startWhyMotion({ root: rootRef.current, frame, sc, geo: geo.current, onFlags: setFlags })
+    return () => { motion.current?.stop(); motion.current = null }
+  }, [stack, reduced])
+
+  // reduced motion: the scroll picks the state, once it has rested on it for 140 ms, and the frames crossfade
+  useEffect(() => {
+    if (stack || !reduced) return
     const sc = scroller.current
     if (!sc) return
     let want = -1, have = 0, timer = 0, raf = 0
@@ -420,13 +434,13 @@ export default function WhyTest({ onAsk }) {
       if (s === want) return
       want = s
       clearTimeout(timer)
-      timer = setTimeout(() => { setBack(want < have); have = want; setSt(want) }, DWELL)
+      timer = setTimeout(() => { const b = want < have; have = want; setFlags({ st: want, go: want, back: b }) }, DWELL)
     }
     const on = () => { if (!raf) raf = requestAnimationFrame(read) }
     sc.addEventListener('scroll', on, { passive: true })
     read()
     return () => { sc.removeEventListener('scroll', on); clearTimeout(timer); cancelAnimationFrame(raf) }
-  }, [stack])
+  }, [stack, reduced])
 
   // loops rest while the section is off screen
   useEffect(() => {
@@ -442,21 +456,24 @@ export default function WhyTest({ onAsk }) {
     if (stack || reduced || back) return
     const r = refs.current
     const stops = []
-    if (st === 2) stops.push(runCount(r.people, AUDIENCE.people, { delay: BEAT.people, dur: 700, ease: EASE.arrive, f: fmt }))
+    // the prompt box rises in empty while the audience lifts into it; Priya starts typing once it has landed
+    if (go >= 4 && st < 4 && r.typed) r.typed.textContent = ''
+    if (st === 2) stops.push(runCount(r.people, AUDIENCE.people, { delay: BEAT.people, dur: 1200, ease: EASE.arrive, f: fmt }))
     if (st === 3) {
-      stops.push(runCount(r.secs1, 34, { delay: BEAT.secs1, dur: 600, f: (v) => `${v} s` }))
-      stops.push(runCount(r.share1, 38, { delay: BEAT.share1, dur: 700, f: (v) => `${v}%` }))
-      stops.push(runCount(r.secs2, 31, { delay: BEAT.secs2, dur: 600, f: (v) => `${v} s` }))
-      stops.push(runCount(r.share2, 61, { delay: BEAT.share2, dur: 700, f: (v) => `${v}%` }))
+      stops.push(runCount(r.secs1, 34, { delay: BEAT.secs1, dur: 760, f: (v) => `${v} s` }))
+      stops.push(runCount(r.share1, 38, { delay: BEAT.share1, dur: 960, f: (v) => `${v}%` }))
+      stops.push(runCount(r.secs2, 31, { delay: BEAT.secs2, dur: 760, f: (v) => `${v} s` }))
+      stops.push(runCount(r.share2, 61, { delay: BEAT.share2, dur: 960, f: (v) => `${v}%` }))
     }
     if (st === 4) stops.push(runType(r.typed, PROMPT, BEAT.type))
     return () => stops.forEach((f) => f())
-  }, [st, stack, reduced, back])
+  }, [st, go, stack, reduced, back])
 
-  // a reason clicked: glide to where it plays, at the page's calm pace
+  // a reason clicked: glide to where it plays, at the page's calm pace (the journeys on the way don't wait as long)
   const goTo = (i) => {
     const sc = scroller.current
     if (!sc) return
+    motion.current?.hurry([1, 3, 4][i])
     const y = geo.current.top + (GO[i] / 100) * geo.current.V
     if (sc.__smooth?.to) sc.__smooth.to(y)
     else sc.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' })
@@ -491,7 +508,7 @@ export default function WhyTest({ onAsk }) {
       <h2 id="wt-title" className="wt-sr">Why teams test with Planetarium</h2>
       <div ref={pinRef} className="wt-pin">
         <div ref={stageRef} className="wt-stage">
-          <Frame st={st} live back={back} refs={refs} onStep={goTo} />
+          <Frame st={st} go={go} live scrub={!reduced} back={back} refs={refs} onStep={goTo} />
           {/* out of the tab order until it's on screen */}
           <div inert={st < 4}><AskCta className={cx('wt-cta', st >= 4 && 'is-on')} onAsk={onAsk} links={false} /></div>
         </div>

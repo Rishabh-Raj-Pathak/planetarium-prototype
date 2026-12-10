@@ -1,12 +1,20 @@
 /* "Why teams test" (WhyTest.jsx). Values are the Figma website file's: state 1 is 909:689 (Desktop - 1), states 2-4
    are 910:689, 911:689 and 913:694, all 1440 x 900; positions below are frame px. Motion follows the notes beside the
-   states (914:702 / 709 / 715) and animation.md: transform and opacity only. Each element rests hidden, a state's
-   class (.s1 to .s4, cumulative) brings it in with its beat's delay, and leaving a state takes it back fast and
-   accelerating. Going back (.is-back) drops the delays so the earlier frame returns at once. */
+   states (914:702 / 709 / 715) and animation.md: transform and opacity only.
+
+   How the classes work. `.s1`-`.s4` (cumulative) mean a state has been reached: its things come in on their beats,
+   timed from that moment. `.g2`-`.g4` mean the journey towards that state has begun: the old state's things leave as
+   it starts, together and a little quicker than they came, each towards where the story goes next. The journeys
+   themselves (the dots pouring, the audience sliding and lifting, the prompt box rising, the sky) are written by
+   whyMotion.js on `.is-scrub` frames; the rules for them below only give reduced motion and the phone stills their
+   end frames. Going back (.is-back) drops the delays so the earlier frame returns at once.
+
+   Dec 10 retime (Rishabh: "it looks really fast"): entrances 500-900 ms on decelerating curves, exits 400-600 ms that
+   start soft (--ease-fade-out), nothing under 300 ms but the small pops, and each state's beats overlap so they read
+   as one wave instead of a queue. */
 
 .wt-root { position: relative; z-index: 3; background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --wt-pen: cubic-bezier(0.45, 0.05, 0.35, 1); --wt-flight: cubic-bezier(0.45, 0, 0.15, 1); --wt-arrive: cubic-bezier(0.25, 0.55, 0.3, 1);
-  --wt-spring: cubic-bezier(0.22, 1, 0.36, 1); /* WhyTest.jsx swaps in the sampled spring */ }
+  --wt-pen: cubic-bezier(0.45, 0.05, 0.35, 1); --wt-flight: cubic-bezier(0.45, 0, 0.15, 1); --wt-arrive: cubic-bezier(0.25, 0.55, 0.3, 1); }
 .wt-root p, .wt-root h2, .wt-root h3, .wt-root ul, .wt-root ol { margin: 0; padding: 0; list-style: none; }
 .wt-root s { text-decoration: none; }
 .wt-sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -18,17 +26,17 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 
-/* the pin: one screen held for three screens of scroll; the stage is the 1440 x 900 frame scaled to fit */
+/* the pin: one screen held for four screens of scroll; the stage is the 1440 x 900 frame scaled to fit */
 .wt-pin { position: sticky; top: 0; height: var(--wt-v, 100vh); overflow: hidden; }
 .wt-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
 .wt-frame { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; }
 .wt-frame > * { position: absolute; }
 .wt-frame img { display: block; max-width: none; user-select: none; }
 
-/* ---- the sky (909:690): it travels 40px left per reason */
-.wt-sky { left: -1440px; top: 0; pointer-events: none; transition: transform 600ms var(--ease-travel); }
-.wt-frame.s3 .wt-sky { transform: translateX(-40px); transition: transform 900ms var(--ease-travel); }
-.wt-frame.s4 .wt-sky { transform: translateX(-80px); transition: transform 900ms var(--ease-travel); }
+/* ---- the sky (909:690): it travels 40px left per reason (with the journeys on .is-scrub) */
+.wt-sky { left: -1440px; top: 0; pointer-events: none; }
+.wt-frame.s3 .wt-sky { transform: translateX(-40px); }
+.wt-frame.s4 .wt-sky { transform: translateX(-80px); }
 
 /* ---- state 1: what people tell a survey (909:788) */
 .wt-said { left: 80px; top: 380px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
@@ -38,56 +46,58 @@
   background: linear-gradient(rgba(255,255,255,0.03), rgba(255,255,255,0.03)), rgba(14,14,14,0.72);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.45); }
 .wt-said-text { position: relative; font-size: 13px; line-height: 20px; color: #9e9e9e; white-space: nowrap; }
-/* the pen line through each answer, drawn like a hand would (animation.md: 0.42 s + width / 1600, the next at 70%) */
-.wt-strike { position: absolute; left: -1px; right: -1px; top: 10px; height: 1px; background: #9e9e9e; transform: scaleX(0); transform-origin: 0 50%; transition: transform 200ms var(--ease-accel); }
+/* the pen line through each answer, drawn like a hand would (animation.md: 0.42 s + width / 1600, the next at 70%),
+   once all three have landed */
+.wt-strike { position: absolute; left: -1px; right: -1px; top: 10px; height: 1px; background: #9e9e9e; transform: scaleX(0); transform-origin: 0 50%; transition: transform 300ms var(--ease-accel); }
 
-.wt-frame .wt-said-label, .wt-frame .wt-said-item { opacity: 0; transform: translateY(8px); transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
-.wt-frame.s1 .wt-said-label { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out), transform 360ms var(--ease-out); }
-.wt-frame.s1 .wt-said-item { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) calc(80ms + var(--i) * 80ms), transform 360ms var(--ease-out) calc(80ms + var(--i) * 80ms); }
-.wt-frame.s1 .wt-said-item:nth-child(1) .wt-strike { transform: none; transition: transform 514ms var(--wt-pen) 600ms; }
-.wt-frame.s1 .wt-said-item:nth-child(2) .wt-strike { transform: none; transition: transform 528ms var(--wt-pen) 960ms; }
-.wt-frame.s1 .wt-said-item:nth-child(3) .wt-strike { transform: none; transition: transform 550ms var(--wt-pen) 1330ms; }
-/* 1 → 2: the struck answers sink and fade */
-.wt-frame.s2 .wt-said-label, .wt-frame.s2 .wt-said-item { opacity: 0; transform: translateY(12px); transition: opacity 360ms var(--ease-accel) calc(var(--i, 0) * 40ms), transform 360ms var(--ease-accel) calc(var(--i, 0) * 40ms); }
+.wt-frame .wt-said-label, .wt-frame .wt-said-item { opacity: 0; transform: translateY(8px); transition: opacity 360ms var(--ease-fade-out), transform 400ms var(--ease-accel); }
+.wt-frame.s1 .wt-said-label { opacity: 1; transform: none; transition: opacity 560ms var(--ease-out) 200ms, transform 760ms var(--ease-out) 200ms; }
+.wt-frame.s1 .wt-said-item { opacity: 1; transform: none; transition: opacity 560ms var(--ease-out) var(--d), transform 760ms var(--ease-out) var(--d); }
+.wt-frame.s1 .wt-said-item:nth-child(1) .wt-strike { transform: none; transition: transform 514ms var(--wt-pen) 1200ms; }
+.wt-frame.s1 .wt-said-item:nth-child(2) .wt-strike { transform: none; transition: transform 528ms var(--wt-pen) 1560ms; }
+.wt-frame.s1 .wt-said-item:nth-child(3) .wt-strike { transform: none; transition: transform 550ms var(--wt-pen) 1930ms; }
+/* the comments start to pour: the struck answers sink away together */
+.wt-frame.g2 .wt-said-label, .wt-frame.g2 .wt-said-item { opacity: 0; transform: translateY(12px); transition: opacity 520ms var(--ease-fade-out), transform 620ms var(--ease-accel); }
 
-/* ---- the clusters of public comments (909:761): they bloom, breathe, then pour onto the planet (910:811) */
-.wt-particles { left: 574px; top: 240px; width: 786px; height: 438px; pointer-events: none; opacity: 0; transform: scale(0.94); transform-origin: 62% 50%; transition: opacity 360ms var(--ease-accel), transform 360ms var(--ease-accel); }
+/* ---- the clusters of public comments. On .is-scrub frames they're the dots on the canvas (whyMotion.js); reduced
+   motion and the phone stills use the Figma renders: the clusters (909:761) and their pour (910:811) */
+.wt-dots { left: 440px; top: 130px; width: 1000px; height: 680px; pointer-events: none; }
+.wt-frame.is-scrub .wt-particles, .wt-frame.is-scrub .wt-pour { display: none; }
+.wt-particles { left: 574px; top: 240px; width: 786px; height: 438px; pointer-events: none; opacity: 0; transition: opacity 400ms var(--ease-fade-out); }
 .wt-particles img { width: 786px; height: 438px; }
-.wt-frame.s1 .wt-particles { opacity: 1; transform: none; transition: opacity 800ms var(--ease-reveal) 200ms, transform 1100ms var(--ease-reveal) 200ms; }
+.wt-frame.s1 .wt-particles { opacity: 1; transition: opacity 900ms var(--ease-reveal) 200ms; }
 .wt-frame.at-1 .wt-particles img { animation: wt-breathe 6s var(--ease-sway) 1.4s infinite alternate; }
-.wt-frame.s2 .wt-particles { opacity: 0; transform: translateY(20px) scale(0.98); transition: opacity 700ms var(--ease-accel) 150ms, transform 900ms var(--wt-flight) 100ms; }
+.wt-frame.g2 .wt-particles { opacity: 0; transition: opacity 700ms var(--ease-fade-out); }
 @keyframes wt-breathe { from { opacity: 1; } to { opacity: 0.8; } }
-/* the pour comes down like a curtain: the window travels while its picture stays put; the soft edge sits below the
-   picture, so at rest nothing is cut */
-.wt-pour { left: 610px; top: 290px; width: 692px; height: 566px; overflow: hidden; pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 120px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 120px), transparent);
-  transform: translateY(-566px); transition: transform 360ms var(--ease-accel), opacity 360ms var(--ease-accel); }
-.wt-pour-in { position: absolute; left: 0; top: 0; width: 692px; height: 566px; transform: translateY(566px); transition: transform 360ms var(--ease-accel); }
+.wt-pour { left: 610px; top: 290px; width: 692px; height: 446px; pointer-events: none; opacity: 0; transition: opacity 400ms var(--ease-fade-out); }
+.wt-pour-in { position: absolute; left: 0; top: 0; width: 692px; height: 446px; }
 .wt-pour img { width: 692px; height: 446px; }
-.wt-frame.s2 .wt-pour, .wt-frame.s2 .wt-pour-in { transform: none; transition: transform 1400ms var(--wt-flight) 100ms; }
-.wt-frame.s3 .wt-pour { opacity: 0; transition: opacity 300ms var(--ease-accel); }
+.wt-frame.s2 .wt-pour { opacity: 1; transition: opacity 900ms var(--ease-out); }
+.wt-frame.g3 .wt-pour { opacity: 0; transition: opacity 500ms var(--ease-fade-out); }
 
-/* topic pills (909:762): they pop in, then fade back once the comments pour */
+/* topic pills (909:762): they pop in once their comments have gathered. The outer span dims as the comments leave
+   (whyMotion.js); without it, a class does the same in one step */
 .wt-topics { left: 0; top: 0; width: 1440px; height: 900px; pointer-events: none; }
-.wt-topic { position: absolute; display: flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap;
+.wt-topic-at { position: absolute; }
+.wt-topic { position: relative; display: flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 13px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap;
   background: linear-gradient(180deg, rgba(var(--c),0.2), rgba(var(--c),0.1)), rgba(14,14,14,0.88);
   --st: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03)); box-shadow: 0 1px 2px rgba(0,0,0,0.3);
-  opacity: 0; transform: scale(0.9); transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
-.wt-frame.s1 .wt-topic { opacity: 1; transform: none; transition: opacity 200ms var(--ease-out) calc(700ms + var(--i) * 80ms), transform 300ms var(--ease-pop-soft) calc(700ms + var(--i) * 80ms); }
-.wt-frame.s2 .wt-topic { opacity: 0.32; transition: opacity 600ms var(--ease-out) 200ms; }
-.wt-frame.s3 .wt-topic { opacity: 0; transition: opacity 300ms var(--ease-accel); }
+  opacity: 0; transform: scale(0.9); transition: opacity 320ms var(--ease-fade-out), transform 360ms var(--ease-accel); }
+.wt-frame.s1 .wt-topic { opacity: 1; transform: none; transition: opacity 400ms var(--ease-out) var(--d), transform 560ms var(--ease-pop-soft) var(--d); }
+.wt-frame:not(.is-scrub).s2 .wt-topic { opacity: 0.32; transition: opacity 600ms var(--ease-out); }
+.wt-frame:not(.is-scrub).g3 .wt-topic { opacity: 0; transition: opacity 400ms var(--ease-fade-out); }
 
-/* two of the comments (909:772, 909:780) */
+/* two of the comments (909:772, 909:780): they arrive after the pills; as the pour starts they sink with it */
 .wt-post { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px 10px 10px; border-radius: 14px; background: linear-gradient(180deg, #222226, #161618);
   --st: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 4px rgba(0,0,0,0.5), 0 20px 22px rgba(0,0,0,0.72);
-  opacity: 0; transform: translateY(8px); transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
+  opacity: 0; transform: translateY(8px); transition: opacity 360ms var(--ease-fade-out), transform 400ms var(--ease-accel); }
 .wt-post-body { display: flex; flex-direction: column; gap: 2px; white-space: nowrap; }
 .wt-post-text { font-size: 13px; line-height: 20px; color: #e6e6e6; }
 .wt-meta { display: flex; align-items: baseline; gap: 4px; font-size: 12px; line-height: 16px; color: #9e9e9e; }
 .wt-meta-n { color: #e6e6e6; }
-.wt-frame.s1 .wt-post { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) calc(1000ms + var(--i) * 120ms), transform 420ms var(--wt-arrive) calc(1000ms + var(--i) * 120ms); }
-.wt-frame.s2 .wt-post { opacity: 0; transform: translateY(-6px); transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
+.wt-frame.s1 .wt-post { opacity: 1; transform: none; transition: opacity 560ms var(--ease-out) var(--d), transform 800ms var(--wt-arrive) var(--d); }
+.wt-frame.g2 .wt-post { opacity: 0; transform: translateY(12px); transition: opacity 480ms var(--ease-fade-out), transform 620ms var(--ease-accel); }
 
 /* a face in its dark ring (posts, voices) */
 .wt-face { display: flex; flex: none; padding: 2px; border-radius: 10px; background: #121212; }
@@ -99,64 +109,71 @@
   background: linear-gradient(180deg, rgba(255,255,255,0.035) 0, rgba(255,255,255,0.012) 99px, rgba(255,255,255,0) 220px), #0e0e0e; }
 .wt-limb { position: absolute; left: -0.5px; top: 679.5px; width: 1441px; height: 92.45px; }
 
-/* the light that rides with the audience (state 2's rim light, 937:8). Two rides turn about the planet's centre with
-   the same timing: the light adds itself to the planet, the audience and its card stay plain. The rider turns back
-   about the audience, so the group and its card stay upright the whole way. */
-.wt-ride { left: 0; top: 0; width: 1440px; height: 900px; pointer-events: none; transform-origin: 720px 3560px; transition: transform 600ms var(--wt-spring); }
+/* the light that rides with the audience (state 2's rim light, 937:8). Two rides turn about the planet's centre
+   together: the light adds itself to the planet, the audience and its card stay plain. The rider turns back about the
+   audience, so the group and its card stay upright the whole way. Their angles are the journeys' (whyMotion.js);
+   these are the end frames. */
+.wt-ride { left: 0; top: 0; width: 1440px; height: 900px; pointer-events: none; transform-origin: 720px 3560px; }
 .wt-ride.is-light { mix-blend-mode: plus-lighter; }
-.wt-rider { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 1056px 700px; transition: transform 600ms var(--wt-spring); }
-/* 2 → 3: the audience slides left along the edge (spring 0.46 / 0.86) and its light travels with it */
-.wt-frame.s3 .wt-ride { transform: rotate(-16.94deg); transition: transform 600ms var(--wt-spring) 120ms; }
-.wt-frame.s3 .wt-rider { transform: rotate(16.94deg); transition: transform 600ms var(--wt-spring) 120ms; }
-/* 3 → 4: the light travels to the middle of the edge as the whole edge lights */
-.wt-frame.s4 .wt-ride { transform: rotate(-6.7deg); transition: transform 900ms var(--ease-travel) 200ms; }
-.wt-frame.s4 .wt-rider { transform: rotate(6.7deg); transition: transform 900ms var(--ease-travel) 200ms; }
+.wt-rider { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 1056px 700px; }
+.wt-frame.s3 .wt-ride { transform: rotate(-16.94deg); }
+.wt-frame.s3 .wt-rider { transform: rotate(16.94deg); }
+.wt-frame.s4 .wt-ride { transform: rotate(-6.7deg); }
+.wt-frame.s4 .wt-rider { transform: rotate(6.7deg); }
 
-.wt-rim { position: absolute; left: 760px; top: 660px; width: 592px; height: 126px; opacity: 0; transform: scale(0.7); transform-origin: 296px 40px; transition: opacity 300ms var(--ease-accel), transform 300ms var(--ease-accel); }
-/* light arrives where the comments land */
-.wt-frame.s2 .wt-rim { opacity: 1; transform: none; transition: opacity 700ms var(--ease-out) 1100ms, transform 900ms var(--ease-out) 1100ms; }
-.wt-frame.s4 .wt-rim { opacity: 0; transition: opacity 500ms var(--ease-accel) 1500ms; }
+.wt-rim { position: absolute; left: 760px; top: 660px; width: 592px; height: 126px; opacity: 0; transform: scale(0.7); transform-origin: 296px 40px; transition: opacity 400ms var(--ease-fade-out), transform 440ms var(--ease-accel); }
+/* light arrives where the comments landed, as the group opens */
+.wt-frame.s2 .wt-rim { opacity: 1; transform: none; transition: opacity 900ms var(--ease-out) 300ms, transform 1200ms var(--ease-out) 300ms; }
+/* in the prompt box's state the whole edge lights, and this light gives way to it */
+.wt-frame.s4 .wt-rim { opacity: 0; transition: opacity 800ms var(--ease-fade-out) 1400ms; }
 
 /* the edge lit end to end (935:8): each half travels out from the middle behind a soft leading edge */
-.wt-rim4 { top: 660px; width: 696px; height: 122px; overflow: hidden; pointer-events: none; mix-blend-mode: plus-lighter; transition: transform 400ms var(--ease-accel); }
-.wt-rim4 img { width: 696px; height: 122px; transition: transform 400ms var(--ease-accel); }
+.wt-rim4 { top: 660px; width: 696px; height: 122px; overflow: hidden; pointer-events: none; mix-blend-mode: plus-lighter; transition: transform 500ms var(--ease-accel); }
+.wt-rim4 img { width: 696px; height: 122px; transition: transform 500ms var(--ease-accel); }
 .wt-rim4.is-l { left: 24px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 120px); mask-image: linear-gradient(90deg, transparent, #000 120px); transform: translateX(696px); }
 .wt-rim4.is-l img { transform: translateX(-696px); }
 .wt-rim4.is-r { left: 720px; -webkit-mask-image: linear-gradient(270deg, transparent, #000 120px); mask-image: linear-gradient(270deg, transparent, #000 120px); transform: translateX(-696px); }
 .wt-rim4.is-r img { transform: translateX(696px); }
-.wt-frame.s4 .wt-rim4, .wt-frame.s4 .wt-rim4 img { transform: none; transition: transform 900ms var(--ease-travel) 1500ms; }
+.wt-frame.s4 .wt-rim4, .wt-frame.s4 .wt-rim4 img { transform: none; transition: transform 1400ms var(--ease-travel) 1500ms; }
 
-/* ---- the audience (909:822 → 937:13): a waiting dot that opens into the group */
-.wt-waiting { position: absolute; left: 1050px; top: 694px; width: 12px; height: 12px; opacity: 0; transform: scale(0.6); transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
-.wt-frame.s1 .wt-waiting { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 1300ms, transform 360ms var(--ease-pop-soft) 1300ms; }
-.wt-frame.s2 .wt-waiting { opacity: 0; transform: scale(2.4); transition: opacity 300ms var(--ease-out) 1200ms, transform 400ms var(--ease-out) 1200ms; }
-.wt-node { position: absolute; left: 1024px; top: 668px; width: 64px; height: 64px; border-radius: 32px; background: #000;
+/* ---- the audience (909:822 → 937:13): a waiting dot that swells as the comments land, then opens into the group */
+.wt-waiting-at { position: absolute; left: 1050px; top: 694px; width: 12px; height: 12px; }
+.wt-waiting { position: absolute; left: 0; top: 0; width: 12px; height: 12px; opacity: 0; transform: scale(0.6); transition: opacity 300ms var(--ease-fade-out), transform 300ms var(--ease-accel); }
+.wt-frame.s1 .wt-waiting { opacity: 1; transform: none; transition: opacity 440ms var(--ease-out) 2200ms, transform 560ms var(--ease-pop-soft) 2200ms; }
+/* it becomes the group: grows into it as it fades */
+.wt-frame.s2 .wt-waiting { opacity: 0; transform: scale(2.4); transition: opacity 420ms var(--ease-out), transform 600ms var(--ease-out); }
+.wt-frame.is-scrub.s2 .wt-waiting { transform: scale(1.6); }
+/* the group: the outer span carries it into the prompt box (whyMotion.js), the group itself pops */
+.wt-fly { position: absolute; left: 1024px; top: 668px; width: 64px; height: 64px; }
+.wt-node { position: absolute; left: 0; top: 0; width: 64px; height: 64px; border-radius: 32px; background: #000;
   --st: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04)); box-shadow: 0 2px 2px rgba(0,0,0,0.6), 0 12px 14px rgba(0,0,0,0.8);
-  opacity: 0; transform: scale(0.1875); transition: opacity 240ms var(--ease-accel), transform 300ms var(--ease-accel); }
+  opacity: 0; transform: scale(0.1875); transition: opacity 300ms var(--ease-fade-out), transform 420ms var(--ease-accel); }
 .wt-node::after { inset: -1px; } /* the group's stroke sits outside it */
 .wt-node-ring { position: absolute; left: 4px; top: 4px; width: 56px; height: 56px; }
-.wt-nf { position: absolute; width: 24px; height: 24px; padding: 2px; border-radius: 50%; background: #000; opacity: 0; transform: scale(0.6); transition: opacity 160ms var(--ease-accel), transform 160ms var(--ease-accel); }
+.wt-nf { position: absolute; width: 24px; height: 24px; padding: 2px; border-radius: 50%; background: #000; opacity: 0; transform: scale(0.6); transition: opacity 200ms var(--ease-fade-out), transform 200ms var(--ease-accel); }
 .wt-nf img { width: 20px; height: 20px; border-radius: 50%; }
-.wt-frame.s2 .wt-node { opacity: 1; transform: none; transition: opacity 200ms var(--ease-out) 1200ms, transform 520ms var(--ease-pop-soft) 1200ms; }
-.wt-frame.s2 .wt-nf { opacity: 1; transform: none; transition: opacity 160ms var(--ease-out) calc(1350ms + var(--j) * 60ms), transform 320ms var(--ease-pop-soft) calc(1350ms + var(--j) * 60ms); }
-/* 3 → 4: the audience lifts off the planet into the box's audience bar (its faces at 412, 510) */
-.wt-frame.s4 .wt-node { opacity: 0; transform: translate(-308px, -170px) scale(0.375); transition: transform 700ms var(--wt-flight) 200ms, opacity 200ms var(--ease-accel) 750ms; }
+.wt-frame.s2 .wt-node { opacity: 1; transform: none; transition: opacity 320ms var(--ease-out), transform 760ms var(--ease-pop-soft); }
+.wt-frame.s2 .wt-nf { opacity: 1; transform: none; transition: opacity 260ms var(--ease-out) var(--d), transform 480ms var(--ease-pop-soft) var(--d); }
+/* the prompt box's state: it has landed in the box's audience bar (faces at 412, 510) and fades as its faces take over */
+.wt-frame.s4 .wt-node { opacity: 0; transform: translate(-308px, -170px) scale(0.375); }
+.wt-frame.is-scrub.s4 .wt-node { transform: none; transition: opacity 360ms var(--ease-fade-out); }
 
 /* its card (910:831): 40,857 counts up on the card's own curve */
 .wt-card { position: absolute; left: 918px; top: 744px; width: 276px; display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 14px; white-space: nowrap;
   background: linear-gradient(180deg, #222226, #161618);
   --st: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 4px 4px rgba(0,0,0,0.5), 0 22px 22px rgba(0,0,0,0.72);
-  opacity: 0; transform: translateY(8px); transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
+  opacity: 0; transform: translateY(8px); transition: opacity 360ms var(--ease-fade-out), transform 400ms var(--ease-accel); }
 .wt-card-name { font-size: 13px; line-height: 18px; font-weight: 500; color: #fff; }
 .wt-card-line { display: flex; align-items: baseline; gap: 4px; font-size: 12px; line-height: 16px; }
 .wt-card-n { color: #e6e6e6; }
-.wt-frame.s2 .wt-card { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 1500ms, transform 420ms var(--wt-arrive) 1500ms; }
-.wt-frame.s3 .wt-card { opacity: 0; transition: opacity 240ms var(--ease-accel); }
+.wt-frame.s2 .wt-card { opacity: 1; transform: none; transition: opacity 560ms var(--ease-out) 660ms, transform 760ms var(--wt-arrive) 660ms; }
+/* the audience sets off along the edge: its card stays behind and fades */
+.wt-frame.g3 .wt-card { opacity: 0; transform: translateY(6px); transition: opacity 420ms var(--ease-fade-out), transform 520ms var(--ease-accel); }
 /* in state 3 its name rides under it instead (930:713) */
-.wt-node-label { position: absolute; left: 984px; top: 742px; width: 146px; text-align: center; font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; opacity: 0; transition: opacity 240ms var(--ease-accel); }
-.wt-frame.s3 .wt-node-label { opacity: 1; transition: opacity 300ms var(--ease-out) 520ms; }
-.wt-frame.s4 .wt-node-label { opacity: 0; transition: opacity 240ms var(--ease-accel); }
+.wt-node-label { position: absolute; left: 984px; top: 742px; width: 146px; text-align: center; font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; opacity: 0; transition: opacity 320ms var(--ease-fade-out); }
+.wt-frame.s3 .wt-node-label { opacity: 1; transition: opacity 640ms var(--ease-out) 300ms; }
+.wt-frame.g4 .wt-node-label { opacity: 0; transition: opacity 320ms var(--ease-fade-out); }
 
 /* a figure that counts: the end value holds the width, the running copy draws over it and never moves the layout */
 .wt-count { display: inline-grid; font-variant-numeric: tabular-nums; }
@@ -164,19 +181,22 @@
 .wt-count-end { color: transparent; }
 .wt-count-run { width: 0; overflow: visible; }
 
-/* ---- state 3: the lines (933:6) */
+/* ---- state 3 (Instant), its beats from the moment the audience settles at its new place:
+   250 the route lights · 600 a pulse runs up it · 950 the first try lands, 34 s and 38% count · 1800 its voice ·
+   2300 the loop and Run with changes · 2900 the press · 3150 the answer runs the loop · 3900 the second try lands
+   and catches the light · 4150 61% · 4700 its voice. */
 .wt-route { left: 208px; top: 536px; }
 .wt-loop.is-1 { left: 560px; top: 344px; }
 .wt-loop.is-2 { left: 878px; top: 344px; }
 .wt-port.is-1 { left: 557px; top: 429px; }
 .wt-port.is-2 { left: 397px; top: 533px; }
-.wt-route, .wt-loop, .wt-port { opacity: 0; transition: opacity 240ms var(--ease-accel); }
-.wt-frame.s3 .wt-route, .wt-frame.s3 .wt-port.is-2 { opacity: 1; transition: opacity 300ms var(--ease-out) 420ms; }
-.wt-frame.s3 .wt-loop, .wt-frame.s3 .wt-port.is-1 { opacity: 1; transition: opacity 300ms var(--ease-out) 1800ms; }
-/* (.s4.s4: state 4 frames carry .s3 too, and these must beat the .s3 rules above that name a card or port) */
-.wt-frame.s4.s4 .wt-route, .wt-frame.s4.s4 .wt-loop, .wt-frame.s4.s4 .wt-port { opacity: 0; transition: opacity 240ms var(--ease-accel); }
+.wt-route, .wt-loop, .wt-port { opacity: 0; transition: opacity 320ms var(--ease-fade-out); }
+.wt-frame.s3 .wt-route, .wt-frame.s3 .wt-port.is-2 { opacity: 1; transition: opacity 640ms var(--ease-out) 250ms; }
+.wt-frame.s3 .wt-loop, .wt-frame.s3 .wt-port.is-1 { opacity: 1; transition: opacity 720ms var(--ease-out) 2300ms; }
+/* (.g4.g4: these must beat the .s3 rules above that name a port) */
+.wt-frame.g4.g4 .wt-route, .wt-frame.g4.g4 .wt-loop, .wt-frame.g4.g4 .wt-port { opacity: 0; transition: opacity 420ms var(--ease-fade-out); }
 
-/* a pulse runs up the route into the first try in under 400 ms (Doherty) */
+/* a pulse runs up the route into the first try */
 .wt-rp { width: 12px; height: 76px; opacity: 0; mix-blend-mode: plus-lighter; pointer-events: none; }
 .wt-rp img { position: absolute; }
 .wt-rp-glow, .wt-tp-glow { left: 0; top: 0; }
@@ -185,44 +205,44 @@
 .wt-rp.is-v img { scale: 1 -1; }
 .wt-rp.is-h { left: 264px; top: 498px; }
 .wt-rp.is-h img { rotate: -90deg; }
-.wt-frame.s3 .wt-rp.is-v { animation: wt-rp-v 380ms linear 560ms both; }
-.wt-frame.s3 .wt-rp.is-h { animation: wt-rp-h 380ms linear 560ms both; }
+.wt-frame.s3 .wt-rp.is-v { animation: wt-rp-v 560ms linear 600ms both; }
+.wt-frame.s3 .wt-rp.is-h { animation: wt-rp-h 560ms linear 600ms both; }
 @keyframes wt-rp-v { 0% { opacity: 0; transform: translateY(110px); } 12% { opacity: 1; } 44% { opacity: 1; } 52% { opacity: 0; transform: translateY(0); } 100% { opacity: 0; transform: translateY(0); } }
 @keyframes wt-rp-h { 0%, 44% { opacity: 0; transform: translateX(0); } 54% { opacity: 1; } 88% { opacity: 1; } 100% { opacity: 0; transform: translateX(100px); } }
 
-/* Run with changes (911:848, the report's button): it presses (scale 0.98, 180 ms) */
-.wt-rerun { left: 730px; top: 330px; opacity: 0; transform: translateY(4px); transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
+/* Run with changes (911:848, the report's button): it presses (scale 0.98) */
+.wt-rerun { left: 730px; top: 330px; opacity: 0; transform: translateY(4px); transition: opacity 320ms var(--ease-fade-out), transform 360ms var(--ease-accel); }
 .wt-rerun-in { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; font-size: 12px; line-height: 16px; font-weight: 500; color: #fff; white-space: nowrap;
   position: relative; background: linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.04)); --st: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.03)); }
 .wt-rerun-in img { width: 14px; height: 14px; }
-.wt-frame.s3 .wt-rerun { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 1900ms, transform 360ms var(--ease-out) 1900ms; }
-.wt-frame.s3 .wt-rerun-in { animation: wt-press 360ms var(--ease-ui) 2300ms both; }
-.wt-frame.s4 .wt-rerun { opacity: 0; transition: opacity 240ms var(--ease-accel); }
-@keyframes wt-press { 0%, 100% { transform: none; } 50% { transform: scale(0.98); } }
+.wt-frame.s3 .wt-rerun { opacity: 1; transform: none; transition: opacity 560ms var(--ease-out) 2400ms, transform 680ms var(--ease-out) 2400ms; }
+.wt-frame.s3 .wt-rerun-in { animation: wt-press 440ms var(--ease-ui) 2900ms both; }
+.wt-frame.g4 .wt-rerun { opacity: 0; transition: opacity 420ms var(--ease-fade-out); }
+@keyframes wt-press { 0%, 100% { transform: none; } 45% { transform: scale(0.98); } }
 
-/* the answer runs the loop over it (ease-travel, 700 ms) behind a soft leading edge that sits past the line at rest */
+/* the answer runs the loop over it behind a soft leading edge that sits past the line at rest */
 .wt-answer { left: 872px; top: 338px; width: 224px; height: 100px; overflow: hidden; pointer-events: none; mix-blend-mode: plus-lighter;
   -webkit-mask-image: linear-gradient(270deg, transparent, #000 48px); mask-image: linear-gradient(270deg, transparent, #000 48px);
-  transform: translateX(-224px); transition: transform 240ms var(--ease-accel), opacity 240ms var(--ease-accel); }
-.wt-answer-in { position: absolute; left: 0; top: 0; width: 224px; height: 100px; transform: translateX(224px); transition: transform 240ms var(--ease-accel); }
+  transform: translateX(-224px); transition: transform 320ms var(--ease-accel), opacity 320ms var(--ease-fade-out); }
+.wt-answer-in { position: absolute; left: 0; top: 0; width: 224px; height: 100px; transform: translateX(224px); transition: transform 320ms var(--ease-accel); }
 .wt-answer-glow { position: absolute; left: 0.5px; top: 0.5px; }
 .wt-answer-line { position: absolute; left: 5.75px; top: 5.75px; }
-.wt-frame.s3 .wt-answer, .wt-frame.s3 .wt-answer-in { transform: none; transition: transform 700ms var(--ease-travel) 2500ms; }
-.wt-frame.s4 .wt-answer { opacity: 0; transition: opacity 240ms var(--ease-accel); }
+.wt-frame.s3 .wt-answer, .wt-frame.s3 .wt-answer-in { transform: none; transition: transform 900ms var(--ease-travel) 3150ms; }
+.wt-frame.g4 .wt-answer { opacity: 0; transition: opacity 420ms var(--ease-fade-out); }
 
 /* ---- the two tries (911:802, 911:824) */
 .wt-run { top: 432px; width: 320px; border-radius: 16px;
   background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0) 50%), rgba(18,18,18,0.92);
   --st: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.07));
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 40px 28px rgba(0,0,0,0.28), 0 16px 16px rgba(0,0,0,0.36);
-  opacity: 0; transform: translateY(12px); transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
+  opacity: 0; transform: translateY(12px); transition: opacity 360ms var(--ease-fade-out), transform 400ms var(--ease-accel); }
 .wt-run.is-2 { background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0) 50%), rgba(18,18,18,0.92); }
 /* only the second try catches light (Von Restorff): cyan at the top of its edge, fading to grey down the sides, and a
    wash from the top where the answer lands */
-.wt-run.is-2::before { --st: radial-gradient(150px 100px at 50% 0, rgba(127,224,255,0.62), rgba(127,224,255,0.22) 42%, rgba(255,255,255,0.08)); opacity: 0; transition: opacity 240ms var(--ease-accel); }
+.wt-run.is-2::before { --st: radial-gradient(150px 100px at 50% 0, rgba(127,224,255,0.62), rgba(127,224,255,0.22) 42%, rgba(255,255,255,0.08)); opacity: 0; transition: opacity 320ms var(--ease-fade-out); }
 .wt-run-in { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 20px; padding: 20px; border-radius: 16px; }
 .wt-run.is-2 .wt-run-in::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 16px; pointer-events: none; opacity: 0;
-  background: radial-gradient(177.78px 65px at 50% 0, rgba(127,224,255,0.1), rgba(46,200,255,0.03) 50%, rgba(46,200,255,0)); transition: opacity 240ms var(--ease-accel); }
+  background: radial-gradient(177.78px 65px at 50% 0, rgba(127,224,255,0.1), rgba(46,200,255,0.03) 50%, rgba(46,200,255,0)); transition: opacity 320ms var(--ease-fade-out); }
 .wt-run-q { display: flex; flex-direction: column; gap: 8px; }
 .wt-run-meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; line-height: 16px; color: #9e9e9e; white-space: nowrap; }
 .wt-run-time { display: flex; align-items: baseline; gap: 4px; }
@@ -232,7 +252,7 @@
 .wt-run-result { display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; color: #9e9e9e; white-space: nowrap; }
 .wt-run-share { font-size: 32px; line-height: 40px; letter-spacing: -0.02em; color: #fff; }
 .wt-split { position: relative; display: block; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.08); }
-.wt-split i { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; transform: scaleX(0); transform-origin: 0 50%; transition: transform 200ms var(--ease-accel); }
+.wt-split i { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; transform: scaleX(0); transform-origin: 0 50%; transition: transform 300ms var(--ease-accel); }
 .wt-run.is-1 .wt-split i { background: rgba(255,255,255,0.28); }
 .wt-run.is-2 .wt-split i { background: linear-gradient(90deg, #0160de, #2ec8ff 72%, #7fe0ff); }
 .wt-voice { display: inline-flex; align-self: flex-start; align-items: center; gap: 6px; height: 28px; padding: 4px 12px 4px 4px; border-radius: 14px; font-size: 13px; line-height: 20px; white-space: nowrap;
@@ -243,43 +263,49 @@
 .wt-faces .wt-face + .wt-face { margin-left: -6px; }
 .wt-voice-v { font-weight: 500; color: #fff; }
 .wt-voice-q { color: rgba(255,255,255,0.7); }
+/* the voices' faces: each a little sooner after the one before (0, 80, 140 ms) */
+.wt-run .wt-face { --dj: calc(var(--j) * 90ms - var(--j) * var(--j) * 10ms); }
 
 /* first try: lands after the pulse, counts to 34 s, then 38% and its bar; its voice follows */
-.wt-frame.s3 .wt-run.is-1 { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 880ms, transform 420ms var(--wt-arrive) 880ms; }
-.wt-frame.s3 .wt-run.is-1 .wt-split i { transform: none; transition: transform 700ms var(--ease-out) 1080ms; }
-.wt-run .wt-voice { opacity: 0; transform: translateY(6px); transition: opacity 200ms var(--ease-accel), transform 200ms var(--ease-accel); }
-.wt-run .wt-face { opacity: 0; transform: scale(0.6); transition: opacity 160ms var(--ease-accel), transform 160ms var(--ease-accel); }
-.wt-frame.s3 .wt-run.is-1 .wt-voice { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 1600ms, transform 420ms var(--wt-arrive) 1600ms; }
-.wt-frame.s3 .wt-run.is-1 .wt-face { opacity: 1; transform: none; transition: opacity 160ms var(--ease-out) calc(1700ms + var(--j) * 60ms), transform 320ms var(--ease-pop-soft) calc(1700ms + var(--j) * 60ms); }
+.wt-frame.s3 .wt-run.is-1 { opacity: 1; transform: none; transition: opacity 560ms var(--ease-out) 950ms, transform 780ms var(--wt-arrive) 950ms; }
+.wt-frame.s3 .wt-run.is-1 .wt-split i { transform: none; transition: transform 1000ms var(--ease-out) 1200ms; }
+.wt-run .wt-voice { opacity: 0; transform: translateY(6px); transition: opacity 280ms var(--ease-fade-out), transform 280ms var(--ease-accel); }
+.wt-run .wt-face { opacity: 0; transform: scale(0.6); transition: opacity 200ms var(--ease-fade-out), transform 200ms var(--ease-accel); }
+.wt-frame.s3 .wt-run.is-1 .wt-voice { opacity: 1; transform: none; transition: opacity 520ms var(--ease-out) 1800ms, transform 680ms var(--wt-arrive) 1800ms; }
+.wt-frame.s3 .wt-run.is-1 .wt-face { opacity: 1; transform: none; transition: opacity 260ms var(--ease-out) calc(1880ms + var(--dj)), transform 440ms var(--ease-pop-soft) calc(1880ms + var(--dj)); }
 /* second try: the answer lands on its top edge, light spreads along it, 61% counts and the bar fills */
-.wt-frame.s3 .wt-run.is-2 { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 3050ms, transform 420ms var(--wt-arrive) 3050ms; }
-.wt-frame.s3 .wt-run.is-2::before, .wt-frame.s3 .wt-run.is-2 .wt-run-in::before { opacity: 1; transition: opacity 500ms var(--ease-out) 3150ms; }
+.wt-frame.s3 .wt-run.is-2 { opacity: 1; transform: none; transition: opacity 560ms var(--ease-out) 3900ms, transform 780ms var(--wt-arrive) 3900ms; }
+.wt-frame.s3 .wt-run.is-2::before, .wt-frame.s3 .wt-run.is-2 .wt-run-in::before { opacity: 1; transition: opacity 700ms var(--ease-out) 4050ms; }
 /* the lit edge replaces the plain one (drawn together they'd add up) */
-.wt-run.is-2::after { transition: opacity 240ms var(--ease-accel); }
-.wt-frame.s3 .wt-run.is-2::after { opacity: 0; transition: opacity 500ms var(--ease-out) 3150ms; }
-.wt-frame.s3 .wt-run.is-2 .wt-split i { transform: none; transition: transform 700ms var(--ease-out) 3250ms; }
-.wt-frame.s3 .wt-run.is-2 .wt-voice { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 3700ms, transform 420ms var(--wt-arrive) 3700ms; }
-.wt-frame.s3 .wt-run.is-2 .wt-face { opacity: 1; transform: none; transition: opacity 160ms var(--ease-out) calc(3800ms + var(--j) * 60ms), transform 320ms var(--ease-pop-soft) calc(3800ms + var(--j) * 60ms); }
+.wt-run.is-2::after { transition: opacity 320ms var(--ease-fade-out); }
+.wt-frame.s3 .wt-run.is-2::after { opacity: 0; transition: opacity 700ms var(--ease-out) 4050ms; }
+.wt-frame.s3 .wt-run.is-2 .wt-split i { transform: none; transition: transform 1000ms var(--ease-out) 4150ms; }
+.wt-frame.s3 .wt-run.is-2 .wt-voice { opacity: 1; transform: none; transition: opacity 520ms var(--ease-out) 4700ms, transform 680ms var(--wt-arrive) 4700ms; }
+.wt-frame.s3 .wt-run.is-2 .wt-face { opacity: 1; transform: none; transition: opacity 260ms var(--ease-out) calc(4780ms + var(--dj)), transform 440ms var(--ease-pop-soft) calc(4780ms + var(--dj)); }
 /* and the first try's number steps down to grey: the grey figure underneath shows as the white one fades */
-.wt-frame.s3 .wt-run.is-1 .wt-run-share .wt-count-end { color: #9e9e9e; transition: color 0s linear 3300ms; }
-.wt-frame.s3 .wt-run.is-1 .wt-run-share .wt-count-run { opacity: 0; transition: opacity 300ms var(--ease-out) 3300ms; }
-/* 3 → 4: the cards leave */
-.wt-frame.s4.s4 .wt-run { opacity: 0; transform: translateY(-8px); transition: opacity 300ms var(--ease-accel), transform 300ms var(--ease-accel); }
+.wt-frame.s3 .wt-run.is-1 .wt-run-share .wt-count-end { color: #9e9e9e; transition: color 0s linear 4200ms; }
+.wt-frame.s3 .wt-run.is-1 .wt-run-share .wt-count-run { opacity: 0; transition: opacity 560ms var(--ease-out) 4200ms; }
+/* the audience lifts towards the prompt box: the tries rise away with it */
+.wt-frame.g4.g4 .wt-run { opacity: 0; transform: translateY(-12px); transition: opacity 460ms var(--ease-fade-out), transform 620ms var(--ease-accel); }
 
 /* the answer landing (933:23) */
-.wt-land { left: 940px; top: 420px; width: 200px; height: 24px; pointer-events: none; mix-blend-mode: plus-lighter; opacity: 0; transform: scaleX(0.2); transform-origin: 100px 12px; transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
+.wt-land { left: 940px; top: 420px; width: 200px; height: 24px; pointer-events: none; mix-blend-mode: plus-lighter; opacity: 0; transform: scaleX(0.2); transform-origin: 100px 12px; transition: opacity 320ms var(--ease-fade-out), transform 320ms var(--ease-accel); }
 .wt-land > * { position: absolute; }
 .wt-land-edge { left: 0; top: 12px; width: 200px; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(127,224,255,0.45) 32%, rgba(255,255,255,0.85) 50%, rgba(127,224,255,0.45) 68%, rgba(255,255,255,0)); }
 .wt-land-flare { left: 6px; top: 2px; }
 .wt-land-glint { left: 76px; top: 5px; }
 .wt-land-line { left: 88px; top: 12px; width: 24px; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.9), rgba(255,255,255,0)); }
-.wt-frame.s3 .wt-land { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 3150ms, transform 600ms var(--ease-out) 3150ms; }
-.wt-frame.s4 .wt-land { opacity: 0; transition: opacity 240ms var(--ease-accel); }
+.wt-frame.s3 .wt-land { opacity: 1; transform: none; transition: opacity 440ms var(--ease-out) 4000ms, transform 760ms var(--ease-out) 4000ms; }
+.wt-frame.g4 .wt-land { opacity: 0; transition: opacity 420ms var(--ease-fade-out); }
 
-/* ---- state 4: the hero's prompt box (935:13), bezel included */
+/* ---- state 4 (Everyone): the hero's prompt box (935:13), bezel included. On .is-scrub it rises in with the lift
+   (whyMotion.js); its beats start as the audience lands in its bar:
+   0 the faces drop in · 500 Priya's flag · 700 / 1050 Sam's and Leo's cursors glide in · 860 she types ·
+   1500 the edge lights end to end · 1700 / 2050 their traces and pulses · 2900 Ask them. */
 .wt-composer { left: 348px; top: 352px; width: 744px; height: 192px; border-radius: 32px; background: rgba(255,255,255,0.03);
   --st: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.08));
-  opacity: 0; transform: translateY(24px); transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
+  opacity: 0; transform: translateY(24px); }
+.wt-frame.s4 .wt-composer { opacity: 1; transform: none; }
 .wt-box { position: absolute; left: 12px; top: 12px; width: 720px; display: flex; flex-direction: column; border-radius: 20px;
   background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0) 50%), rgba(18,18,18,0.88);
   --st: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06) 55%, rgba(127,224,255,0.5));
@@ -291,7 +317,7 @@
 /* Priya's flag rides the caret while she types (935:48) */
 .wt-flag { position: absolute; left: 2px; top: 20px; display: flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 2px 10px 10px 10px; font-size: 12px; line-height: 16px; white-space: nowrap; color: rgba(14,14,14,0.64);
   background: linear-gradient(180deg, #fff, #dedede); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 6px rgba(0,0,0,0.4);
-  opacity: 0; transform: scale(0.9); transform-origin: 0 0; transition: opacity 200ms var(--ease-accel), transform 200ms var(--ease-accel); }
+  opacity: 0; transform: scale(0.9); transform-origin: 0 0; transition: opacity 260ms var(--ease-fade-out), transform 260ms var(--ease-accel); }
 .wt-flag-n { font-weight: 500; color: #0e0e0e; }
 .wt-actions { display: flex; align-items: center; justify-content: space-between; height: 32px; }
 .wt-tools { display: flex; align-items: center; gap: 8px; }
@@ -314,16 +340,15 @@
 .wt-aud-name { font-weight: 500; color: #fff; }
 .wt-pick { display: flex; align-items: center; gap: 6px; width: 102px; font-size: 13px; line-height: 20px; color: #9e9e9e; white-space: nowrap; }
 .wt-pick img { width: 12px; height: 12px; }
-.wt-frame .wt-aud-faces > span { opacity: 0; transform: scale(0.6); transition: opacity 160ms var(--ease-accel), transform 160ms var(--ease-accel); }
-
-.wt-frame.s4 .wt-composer { opacity: 1; transform: none; transition: opacity 500ms var(--ease-out) 300ms, transform 700ms var(--ease-out) 300ms; }
-.wt-frame.s4 .wt-aud-faces > span { opacity: 1; transform: none; transition: opacity 160ms var(--ease-out) calc(850ms + var(--j) * 60ms), transform 320ms var(--ease-pop-soft) calc(850ms + var(--j) * 60ms); }
-.wt-frame.s4 .wt-flag { opacity: 1; transform: none; transition: opacity 200ms var(--ease-out) 1200ms, transform 300ms var(--ease-pop-soft) 1200ms; }
-.wt-frame.s4 .wt-caret::before { animation: wt-blink 1s linear 3000ms infinite; }
+/* the audience's faces drop into the bar the moment it lands there, each a little sooner after the one before */
+.wt-frame .wt-aud-faces > span { opacity: 0; transform: scale(0.6); transition: opacity 240ms var(--ease-fade-out), transform 240ms var(--ease-accel); }
+.wt-frame.s4 .wt-aud-faces > span { opacity: 1; transform: none; transition: opacity 280ms var(--ease-out) var(--d), transform 520ms var(--ease-pop-soft) var(--d); }
+.wt-frame.s4 .wt-flag { opacity: 1; transform: none; transition: opacity 320ms var(--ease-out) 500ms, transform 460ms var(--ease-pop-soft) 500ms; }
+.wt-frame.s4 .wt-caret::before { animation: wt-blink 1.06s linear 3200ms infinite; }
 @keyframes wt-blink { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-/* the team's cursors (913:875, 913:890) glide in 300 ms apart with the questions they sent */
-.wt-mate { width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
+/* the team's cursors (913:875, 913:890) glide in with the questions they sent, the way a hand moves a mouse */
+.wt-mate { width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 360ms var(--ease-fade-out), transform 400ms var(--ease-accel); }
 .wt-mate.is-sam { transform: translate(-160px, 40px); }
 .wt-mate.is-leo { transform: translate(160px, 40px); }
 .wt-mate > * { position: absolute; }
@@ -338,62 +363,63 @@
   --st: linear-gradient(90deg, rgba(var(--c),0.42), rgba(255,255,255,0.06)); }
 .wt-mate.is-sam .wt-sent { --c: 46,200,255; }
 .wt-mate.is-leo .wt-sent { --c: 94,171,255; }
-.wt-frame.s4 .wt-mate.is-sam { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 800ms, transform 900ms var(--ease-travel) 800ms; }
-.wt-frame.s4 .wt-mate.is-leo { opacity: 1; transform: none; transition: opacity 300ms var(--ease-out) 1100ms, transform 900ms var(--ease-travel) 1100ms; }
+.wt-frame.s4 .wt-mate.is-sam { opacity: 1; transform: none; transition: opacity 560ms var(--ease-out) 700ms, transform 1300ms var(--ease-travel) 700ms; }
+.wt-frame.s4 .wt-mate.is-leo { opacity: 1; transform: none; transition: opacity 560ms var(--ease-out) 1050ms, transform 1300ms var(--ease-travel) 1050ms; }
 
 /* their traces into the box (936:3, 936:4), and a pulse running down each, as in the hero */
 .wt-trace.is-sam { left: 284px; top: 316px; }
 .wt-trace.is-leo { left: 1094px; top: 330px; }
-.wt-trace { opacity: 0; transition: opacity 240ms var(--ease-accel); }
-.wt-frame.s4 .wt-trace.is-sam { opacity: 1; transition: opacity 300ms var(--ease-out) 1700ms; }
-.wt-frame.s4 .wt-trace.is-leo { opacity: 1; transition: opacity 300ms var(--ease-out) 2000ms; }
+.wt-trace { opacity: 0; transition: opacity 320ms var(--ease-fade-out); }
+.wt-frame.s4 .wt-trace.is-sam { opacity: 1; transition: opacity 640ms var(--ease-out) 1700ms; }
+.wt-frame.s4 .wt-trace.is-leo { opacity: 1; transition: opacity 640ms var(--ease-out) 2050ms; }
 .wt-tp { opacity: 0; pointer-events: none; mix-blend-mode: plus-lighter; }
 .wt-tp img { position: absolute; }
 .wt-tp.is-sam { left: 278.5px; top: 338px; }
 .wt-tp.is-leo { left: 1134.5px; top: 346px; }
 .wt-frame.s4 .wt-tp { opacity: 1; }
-.wt-frame.s4 .wt-tp.is-sam { animation: wt-tp 2.8s linear 1900ms infinite both; }
-.wt-frame.s4 .wt-tp.is-leo { animation: wt-tp 2.8s linear 2200ms infinite both; }
-@keyframes wt-tp { 0% { opacity: 0; transform: translateY(-40px); } 12% { opacity: 1; } 55% { opacity: 1; transform: translateY(12px); } 68% { opacity: 0; transform: translateY(20px); } 100% { opacity: 0; transform: translateY(20px); } }
+.wt-frame.s4 .wt-tp.is-sam { animation: wt-tp 3.2s linear 1950ms infinite both; }
+.wt-frame.s4 .wt-tp.is-leo { animation: wt-tp 3.2s linear 2300ms infinite both; }
+@keyframes wt-tp { 0% { opacity: 0; transform: translateY(-40px); } 12% { opacity: 1; } 55% { opacity: 1; } 68% { opacity: 0; transform: translateY(20px); } 100% { opacity: 0; transform: translateY(20px); } }
 
 /* Ask them (913:910): the section's only call to action, last of all */
-.wt-cta { position: absolute; left: 658px; top: 568px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 240ms var(--ease-accel), transform 240ms var(--ease-accel); }
-.wt-cta.is-on { opacity: 1; transform: none; pointer-events: auto; transition: opacity 420ms var(--ease-out) 3000ms, transform 420ms var(--ease-out) 3000ms; }
+.wt-cta { position: absolute; left: 658px; top: 568px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 320ms var(--ease-fade-out), transform 360ms var(--ease-accel); }
+.wt-cta.is-on { opacity: 1; transform: none; pointer-events: auto; transition: opacity 600ms var(--ease-out) 2900ms, transform 720ms var(--ease-out) 2900ms; }
 
 /* ---- the reasons (909:827): the light sits just before the current one, the links fill as you go (goal gradient) */
 .wt-reasons { left: 576px; top: 808px; height: 20px; }
 .wt-reasons ol { display: flex; align-items: center; gap: 12px; padding-left: 14px; }
-.wt-reason { display: flex; align-items: center; gap: 12px; transition: transform 420ms var(--ease-out); }
-.wt-dot { position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #4fd1ff; box-shadow: 0 0 8px rgba(79,209,255,0.8); transform: translateX(var(--d0, 0px)); transition: transform 420ms var(--ease-out); }
+.wt-reason { display: flex; align-items: center; gap: 12px; transition: transform 760ms var(--ease-out); }
+.wt-dot { position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #4fd1ff; box-shadow: 0 0 8px rgba(79,209,255,0.8); transform: translateX(var(--d0, 0px)); transition: transform 760ms var(--ease-out); }
 .wt-reasons[data-cur="1"] .wt-dot { transform: translateX(var(--d1, 0px)); }
 .wt-reasons[data-cur="2"] .wt-dot { transform: translateX(var(--d2, 0px)); }
 .wt-reasons[data-cur="1"] .wt-reason.is-0, .wt-reasons[data-cur="1"] .wt-link.is-1,
 .wt-reasons[data-cur="2"] .wt-reason.is-0, .wt-reasons[data-cur="2"] .wt-reason.is-1, .wt-reasons[data-cur="2"] .wt-link.is-2 { transform: translateX(-14px); }
-.wt-link { position: relative; display: block; width: 32px; height: 20px; transition: transform 420ms var(--ease-out); }
+.wt-link { position: relative; display: block; width: 32px; height: 20px; transition: transform 760ms var(--ease-out); }
 .wt-link::before, .wt-link::after { content: ''; position: absolute; left: 0; top: 10px; width: 32px; height: 1px; }
 .wt-link::before { background: rgba(255,255,255,0.12); }
-.wt-link::after { background: linear-gradient(90deg, rgba(46,200,255,0.5), rgba(46,200,255,0.2)); transform: scaleX(0); transform-origin: 0 50%; transition: transform 420ms var(--ease-out); }
-.wt-reasons[data-cur="1"] .wt-link.is-1::after, .wt-reasons[data-cur="2"] .wt-link::after { transform: none; transition: transform 420ms var(--ease-out) 200ms; }
-.wt-reason-btn { position: relative; display: block; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; color: #9e9e9e; white-space: nowrap; cursor: pointer; transition: opacity 300ms var(--ease-out); }
+.wt-link::after { background: linear-gradient(90deg, rgba(46,200,255,0.5), rgba(46,200,255,0.2)); transform: scaleX(0); transform-origin: 0 50%; transition: transform 500ms var(--ease-out); }
+.wt-reasons[data-cur="1"] .wt-link.is-1::after, .wt-reasons[data-cur="2"] .wt-link::after { transform: none; transition: transform 900ms var(--ease-out) 240ms; }
+.wt-reason-btn { position: relative; display: block; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; color: #9e9e9e; white-space: nowrap; cursor: pointer; transition: opacity 400ms var(--ease-out); }
 span.wt-reason-btn { cursor: default; }
 .wt-reason-btn.is-next { opacity: 0.76; } /* Figma has 0.56; 0.76 is the least that keeps the label at 4.5:1 */
-.wt-reason-btn::after { content: attr(data-l); position: absolute; left: 0; top: 0; color: #fff; opacity: 0; transition: opacity 300ms var(--ease-out); }
+.wt-reason-btn::after { content: attr(data-l); position: absolute; left: 0; top: 0; color: #fff; opacity: 0; transition: opacity 400ms var(--ease-out); }
 .wt-reason-btn.is-on::after { opacity: 1; }
 /* the white copy is drawn text only: kept out of the button's name where the browser can (else "Behavior Behavior") */
 @supports (content: 'a' / '') { .wt-reason-btn::after { content: attr(data-l) / ''; } }
 /* the grey label steps out as the white one steps in, so the current label is never drawn twice */
-.wt-rl { transition: opacity 300ms var(--ease-out); }
+.wt-rl { transition: opacity 400ms var(--ease-out); }
 .wt-reason-btn.is-on .wt-rl { opacity: 0; }
 @media (hover: hover) { button.wt-reason-btn:hover { opacity: 1; } button.wt-reason-btn:hover::after { opacity: 0.72; } button.wt-reason-btn.is-on:hover::after { opacity: 1; } }
 .wt-root .wt-reason-btn:focus-visible { outline: 2px solid rgba(127,224,255,0.8); outline-offset: 4px; border-radius: 4px; }
 
-/* ---- the header: the old one fades out (240 ms), the new one rises in (ease-out, 420 ms), the sub 60 ms behind */
+/* ---- the header: it changes as the journey to the next reason begins, so the words lead what you're about to see.
+   The old one fades out softly, the new one rises in behind it, the sub a beat later */
 .wt-head { left: 80px; top: 88px; width: 1280px; display: flex; align-items: flex-end; justify-content: space-between; pointer-events: none; }
 .wt-heading { font-size: 48px; line-height: 56px; letter-spacing: -0.04em; font-weight: 400; color: #fff; }
 .wt-sub { width: 480px; font-size: 18px; line-height: 28px; color: #9e9e9e; }
-.wt-head .wt-heading, .wt-head .wt-sub { opacity: 0; transform: translateY(12px); transition: opacity 240ms var(--ease-accel), transform 0s linear 240ms; }
-.wt-head.is-on .wt-heading { opacity: 1; transform: none; transition: opacity 420ms var(--ease-out) 240ms, transform 420ms var(--ease-out) 240ms; }
-.wt-head.is-on .wt-sub { opacity: 1; transform: none; transition: opacity 420ms var(--ease-out) 300ms, transform 420ms var(--ease-out) 300ms; }
+.wt-head .wt-heading, .wt-head .wt-sub { opacity: 0; transform: translateY(12px); transition: opacity 380ms var(--ease-fade-out), transform 0s linear 380ms; }
+.wt-head.is-on .wt-heading { opacity: 1; transform: none; transition: opacity 680ms var(--ease-out) 340ms, transform 820ms var(--ease-out) 340ms; }
+.wt-head.is-on .wt-sub { opacity: 1; transform: none; transition: opacity 680ms var(--ease-out) 440ms, transform 820ms var(--ease-out) 440ms; }
 
 /* ---- going back: the earlier frame returns at once, no beats */
 .wt-frame.is-back *, .wt-frame.is-back *::before, .wt-frame.is-back *::after { transition-delay: 0s !important; }
