@@ -1,0 +1,17 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1137.96" height="544.713" viewBox="0 0 1137.96 544.713" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="near light: core" style="mix-blend-mode:plus-lighter">
+<path d="M1133.49 0.304803C1142.03 19.5048 1135.85 45.0348 1115.28 75.4348C1094.71 105.845 1060.16 140.535 1013.61 177.525C967.055 214.515 909.405 253.085 843.965 291.025C778.515 328.965 706.545 365.535 632.165 398.655C557.785 431.765 482.445 460.775 410.455 484.025C338.465 507.275 271.235 524.315 212.595 534.155C153.965 544.005 105.065 546.465 68.7051 541.405C32.3451 536.345 9.23508 523.855 0.685079 504.665" stroke-width="1.5" stroke="url(#paint0_linear_0_4)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_4" x1="0.685079" y1="272.134" x2="1137.21" y2="272.134" gradientUnits="userSpaceOnUse">
+<stop stop-color="#E8FAFF" stop-opacity="0"/>
+<stop offset="0.21" stop-color="#E8FAFF" stop-opacity="0.0285"/>
+<stop offset="0.38" stop-color="#E8FAFF" stop-opacity="0.095"/>
+<stop offset="0.545" stop-color="#E8FAFF" stop-opacity="0.3325"/>
+<stop offset="0.67" stop-color="#E8FAFF" stop-opacity="0.7125"/>
+<stop offset="0.8" stop-color="#E8FAFF" stop-opacity="0.95"/>
+<stop offset="0.925" stop-color="#E8FAFF" stop-opacity="0.855"/>
+<stop offset="1" stop-color="#E8FAFF" stop-opacity="0.475"/>
+</linearGradient>
+</defs>
+</svg>

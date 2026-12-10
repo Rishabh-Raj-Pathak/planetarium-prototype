@@ -3,10 +3,11 @@ import { startOrbitThread } from './orbitThread.js'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import Audiences from './Audiences.jsx'
 import GetBack from './GetBack.jsx'
-// Dec 10: the page is the four sections of Figma Desktop - 1 (473:2): hero, audiences, what you get back, why teams
-// test. The rest (crowd, proof, pricing, FAQ, finale, and the old trip and "they say one thing") are out of the code;
+// Dec 10: the page is the five sections of Figma Desktop - 1 (473:2): hero, audiences, what you get back, why teams
+// test, proof. The rest (crowd, proof, pricing, FAQ, finale, and the old trip and "they say one thing") are out of the code;
 // they're in git history (commit d154370) if any comes back
 import WhyTest from './WhyTest.jsx'
+import Proof from './Proof.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -245,6 +246,7 @@ export default function Home({ onSignIn }) {
       <Audiences onAsk={ask} />
       <GetBack onAsk={ask} />
       <WhyTest onAsk={ask} />
+      <Proof />
     </>
   ), [ask])
   const [L, setL] = useState(null) // layout + sky mapping
