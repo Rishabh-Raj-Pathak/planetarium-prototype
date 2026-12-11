@@ -11,7 +11,7 @@ import { AXIS, GLOBE, surface, startProofMotion } from './proofMotion.js'
 
    Motion (transform and opacity only, once per visit; reduced motion shows the end frame):
    - the forecast planet is seen: it rises in, its crowd arrives face by face, 53.2% counts up, the far light comes
-     on along the orbit and the two checks drop their beams onto it
+     on along the orbit, and the two checks light where they join it and their beams climb to their callouts
    - the result planet is seen: the near light runs in front of it, the Planetarium planet's halo comes on, and 54%
      counts up (Fitts and peak-end: the answer is the last and biggest thing on the page so far)
    While it's on screen (proofMotion.js): the planets turn on their axis, and the orbit leans toward the pointer the way
@@ -29,10 +29,14 @@ const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 const STARS = [[120,300,.2],[260,236,.12],[392,330,.32],[610,250,.12],[700,388,.2],[820,300,.5],[560,820,.2],[680,700,.12],[790,860,.32],[300,860,.2],[140,820,.12],[1392,300,.2],[1400,860,.32],[980,404,.12],[1040,224,.2],[1252,228,.12],[36,780,.2],[1404,740,.32],[1392,770,.12],[24,790,.32],[300,980,.12],[1180,1000,.2],[720,1010,.12],[52,700,.2],[1396,660,.12],[200,1120,.2],[560,1176,.12],[1020,1180,.2],[1404,1096,.12],[880,1200,.12],[96,1188,.32],[448,1368,.2],[274,1312,.2],[274,1332,.5],[632,1368,.32],[1084,1428,.12]]
 // the crowd 994:710 (simulated US shoppers): x, y, size, on a curved line
 const CROWD = [[0,2,28],[40,10,34],[86,14,38],[136,16,40],[188,14,38],[238,10,34],[284,2,28]]
-// the two checks hanging from the orbit (970:695, 970:704): beam x, node y (beam top is 362)
+// the two checks hanging from the orbit (970:695, 970:704): the beam's x (1px wide, from y 358), the joint's y where
+// it meets the orbit, where the beam's white fades to ice (its gradient stops, %), and the joint's light (1033:703 /
+// 1033:709 baked): its box from the joint, and the joint inside it
 const CHECKS = [
-  { x: 868, node: 574, value: 'Right 87 times in 100', context: 'when it calls a winner, across 1,500 real headline A/B tests' },
-  { x: 1108, node: 520, value: '15 to 27% less error', context: 'than six AI models on their own, across 421 YouTube videos' },
+  { x: 867, node: 574, stops: [26.9, 70.5, 89], joint: { src: 'joint-1.webp', w: 119, h: 61, at: [43.486, 43.255], top: -43 },
+    value: 'Right 87 times in 100', context: 'when it calls a winner, across 1,500 real headline A/B tests' },
+  { x: 1107, node: 520, stops: [35.8, 60.2, 84.9], joint: { src: 'joint-2.webp', w: 119, h: 52, at: [43.234, 42.573], top: -43 },
+    value: '15 to 27% less error', context: 'than six AI models on their own, across 421 YouTube videos' },
 ]
 const ACCURACY = 'https://askplanetarium.com/accuracy'
 
@@ -169,19 +173,24 @@ function Result({ shareRef }) {
   )
 }
 
-// a check hanging from the orbit (970:695): the callout 12px right of its beam, the beam from 10px under the callout's
-// top down to the node's ring, the node where it meets the orbit. On the frame, the check's box is the beam's x at
-// the frame's top; stacked, the beam runs down the callout's left side to a node under it.
-function Check({ x, node, value, context, i, stack }) {
+// a check hanging from the orbit (970:695): the callout 12px right of its beam, the beam from the callout's cap height
+// (no dot on top) down to the orbit, where it widens into the orbit with a flared joint and its light runs along the
+// orbit both ways (Dec 11, Rishabh: the ring-and-core node read as AI generic). On the frame, the check's box is the
+// beam's x at the frame's top and the joint is a 0 x 0 anchor where the beam meets the orbit; stacked, the beam is a
+// hairline down the callout's left side that fades out, with no orbit to meet.
+function Check({ x, node, stops, joint, value, context, i, stack }) {
+  const [s1, s2, s3] = stops
   return (
-    <div className="pf-check" style={stack ? { '--i': i } : { left: x, '--i': i, '--node': `${node}px` }} data-x={stack ? undefined : x} data-node={stack ? undefined : node}>
+    <div className="pf-check" style={stack ? { '--i': i } : { left: x, '--i': i, '--node': `${node}px`, '--s1': `${s1}%`, '--s2': `${s2}%`, '--s3': `${s3}%` }}
+      data-x={stack ? undefined : x} data-node={stack ? undefined : node}>
       <span className="pf-beam" aria-hidden />
-      <span className="pf-beam-end" aria-hidden />
-      <span className="pf-node" aria-hidden>
-        <img className="pf-node-glow" src={A('node-glow.svg')} width="28" height="28" alt="" draggable="false" />
-        <img className="pf-node-ring" src={A('node-ring.svg')} width="12" height="12" alt="" draggable="false" />
-        <img className="pf-node-core" src={A('node-core-glow.webp')} width="16" height="16" alt="" draggable="false" />
-      </span>
+      {!stack && (
+        <span className="pf-joint" aria-hidden>
+          <img className="pf-joint-beam" src={A('beam-glow.webp')} width="7" height="46" alt="" draggable="false" />
+          <img className="pf-joint-light" src={A(joint.src)} width={joint.w} height={joint.h} alt="" draggable="false"
+            style={{ left: -joint.at[0], top: joint.top, transformOrigin: `${joint.at[0]}px ${joint.at[1]}px` }} />
+        </span>
+      )}
       <div className="pf-callout">
         <span className="pf-value">{value}</span>
         <span className="pf-context">{context}</span>

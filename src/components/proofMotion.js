@@ -8,8 +8,9 @@
      Scrolling turns them a little further (the hand moves them). Resting the pointer on a planet slows it to a stop,
      the way hovering a group stops the orbit section, so nothing moves under what's being read.
    - The orbit leans toward the pointer like the orbit section's plane (AudiencesOrbit.jsx): a few degrees of turn
-     around the Planetarium planet, and a little more or less open. The checks' nodes slide along their beams to stay
-     on it. Transform only; at rest every transform is gone and nothing keeps a layer. */
+     around the Planetarium planet, and a little more or less open. The checks' joints slide along their beams and
+     turn with the orbit's slope to stay on it. Transform only; at rest every transform is gone and nothing keeps a
+     layer. */
 
 const D2R = Math.PI / 180
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
@@ -103,7 +104,7 @@ const ORB = { cx: 704.48, cy: 808.35, a: 619.88, b: 159.85, tilt: -24 }
 const LEAN = 3.5 // degrees of turn with the pointer at the stage's sides (the orbit section's smaller plane uses 4)
 const OPEN = 0.08 // more or less open with the pointer at the top or bottom (the same as there)
 const LEAN_TAU = 0.42 // s (the orbit section's 2.4 a second)
-const BEAM_TOP = 368 // a beam runs from here down to 6px above its node (proof.css .pf-beam)
+const BEAM_TOP = 358 // a beam runs from here down to its joint (proof.css .pf-beam)
 
 // where the orbit's far side crosses x, once it has turned by `turn` degrees and opened by `open`
 function railY(x, turn, open) {
@@ -115,6 +116,11 @@ function railY(x, turn, open) {
   const d = Math.atan2(k2, k1), w = Math.acos(q)
   const y = (s) => ORB.cy + ORB.a * uy * Math.cos(s) + open * ORB.b * vy * Math.sin(s)
   return Math.min(y(d + w), y(d - w))
+}
+// the far side's slope at x, in degrees (a joint's light lies along it)
+function railAngle(x, turn, open) {
+  const a = railY(x - 1, turn, open), b = railY(x + 1, turn, open)
+  return a == null || b == null ? null : Math.atan2(b - a, 2) / D2R
 }
 
 // ---------- the loop ----------
@@ -130,10 +136,11 @@ export function startProofMotion(root) {
   }))
   const orbits = stage ? [...stage.querySelectorAll('.pf-orbit')] : []
   const checks = stage ? [...stage.querySelectorAll('.pf-check')].map((el) => {
-    const x = +el.dataset.x + 0.5 // the node sits half a pixel in (proof.css .pf-node)
-    return { node: el.querySelector('.pf-node'), beam: el.querySelector('.pf-beam'), x, rest: railY(x, 0, 1), len: +el.dataset.node - BEAM_TOP }
+    const x = +el.dataset.x + 0.5 // the joint sits on the beam's centre, half a pixel in (proof.css .pf-joint)
+    return { joint: el.querySelector('.pf-joint'), light: el.querySelector('.pf-joint-light'), beam: el.querySelector('.pf-beam'),
+      x, rest: railY(x, 0, 1), slope: railAngle(x, 0, 1), len: +el.dataset.node - BEAM_TOP }
   }) : []
-  const layered = [...orbits, ...checks.flatMap((c) => [c.node, c.beam])]
+  const layered = [...orbits, ...checks.flatMap((c) => [c.joint, c.light, c.beam])]
   const pointer = { x: 0, y: 0, on: false }
   let turn = 0, open = 1, leaning = false
   let raf = 0, last = 0, lastY = 0
@@ -149,7 +156,7 @@ export function startProofMotion(root) {
   const unlean = () => {
     turn = 0; open = 1; leaning = false
     for (const o of orbits) o.style.transform = ''
-    for (const c of checks) { c.node.style.translate = ''; c.beam.style.translate = ''; c.beam.style.scale = '' }
+    for (const c of checks) { c.joint.style.translate = ''; c.light.style.rotate = ''; c.beam.style.translate = ''; c.beam.style.scale = '' }
     for (const el of layered) el.style.willChange = ''
   }
 
@@ -165,9 +172,11 @@ export function startProofMotion(root) {
       const y = railY(c.x, turn, open)
       if (y == null || c.rest == null) continue
       const d = (y - c.rest).toFixed(2)
-      c.node.style.translate = `0 ${d}px`
+      c.joint.style.translate = `0 ${d}px`
       c.beam.style.translate = `0 ${d}px`
       c.beam.style.scale = `1 ${((c.len + +d) / c.len).toFixed(4)}`
+      const a = railAngle(c.x, turn, open)
+      if (a != null && c.slope != null) c.light.style.rotate = `${(a - c.slope).toFixed(3)}deg`
     }
   }
 

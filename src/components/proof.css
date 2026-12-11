@@ -1,6 +1,6 @@
 /* "Proof" (Figma 961:694, a 1440 x 1440 frame with an 80px margin). Values copied from the frame; Proof.jsx has the
    story. Only transform and opacity move. The beat once the forecast planet is seen (ms): planet 0, crowd 360 + 40
-   each, 53.2% counts 520 to 1420, far light 700, the AI's answer 900, checks 1000 + 160 each (node, beam rising,
+   each, 53.2% counts 520 to 1420, far light 700, the AI's answer 900, checks 1000 + 160 each (joint, beam climbing,
    callout). Once the result planet is seen: planet 0, near light 300, 54% counts 640 to 1640, then the summary, the
    limit line and the link.
    While the section is on screen, proofMotion.js turns the planets' surfaces and leans the orbit toward the pointer. */
@@ -24,7 +24,7 @@
 .pf-spill { position: absolute; display: block; pointer-events: none; }
 .pf-spill-in { position: absolute; display: block; }
 .pf-spill-in > img { width: 100%; height: 100%; }
-.pf-light, .pf-under, .pf-halo, .pf-node-glow { mix-blend-mode: plus-lighter; }
+.pf-light, .pf-under, .pf-halo, .pf-joint img { mix-blend-mode: plus-lighter; }
 
 /* ---------- the orbit 989:698 (behind the planets) and 989:708 (in front of the result planet) ---------- */
 .pf-orbit { position: absolute; left: 0; top: 64px; width: 1440px; height: 1224px; pointer-events: none;
@@ -52,16 +52,16 @@
 /* ---------- the checks 970:695 / 970:704 ---------- */
 .pf-checks { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .pf-check { position: absolute; top: 0; pointer-events: auto; }
-.pf-beam { position: absolute; left: 0; top: 362px; width: 1px; height: calc(var(--node) - 368px); transform-origin: 50% 100%;
-  background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.1) 35%, rgba(127,224,255,0.55) 100%); }
-.pf-beam-end { position: absolute; left: -2px; top: 360px; width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.4); }
-/* the node: a 0 x 0 anchor on the orbit with its glow, ring and lit core centred on it */
-.pf-node { position: absolute; left: 0.5px; top: var(--node); width: 0; height: 0; }
-.pf-node img { position: absolute; }
-.pf-node-glow { left: -14px; top: -14px; }
-.pf-node-ring { left: -6px; top: -6px; }
-.pf-node-core { left: -8px; top: -8px; }
-.pf-callout { position: absolute; left: 12px; top: 352px; width: 216px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 20px; }
+/* the beam starts level with the callout's cap height (no dot on top) and runs to the joint, white fading down to ice
+   as it nears the orbit (each check's stops, Proof.jsx) */
+.pf-beam { position: absolute; left: 0; top: 358px; width: 1px; height: calc(var(--node) - 358px); transform-origin: 50% 100%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.22) var(--s1), rgba(255,255,255,0.12) var(--s2), rgba(127,224,255,0.34) var(--s3), rgba(127,224,255,0.85) 100%); }
+/* the joint (1033:703 / 1033:709): a 0 x 0 anchor where the beam meets the orbit. The beam's glow climbs from it;
+   the flare, the light along the orbit and the bloom turn with the orbit as it leans (proofMotion.js) */
+.pf-joint { position: absolute; left: 0.5px; top: var(--node); width: 0; height: 0; }
+.pf-joint img { position: absolute; }
+.pf-joint-beam { left: -3.5px; top: -43px; }
+.pf-callout { position: absolute; left: 13px; top: 352px; width: 216px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 20px; }
 .pf-value { font-weight: 500; }
 .pf-context { color: #9e9e9e; text-wrap: pretty; }
 
@@ -130,7 +130,8 @@
 .pf-root:not(.is-still) .pf-summary, .pf-root:not(.is-still) .pf-limit, .pf-root:not(.is-still) .pf-link { opacity: 0; transform: translate3d(0, 6px, 0); }
 .pf-root:not(.is-still) .pf-orbit-light, .pf-root:not(.is-still) .pf-halo { opacity: 0; }
 .pf-root:not(.is-still) .pf-beam { transform: scaleY(0); }
-.pf-root:not(.is-still) .pf-node, .pf-root:not(.is-still) .pf-beam-end { opacity: 0; }
+.pf-root:not(.is-still) .pf-joint-beam { opacity: 0; }
+.pf-root:not(.is-still) .pf-joint-light { opacity: 0; transform: scale(0.7); }
 .pf-root:not(.is-still) .pf-callout { opacity: 0; transform: translate3d(0, 4px, 0); }
 
 /* the forecast planet is seen */
@@ -139,9 +140,10 @@
 .pf-root.is-f .pf-answer.is-ai { opacity: 1; transform: none; transition: opacity 600ms var(--pf-out) 900ms, transform 700ms var(--pf-out) 900ms; }
 .pf-root.is-f .is-far .pf-orbit-light { opacity: 1; transition: opacity 1200ms var(--pf-out) 700ms; }
 .pf-root.is-f .pf-halo { opacity: 1; transition: opacity 1200ms var(--pf-out) 800ms; }
-.pf-root.is-f .pf-node { opacity: 1; transition: opacity 400ms var(--pf-out) calc(1000ms + var(--i) * 160ms); }
+/* each check lights where it joins the orbit, then its beam climbs from there to the callout */
+.pf-root.is-f .pf-joint-light { opacity: 1; transform: none; transition: opacity 400ms var(--pf-out) calc(1000ms + var(--i) * 160ms), transform 600ms var(--pf-out) calc(1000ms + var(--i) * 160ms); }
+.pf-root.is-f .pf-joint-beam { opacity: 1; transition: opacity 500ms var(--pf-out) calc(1080ms + var(--i) * 160ms); }
 .pf-root.is-f .pf-beam { transform: none; transition: transform 700ms var(--pf-out) calc(1100ms + var(--i) * 160ms); }
-.pf-root.is-f .pf-beam-end { opacity: 1; transition: opacity 300ms var(--pf-out) calc(1600ms + var(--i) * 160ms); }
 .pf-root.is-f .pf-callout { opacity: 1; transform: none; transition: opacity 600ms var(--pf-out) calc(1600ms + var(--i) * 160ms), transform 700ms var(--pf-out) calc(1600ms + var(--i) * 160ms); }
 
 /* the result planet is seen */
@@ -165,10 +167,9 @@
 /* the scale lives on the slot's planet; its entrance rides on top of it */
 .pf-root.is-stack .pf-slot > .pf-planet { scale: var(--k, 1); }
 .pf-root.is-stack .pf-checks { position: static; display: grid; gap: 24px; width: 100%; max-width: 480px; }
-.pf-root.is-stack .pf-check { position: relative; padding: 0 0 28px 12px; }
-.pf-root.is-stack .pf-beam { top: 10px; bottom: 6px; height: auto; }
-.pf-root.is-stack .pf-beam-end { top: 8px; }
-.pf-root.is-stack .pf-node { top: auto; bottom: 0; }
+/* stacked there's no orbit to meet: the beam is a hairline from the callout's cap height that fades out under it */
+.pf-root.is-stack .pf-check { position: relative; padding: 0 0 16px 13px; }
+.pf-root.is-stack .pf-beam { top: 6px; bottom: 0; height: auto; background: linear-gradient(180deg, rgba(255,255,255,0.36), rgba(255,255,255,0.22) 30%, rgba(255,255,255,0.12) 70%, rgba(255,255,255,0)); }
 .pf-root.is-stack .pf-callout { position: static; width: auto; max-width: 320px; }
 
 /* ---------- reduced motion: the end frame, no getting there ---------- */

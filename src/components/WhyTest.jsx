@@ -90,6 +90,22 @@ function Voice({ v, quote, faces }) {
   )
 }
 
+/* One stretch of the reasons' line (909:827): k 0 is the lead-in, 1 and 2 the links before Instant and Everyone, 3 the
+   lead-out. Ahead of you it's a faint thread; the stretch you've just travelled is lit, its own gradient turning
+   white-hot at its end under the head (Figma's thin blurred copy of the line and a flat bloom, baked); behind you it
+   settles to a dim aqua trail. No dot and nothing laid on the line, so the row keeps one size in every state. */
+function Track({ k, cur }) {
+  const at = k < cur ? 'is-past' : k === cur ? 'is-lit' : 'is-ahead'
+  return (
+    <span className={cx('wt-track', `is-k${k}`, at)} aria-hidden>
+      <i className="wt-t-ahead" />
+      <i className="wt-t-trail" />
+      <i className="wt-t-lit" />
+      {k < 3 && <img className="wt-t-head" src={A('head-glow.webp')} width="48" height="14" alt="" draggable="false" />}
+    </span>
+  )
+}
+
 /* One composition (1440 x 900) showing state `st` (0 = before the first reason plays). `go` is the journey begun
    towards the next state (the old state's things leave as it begins; a still has go = st). `live` hands the figures
    and the typed prompt to the motion; a still shows their end values. `scrub` hands the journeys to whyMotion.js. */
@@ -97,16 +113,6 @@ function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
   const n = (k) => (live ? (el) => { refs.current[k] = el } : undefined)
   const head = go >= 4 ? 2 : go >= 3 ? 1 : 0
   const cur = head
-  const rowRef = useRef(null)
-
-  // the light on the reasons sits just before the current one: measure where each label starts
-  useLayoutEffect(() => {
-    const row = rowRef.current
-    if (!row) return
-    const measure = () => row.querySelectorAll('.wt-reason-btn').forEach((b, i) => row.style.setProperty(`--d${i}`, `${b.offsetLeft - 14}px`))
-    measure()
-    document.fonts?.ready.then(measure)
-  }, [])
 
   return (
     <div className={cx('wt-frame', `at-${st}`, st >= 1 && 's1', st >= 2 && 's2', st >= 3 && 's3', st >= 4 && 's4',
@@ -176,8 +182,8 @@ function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
       <img className="wt-loop is-2" src={A('loop-2.svg')} width="163" height="88" alt="" draggable="false" aria-hidden />
       <div className="wt-answer" aria-hidden>
         <div className="wt-answer-in">
-          <img className="wt-answer-glow" src={A('answer-glow.svg')} width="174" height="99" alt="" draggable="false" />
-          <img className="wt-answer-line" src={A('answer.svg')} width="163.5" height="88.5" alt="" draggable="false" />
+          <img className="wt-answer-glow" src={A('answer-glow.webp')} width="171" height="96" alt="" draggable="false" />
+          <img className="wt-answer-line" src={A('answer.svg')} width="164" height="89" alt="" draggable="false" />
         </div>
       </div>
 
@@ -229,11 +235,10 @@ function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
       <img className="wt-port is-2" src={A('port.svg')} width="6" height="6" alt="" draggable="false" aria-hidden />
       <span className="wt-rp is-v" aria-hidden><img className="wt-rp-glow" src={A('pulse-sam-glow.svg')} alt="" draggable="false" /><img className="wt-rp-line" src={A('pulse-sam.svg')} alt="" draggable="false" /></span>
       <span className="wt-rp is-h" aria-hidden><img className="wt-rp-glow" src={A('pulse-sam-glow.svg')} alt="" draggable="false" /><img className="wt-rp-line" src={A('pulse-sam.svg')} alt="" draggable="false" /></span>
+      {/* the route widens into the edge (a flared joint and a flat bloom), then its light runs along the edge both ways */}
       <span className="wt-land" aria-hidden>
-        <span className="wt-land-edge" />
-        <img className="wt-land-flare" src={A('flare.svg')} width="188" height="20" alt="" draggable="false" />
-        <img className="wt-land-glint" src={A('glint.svg')} width="48" height="14" alt="" draggable="false" />
-        <span className="wt-land-line" />
+        <img className="wt-land-edge" src={A('land-edge.webp')} width="200" height="18" alt="" draggable="false" />
+        <img className="wt-land-joint" src={A('land-joint.svg')} width="40" height="18" alt="" draggable="false" />
       </span>
       <span className="wt-rerun" aria-hidden><span className="wt-rerun-in"><img src={A('restart.svg')} width="14" height="14" alt="" draggable="false" />Run with changes</span></span>
 
@@ -274,16 +279,16 @@ function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
         </div>
       ))}
 
-      {/* the reasons (909:827): where you are on the trip */}
-      <div ref={rowRef} className="wt-reasons" data-cur={cur}>
-        <span className="wt-dot" aria-hidden />
+      {/* the reasons (909:827): where you are on the trip. A lit trail runs up to the current one (goal gradient) */}
+      <div className="wt-reasons">
         <ol>
           {REASONS.map((r, i) => (
-            <li key={r} className={`wt-reason is-${i}`}>
-              {i > 0 && <span className={`wt-link is-${i}`} aria-hidden />}
+            <li key={r} className="wt-reason">
+              <Track k={i} cur={cur} />
               {live
                 ? <button type="button" className={cx('wt-reason-btn', i < cur && 'is-past', i === cur && 'is-on', i > cur && 'is-next')} data-l={r} aria-current={i === cur ? 'step' : undefined} onClick={() => onStep?.(i)}><span className="wt-rl">{r}</span></button>
                 : <span className={cx('wt-reason-btn', i < cur && 'is-past', i === cur && 'is-on', i > cur && 'is-next')} data-l={r}><span className="wt-rl">{r}</span></span>}
+              {i === REASONS.length - 1 && <Track k={i + 1} cur={cur} />}
             </li>
           ))}
         </ol>
