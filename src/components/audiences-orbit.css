@@ -8,6 +8,12 @@
 /* the CTA sits above the system so a passing body or card never covers it */
 .au-root.is-orbit .au-cta-wrap { position: relative; z-index: 2; margin-top: 36px; } /* 473:1281 at y 824 */
 .ao-root { position: relative; margin-top: 8px; overflow: visible; user-select: none; }
+/* Dec 11 (one rhythm for the page, Figma 473:1094 is 1116 tall): the orbit starts 80 lower, so its first faces sit 96
+   under the header block, and the section ends 128 under the proof row. AudiencesOrbit.jsx's fit skips both. */
+@media (min-width: 960px) {
+  .au-root.is-orbit { padding-bottom: clamp(120px, calc(128px + (100vh - 900px) * 0.2), 168px); }
+  .au-root.is-orbit .ao-root { margin-top: 88px; }
+}
 .ao-system { position: absolute; left: 50%; top: 0; width: 1120px; height: 560px; margin-left: -560px; transform-origin: 50% 0; }
 
 /* the hero's star sky, edge to edge behind the whole section (AudiencesSky) */

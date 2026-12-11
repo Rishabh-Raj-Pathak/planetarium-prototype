@@ -28,11 +28,16 @@
 
 /* room before the pinned screen (Dec 10, WhyTest.jsx sets its height): see-through, the page's sky shows */
 .wt-room { position: relative; height: 80px; pointer-events: none; }
+.wt-room.is-after { height: 56px; } /* the rest of the 128 under the stepper (Figma 909:689, Dec 11) */
 
 /* the pin: one screen held for four screens of scroll; the stage is the 1440 x 900 frame scaled to fit */
 .wt-pin { position: sticky; top: 0; height: var(--wt-v, 100vh); overflow: hidden; }
-.wt-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; }
-.wt-frame { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; }
+.wt-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 956px; transform-origin: 0 0; }
+.wt-frame { position: absolute; left: 0; top: 0; width: 1440px; height: 956px; }
+/* Dec 11 (one rhythm for the page): everything but the sky and the header sits 56 lower, so the content starts 96
+   under the header block. The positions below stay in the 900 composition's px; `translate` stacks with the motion's
+   transforms. Stills (.wt-sview) keep the 900 composition. */
+.wt-stage > .wt-frame > :not(.wt-sky):not(.wt-head) { translate: 0 56px; }
 .wt-frame > * { position: absolute; }
 .wt-frame img { display: block; max-width: none; user-select: none; }
 
@@ -397,7 +402,7 @@
 
 /* Ask them (913:910): the section's only call to action, last of all. The page's primary CTA (PrimaryCta.jsx), centred
    on the frame (its width follows the label); its smoke waits until it's shown */
-.wt-cta { position: absolute; left: 0; top: 568px; width: 1440px; display: flex; justify-content: center; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 320ms var(--ease-fade-out), transform 360ms var(--ease-accel); }
+.wt-cta { position: absolute; left: 0; top: 624px; width: 1440px; display: flex; justify-content: center; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 320ms var(--ease-fade-out), transform 360ms var(--ease-accel); }
 .wt-cta.is-on { opacity: 1; transform: none; transition: opacity 600ms var(--ease-out) 2900ms, transform 720ms var(--ease-out) 2900ms; }
 .wt-cta.is-on .pc { pointer-events: auto; }
 .wt-cta:not(.is-on) .pc-smoke > i { animation-play-state: paused; }

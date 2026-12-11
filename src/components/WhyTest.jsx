@@ -27,6 +27,8 @@ const cx = (...c) => c.filter(Boolean).join(' ')
 // journey; everyone else gets the journeys themselves (whyMotion.js)
 const AT = [-35, 82, 195, 355]
 const DWELL = 140
+// the held screen: the 900 composition with its content 56 lower under the header (whytest.css), and the room after it
+const FH = 956, AFTER = 56
 const EASE = { out: bezier(0.22, 1, 0.36, 1), arrive: bezier(0.25, 0.55, 0.3, 1) }
 const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -357,7 +359,7 @@ function StackView({ s }) {
 }
 
 export default function WhyTest({ onAsk }) {
-  const rootRef = useRef(null), pinRef = useRef(null), stageRef = useRef(null), roomRef = useRef(null)
+  const rootRef = useRef(null), pinRef = useRef(null), stageRef = useRef(null), roomRef = useRef(null), afterRef = useRef(null)
   const refs = useRef({})
   // st: the state reached; go: the journey begun towards the next one; back: the last change went backwards
   const [{ st, go, back }, setFlags] = useState({ st: 0, go: 0, back: false })
@@ -377,7 +379,7 @@ export default function WhyTest({ onAsk }) {
       const p = rootRef.current?.parentElement
       if (!p) return
       const W = p.clientWidth, V = window.innerHeight
-      setStack(W < 760 || Math.min(W / 1440, V / 900) < 0.7)
+      setStack(W < 760 || Math.min(W / 1440, V / FH) < 0.7)
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -401,12 +403,15 @@ export default function WhyTest({ onAsk }) {
     // the screen's height comes from the scroller (the pin's own height is set from it, so it can't be the source)
     const layout = () => {
       const W = pin.clientWidth, V = sc === document.scrollingElement ? window.innerHeight : sc.clientHeight
-      const s = Math.min(1, W / 1440, V / 900)
-      const ox = Math.round((W - 1440 * s) / 2), oy = Math.round((V - 900 * s) / 2)
+      const s = Math.min(1, W / 1440, V / FH)
+      const ox = Math.round((W - 1440 * s) / 2), oy = Math.round((V - FH * s) / 2)
       stage.style.transform = `translate(${ox}px, ${oy}px) scale(${s})`
       // Dec 10 (Figma 909:689 is 980 tall, the 900 composition 80px lower): the room sits before the pinned screen, at
       // the frame's scale, so the pin and the scroll story start where they did
       if (roomRef.current) roomRef.current.style.height = `${Math.round(80 * s)}px`
+      // Dec 11 (Figma 909:689 is 1092 tall: the content 56 lower under the header, 128 under the stepper): the held
+      // screen is FH tall, and the rest of the 128 follows the section as room at the same scale
+      if (afterRef.current) afterRef.current.style.height = `${Math.round(AFTER * s)}px`
       root.style.setProperty('--wt-v', `${V}px`)
       root.style.height = `${Math.round(V * (1 + PIN / 100))}px`
       geo.current.V = V
@@ -529,6 +534,7 @@ export default function WhyTest({ onAsk }) {
         </div>
       </div>
     </section>
+    <div ref={afterRef} className="wt-room is-after" aria-hidden />
     </>
   )
 }

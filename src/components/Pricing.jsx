@@ -3,7 +3,7 @@ import './pricing.css'
 import FrameSky from './FrameSky.jsx'
 import PrimaryCta from './PrimaryCta.jsx'
 
-/* "Pricing", the landing page's seventh section (Figma website file: 1084:1180 in Desktop - 1, 1440 x 968; the state
+/* "Pricing", the landing page's seventh section (Figma website file: 1084:1180 in Desktop - 1, 1440 x 1000 since Dec 11; the state
    before the light and the notes are in 1089:705). After "what you can test" the visitor asks: what does it cost?
    Four plans on one grid, each fact at the same height in every card (similarity, Jakob: the live pricing table's
    order). Only Growth is lit: blue pixel sky, Recommended, the light under its button (Von Restorff). Starter, Pro and
@@ -25,7 +25,7 @@ const W = 1440
 const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // the frame's stars (1084:1181): x, y, alpha
-const STARS = [[578,78,.2],[208,308,.28],[572,124,.36],[1050,660,.28],[694,36,.2],[1266,96,.2],[608,936,.2],[40,232,.28],[1076,880,.2],[1078,384,.2],[1390,130,.2],[564,318,.28],[820,470,.36],[1010,800,.2],[888,414,.2],[992,608,.28],[446,102,.36],[94,942,.28],[1234,306,.2],[622,304,.2],[964,848,.2],[952,302,.28],[504,158,.2],[54,406,.2],[320,92,.36],[408,22,.2],[1068,604,.28],[1300,262,.28],[1020,346,.36],[1044,108,.2],[972,854,.36],[142,146,.2],[936,452,.28]]
+const STARS = [[578,78,.2],[208,308,.28],[572,124,.36],[1050,660,.28],[694,36,.2],[1266,96,.2],[608,936,.2],[40,232,.28],[1076,880,.2],[1078,384,.2],[1390,130,.2],[564,318,.28],[820,470,.36],[1010,800,.2],[888,414,.2],[992,608,.28],[446,102,.36],[94,942,.28],[1234,306,.2],[622,304,.2],[964,848,.2],[952,302,.28],[504,158,.2],[54,406,.2],[320,92,.36],[408,22,.2],[1068,604,.28],[1300,262,.28],[1020,346,.36],[1044,108,.2],[972,854,.36],[142,146,.2],[936,452,.28],[29,970,.28],[311,974,.2],[1139,972,.2],[725,976,.28],[1081,986,.28]]
 
 // the plans, as on the live pricing page. `facts` are [value, what it counts]; the value is the brighter text
 const PLANS = [
@@ -168,7 +168,7 @@ function Pricing({ onAsk }) {
   return (
     <section ref={rootRef} className={cx('pr-root', fit.stack && 'is-stack', seen && 'is-seen', isStill && 'is-still')} aria-labelledby="pr-heading">
       <div className="pr-stage" style={{ '--z': fit.z }}>
-        <FrameSky className="pr-starsky" stars={STARS} frameW={1440} frameH={968} view=".pr-root" area=".pr-root" />
+        <FrameSky className="pr-starsky" stars={STARS} frameW={1440} frameH={1000} view=".pr-root" area=".pr-root" />
         <header className="pr-header">
           <h2 id="pr-heading" className="pr-heading">Your first test is free.</h2>
           <p className="pr-subhead">After that, pick a plan by how much your team tests. Each test price is for 10 questions to 5 audiences.</p>

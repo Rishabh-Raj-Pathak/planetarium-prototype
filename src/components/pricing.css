@@ -9,7 +9,8 @@
 .pr-root img { display: block; max-width: none; user-select: none; }
 
 /* the frame: 1440 wide, zoomed to the column under 1440 (Pricing.jsx sets --z) */
-.pr-stage { position: relative; width: 1440px; height: 968px; margin: 0 auto; zoom: var(--z, 1); }
+/* Dec 11 (one rhythm for the page): 1000 tall, the plans 96 under the header block, 128 under the start row */
+.pr-stage { position: relative; width: 1440px; height: 1000px; margin: 0 auto; zoom: var(--z, 1); }
 .pr-starsky { position: absolute; left: 0; top: 0; pointer-events: none; } /* FrameSky.jsx places and sizes it */
 
 /* gradient strokes */
@@ -24,7 +25,7 @@
 .pr-subhead { width: 480px; font-size: 18px; line-height: 28px; color: #9e9e9e; text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- the plans 1200:12 */
-.pr-plans { position: absolute; left: 80px; top: 288px; display: flex; gap: 32px; }
+.pr-plans { position: absolute; left: 80px; top: 320px; display: flex; gap: 32px; }
 .pr-slot { position: relative; width: 296px; height: 448px; }
 .pr-card { position: relative; box-sizing: border-box; width: 296px; height: 448px; padding: 32px 24px; border-radius: 20px; }
 .pr-plan { position: relative; display: flex; flex-direction: column; gap: 40px; width: 248px; }
@@ -116,7 +117,7 @@
 .pr-cta:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 3px; }
 
 /* Start free and what's in every plan 1200:181 */
-.pr-start { position: absolute; left: 80px; top: 800px; display: flex; align-items: center; gap: 48px; }
+.pr-start { position: absolute; left: 80px; top: 832px; display: flex; align-items: center; gap: 48px; }
 .pr-promises { display: flex; align-items: center; gap: 32px; }
 .pr-promises li { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: #9e9e9e; white-space: nowrap; }
 

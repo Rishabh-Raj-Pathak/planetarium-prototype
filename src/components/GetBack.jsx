@@ -26,10 +26,10 @@ import { bezier } from './tripEase.js'
 const A = (f) => `/home/wyb6/${f}`
 const cx = (...c) => c.filter(Boolean).join(' ')
 
-// Figma 778:177, in frame px (1440 x 1176). Dec 10: the frame grew to 1256 with everything but the sky 80px lower
-// (more room between sections); here the 1176 composition simply sits ROOM lower in its box. Positions below stay
-// in the 1176 composition's px.
-const W = 1440, H = 1176, ROOM = 80
+// Figma 778:177, in frame px (1440 x 1176). Dec 11 (one rhythm for the page: heading 168 from the top, content 96
+// under the header block, 128 under the last content): the frame is 1248 tall and the 1176 composition sits ROOM
+// lower in it; the header stays at 168 (getback.css). Positions below stay in the 1176 composition's px.
+const W = 1440, H = 1176, ROOM = 38, BOX = 1248
 // render bounds of each light layer (Figma absoluteRenderBounds; composed at 2x by scratchpad fig/build.py), [x, y, w, h]
 const LIGHT = {
   dome: [94, 312, 1252, 296], // cut at y 608: the window covers the rest
@@ -326,7 +326,7 @@ export default function GetBack() {
     // is-awaiting is orbitThread.js's, mirrored here: a re-render writing className would otherwise wipe it, and the
     // heading and subhead would stay lit when the reader scrolls back above the light
     <section ref={rootRef} className={cx('gb-root', fit.stack && 'is-stack', seen && 'is-seen', on && 'is-on', !arrived && 'is-awaiting')} aria-labelledby="gb-heading">
-      <div ref={fitRef} className="gb-fit" style={fit.stack ? undefined : { height: Math.round((H + ROOM) * fit.s) }}>
+      <div ref={fitRef} className="gb-fit" style={fit.stack ? undefined : { height: Math.round(BOX * fit.s) }}>
         <div className="gb-stage" style={fit.stack ? undefined : { '--s': fit.s, top: ROOM * fit.s }}>
           {/* header 778:280 */}
           <header className="gb-header">

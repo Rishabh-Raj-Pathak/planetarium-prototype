@@ -19,7 +19,9 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 
 /* ---- the held screen: the 1440 x 1160 frame scaled to fit (never up), heading to CTA centred (CanTest.jsx) */
-.ct-pin { position: sticky; top: 0; height: var(--ct-v, 100vh); overflow: hidden; }
+/* the frame spills up and down into the rooms (CanTest.jsx), so its sky and the planet's corner fade aren't cut on a line; sideways it still clips */
+.ct-room { position: relative; pointer-events: none; }
+.ct-pin { position: sticky; top: 0; height: var(--ct-v, 100vh); overflow-x: clip; }
 .ct-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 1160px; transform-origin: 0 0; }
 .ct-sky { left: 0; top: 0; pointer-events: none; }
 .ct-stage > .ct-sky { position: absolute; }

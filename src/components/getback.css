@@ -19,7 +19,8 @@
 .gb-stage img { user-select: none; }
 
 /* header 778:280 */
-.gb-header { position: absolute; left: 80px; top: 88px; z-index: 6; width: 1280px; display: flex; justify-content: space-between; align-items: flex-end; }
+/* 130 in the composition = 168 in the box (GetBack.jsx ROOM 38): the answer tags sit 96 under it */
+.gb-header { position: absolute; left: 80px; top: 130px; z-index: 6; width: 1280px; display: flex; justify-content: space-between; align-items: flex-end; }
 .gb-heading { margin: 0; width: 560px; font-size: 48px; line-height: 56px; font-weight: 400; letter-spacing: -1.92px; text-wrap: balance; }
 .gb-subhead { margin: 0; width: 480px; font-size: 18px; line-height: 28px; color: #9e9e9e; text-wrap: pretty; }
 

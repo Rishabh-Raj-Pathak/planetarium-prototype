@@ -41,6 +41,9 @@ const LIVE_PEOPLE = '62M'
 const LABEL = { yes: 'Yes', unsure: 'Not sure', no: 'No' }
 // the tilted outer rail reaches ~585 px either side of the centre: the system needs this much width to show whole
 const REACH_W = 1232
+// room the fit doesn't count, so the system keeps its size: 64 of the 80 above the header (Dec 10), and Dec 11's 80
+// above the orbit and 72 more under the proof row (audiences-orbit.css)
+const SKIP = 64 + 80 + 72
 
 /* The section's sky: the hero's star engine (homeStars.js) on one canvas behind the whole section, edge to edge.
    Stars drift, twinkle and lean away / light up near the pointer exactly like the hero's. Rebuilt when the section
@@ -163,7 +166,7 @@ export default function AudiencesOrbit({ onAsk }) {
     // to a third of its size on a phone. Below 600 only the inner ~860 has to fit, below 1100 ~1040.
     // 64px (most of the 80px of room above the header, Dec 10, audiences.css) isn't counted: on a 1440 x 900 screen
     // that's Figma 473:1094's system, scale 0.89 (planet 164, its centre at y 546, the CTA at 824)
-    const fit = () => { const w = section.clientWidth; setScale(fitScale(section, el, w < 600 ? 860 : w < 1100 ? 1040 : REACH_W, H, w >= 960 ? 64 : 0)) }
+    const fit = () => { const w = section.clientWidth; setScale(fitScale(section, el, w < 600 ? 860 : w < 1100 ? 1040 : REACH_W, H, w >= 960 ? SKIP : 0)) }
     const ro = new ResizeObserver(fit)
     ro.observe(section)
     window.addEventListener('resize', fit)

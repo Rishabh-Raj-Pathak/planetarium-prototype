@@ -10,7 +10,7 @@
 
 /* the frame: 1440 wide, zoomed to the column under 1440 (Faq.jsx sets --z); it grows with the open answers */
 .fq-stage { position: relative; display: grid; grid-template-columns: 480px 720px; column-gap: 80px; align-items: start;
-  width: 1440px; min-height: 1260px; box-sizing: border-box; margin: 0 auto; padding: 168px 80px 120px; zoom: var(--z, 1); }
+  width: 1440px; min-height: 1268px; box-sizing: border-box; margin: 0 auto; padding: 168px 80px 128px; zoom: var(--z, 1); }
 .fq-sky { position: absolute; left: 0; top: 0; pointer-events: none; } /* FrameSky.jsx places and sizes it */
 
 /* ---------------------------------------------------------------- left, like onboarding 1177:886 (pinned) */

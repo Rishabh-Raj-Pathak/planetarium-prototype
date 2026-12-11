@@ -121,6 +121,8 @@ const Panel = memo(function Panel({ i, place, onAsk, reduced }) {
 
 export default function CanTest({ onAsk }) {
   const rootRef = useRef(null), pinRef = useRef(null), stageRef = useRef(null), dialRef = useRef(null), lightRef = useRef(null), headRef = useRef(null)
+  // Dec 11: room above and below the held screen, so the heading sits 168 under the section before and the CTA 128 over the next (Figma 1031:696)
+  const beforeRef = useRef(null), afterRef = useRef(null)
   const tabRefs = useRef([])
   const dial = useRef({ arms: [], meridians: [], specks: [], ticks: [] }).current
   const geo = useRef({ top: 0, V: 800 }).current
@@ -213,6 +215,8 @@ export default function CanTest({ onAsk }) {
       stage.style.setProperty('--ct-dx', `${dx.toFixed(2)}px`)
       root.style.setProperty('--ct-v', `${V}px`)
       root.style.height = `${Math.round(V * (1 + PIN / 100))}px`
+      if (beforeRef.current) beforeRef.current.style.height = `${Math.max(0, -oy)}px`
+      if (afterRef.current) afterRef.current.style.height = `${Math.max(0, oy + Math.round(H * s) - V)}px`
       geo.V = V
       measure()
     }
@@ -302,10 +306,12 @@ export default function CanTest({ onAsk }) {
   }
 
   return (
+    <div className="ct-flow">
+    <div ref={beforeRef} className="ct-room" aria-hidden />
     <section ref={rootRef} className={rootClass} aria-labelledby="ct-h">
       <div key="pin" ref={pinRef} className="ct-pin">
         <div ref={stageRef} className="ct-stage">
-          <FrameSky className="ct-sky" stars={STARS} frameW={W} frameH={H} view=".ct-pin" area=".ct-root" />
+          <FrameSky className="ct-sky" stars={STARS} frameW={W} frameH={H} view=".ct-flow" area=".ct-root" />
           <div ref={dialRef} className="ct-dial">
             <img className="ct-body" src={T('planet-body.webp')} alt="" draggable="false" decoding="async" />
             <svg className="ct-meridians" width="960" height="960" viewBox="0 0 960 960" aria-hidden="true">
@@ -345,5 +351,7 @@ export default function CanTest({ onAsk }) {
       </div>
       <div key="head" ref={headRef} className="ct-headbox">{head}</div>
     </section>
+    <div ref={afterRef} className="ct-room" aria-hidden />
+    </div>
   )
 }
