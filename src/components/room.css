@@ -1,0 +1,165 @@
+/* "The room": final ask and footer (Room.jsx; Figma 1232:901, 1440 x 1328; states 1240:901). Positions are the
+   frame's. The prompt box reuses the hero's hm-* classes; the Start free button and the Recommended pill copy the
+   pricing section's values (pricing.css .pr-cta / .pr-rec, CanTest .ct-cta) so this file stands on its own.
+   Only transform and opacity move (animation.md). */
+
+.rm-root { position: relative; z-index: 3; overflow: clip; background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --rm-out: cubic-bezier(0.22, 1, 0.36, 1); --rm-ui: cubic-bezier(0.215, 0.61, 0.355, 1); --rm-accel: cubic-bezier(0.4, 0, 1, 1); }
+.rm-root p, .rm-root h2, .rm-root h3, .rm-root ul { margin: 0; padding: 0; }
+.rm-root ul { list-style: none; }
+.rm-root a { color: inherit; text-decoration: none; }
+
+/* the frame: 1440 x 1328, zoomed to the column under 1440 (Room.jsx sets --z) */
+.rm-stage { position: relative; width: 1440px; height: 1328px; margin: 0 auto; zoom: var(--z, 1); }
+.rm-sky { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+/* ------------------------------------------------------------------------------------------------- the room */
+/* the band the seats can reach (stage y 340 to 820); faces and the lit group are placed in its coordinates */
+.rm-room { position: absolute; left: 0; top: 340px; width: 1440px; height: 480px; pointer-events: none; }
+.rm-crowd { position: absolute; left: 0; top: 0; width: 1440px; height: 480px; }
+
+/* a face in the front rows: the audiences section's person, scaled (black bezel, hairline above, face inset 4/52) */
+.rm-face { position: absolute; border-radius: 50%; background: #000; box-shadow: 0 6px 12px rgba(0,0,0,0.8), 0 1px 2px rgba(0,0,0,0.6);
+  transition: opacity 200ms var(--rm-out); will-change: transform, opacity; }
+.rm-face::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; padding: 1px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.rm-face img { position: absolute; inset: 7.6923%; width: 84.6154%; height: 84.6154%; border-radius: 50%; }
+
+/* the lit group over its block: the audiences section's group (88 bezel, scaled to 80) and its card beside it */
+.rm-group { position: absolute; width: 80px; height: 80px; }
+.rm-nodez { position: absolute; left: 0; top: 0; width: 88px; height: 88px; transform: scale(0.9091); transform-origin: 0 0; }
+.rm-node { animation: rm-node-in 320ms var(--rm-out) both; }
+.rm-node .ao-ring { opacity: 1; }
+.rm-group.is-out .rm-node { animation: rm-node-out 160ms var(--rm-accel) both; }
+@keyframes rm-node-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes rm-node-out { to { opacity: 0; transform: scale(0.94); } }
+.rm-cardpos { left: 88px; top: 12px; z-index: 1; }
+.rm-group[data-side="right"] .rm-cardpos { left: auto; right: 88px; }
+
+/* ------------------------------------------------------------------------------------------------ the header */
+.rm-header { position: absolute; left: 410px; top: 168px; z-index: 2; width: 620px; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
+.rm-heading { font-size: 48px; line-height: 56px; font-weight: 400; letter-spacing: -1.92px; } /* Figma's break: "in the room" / "for every decision." (balance would split "the room") */
+.rm-subhead { font-size: 18px; line-height: 28px; color: #9e9e9e; text-wrap: pretty; }
+
+/* --------------------------------------------------------------------------------------------- the prompt box */
+.rm-ask { display: contents; }
+.rm-bezel.hm-bezel { left: 348px; top: 640px; }
+.rm-box.hm-box { position: absolute; left: 360px; top: 652px; z-index: 3; margin-top: 0; }
+.rm-box.is-preview .hm-input textarea::placeholder { color: #c9c9c9; } /* a hovered chip's ask, about to be put in */
+.rm-typewrap { position: relative; }
+.rm-menu.hm-menu { left: 0; top: 40px; transform-origin: 24px 0; }
+
+/* the bar: the whole room ready, or the matched audience recommended */
+.rm-audience .hm-aud-left { animation: rm-swap 240ms var(--rm-out) both; }
+@keyframes rm-swap { from { opacity: 0; transform: translate3d(0, 4px, 0); } to { opacity: 1; transform: none; } }
+.rm-faces { display: flex; align-items: center; width: 72px; height: 24px; flex: none; }
+.rm-faces img { width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px #121212; }
+.rm-faces img + img { margin-left: -8px; }
+.rm-rec { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 24px; box-sizing: border-box; padding: 4px 10px 4px 6px; border-radius: 12px;
+  font-size: 12px; line-height: 16px; font-weight: 500; color: #7fe0ff; white-space: nowrap;
+  background: linear-gradient(90deg, rgba(127,224,255,0.04), rgba(127,224,255,0.1)), rgba(14,14,14,0.72);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.45); --st: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(127,224,255,0.4)); }
+.rm-rec img { width: 14px; height: 14px; }
+
+/* the box's top edge in the stage light: a 480 line and its blurred 400 copy, added light that tapers to nothing */
+.rm-edge { position: absolute; left: 16.6667%; top: 0; width: 66.6667%; height: 1px; pointer-events: none; mix-blend-mode: plus-lighter;
+  background: linear-gradient(90deg, rgba(128,224,255,0) 0%, rgba(128,224,255,0.28) 28%, rgba(232,250,255,0.95) 50%, rgba(128,224,255,0.28) 72%, rgba(128,224,255,0) 100%);
+  opacity: 0.8; transition: opacity 200ms var(--rm-out); }
+.rm-edge-soft { left: 22.2222%; top: -1px; width: 55.5556%; height: 2px; filter: blur(1.5px);
+  background: linear-gradient(90deg, rgba(128,224,255,0) 0%, rgba(128,224,255,0.2) 28%, rgba(232,250,255,0.67) 50%, rgba(128,224,255,0.2) 72%, rgba(128,224,255,0) 100%); }
+.rm-box.is-focus .rm-edge, .rm-box.is-sending .rm-edge { opacity: 1; }
+
+/* ------------------------------------------------------------------------- chips, hand-off and the free test */
+.rm-next { position: absolute; left: 0; top: 852px; z-index: 1; width: 1440px; height: 40px; display: flex; justify-content: center; align-items: flex-start; }
+.rm-chips { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; animation: rm-swap 240ms var(--rm-out) both; }
+.rm-chips > .hm-muted { margin-right: 4px; }
+.rm-chip { position: relative; height: 34px; box-sizing: border-box; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.08); background: transparent;
+  color: #fff; font: 400 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; cursor: pointer;
+  transition: border-color 180ms var(--rm-ui), background-color 180ms var(--rm-ui), transform 160ms var(--rm-ui); }
+@media (hover: hover) { .rm-chip:hover { border-color: rgba(255,255,255,0.18); background: rgba(255,255,255,0.03); } }
+.rm-chip:active { transform: scale(0.98); }
+.rm-chip:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 2px; }
+
+.rm-handoff { display: flex; align-items: center; gap: 16px; margin-top: -4px; font-size: 14px; line-height: 20px; animation: rm-swap 320ms var(--rm-out) 120ms both; } /* Figma 848: the 40 row centred on the 34 chips */
+.rm-cta { position: relative; display: inline-flex; align-items: center; gap: 2px; height: 40px; box-sizing: border-box; padding: 10px 14px 10px 20px; border: 0; border-radius: 20px; cursor: pointer;
+  color: #fff; font: 500 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; --st: rgba(255,255,255,0.18);
+  background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22) 100%), #111114;
+  box-shadow: inset 0 -6px 16px rgba(79,209,255,0.22), inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 8px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.6);
+  transition: transform 160ms var(--rm-ui); }
+.rm-cta::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,0.05); opacity: 0; transition: opacity 180ms var(--rm-ui); pointer-events: none; }
+.rm-cta:active { transform: scale(0.98); }
+.rm-cta:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 3px; }
+.rm-cta span { position: relative; }
+.rm-cta img { position: relative; width: 16px; height: 16px; transition: transform 180ms var(--rm-ui); }
+@media (hover: hover) { .rm-cta:hover::before { opacity: 1; } .rm-cta:hover img { transform: translateX(2px); } }
+
+.rm-rec::after, .rm-cta::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--st); pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+.rm-offer { position: absolute; left: 0; top: 900px; z-index: 1; width: 1440px; display: flex; justify-content: center; align-items: center; gap: 24px; font-size: 14px; line-height: 20px; }
+.rm-free { display: inline-flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+.rm-link { display: inline-flex; align-items: center; gap: 2px; font-weight: 500; white-space: nowrap; }
+.rm-link img { width: 16px; height: 16px; transition: transform 180ms var(--rm-ui); }
+@media (hover: hover) { .rm-link:hover img { transform: translateX(2px); } }
+.rm-link:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------------------------------------------------------------------------------------------------- footer */
+.rm-footer { position: absolute; left: 80px; top: 1008px; width: 1280px; display: flex; justify-content: space-between; align-items: flex-start; font-size: 14px; line-height: 20px; }
+.rm-brand { width: 296px; display: flex; flex-direction: column; gap: 16px; }
+.rm-logo { display: flex; align-items: center; gap: 8px; }
+.rm-logo img { width: 24px; height: 24px; }
+.rm-logo span { font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.36px; }
+.rm-about { color: #9e9e9e; text-wrap: pretty; }
+.rm-links { display: grid; grid-template-columns: repeat(4, 160px); }
+.rm-col { display: flex; flex-direction: column; gap: 16px; }
+.rm-col-title { font-size: 14px; line-height: 20px; font-weight: 500; }
+.rm-col ul { display: flex; flex-direction: column; gap: 12px; }
+.rm-col a, .rm-made a { color: #9e9e9e; transition: color 180ms var(--rm-ui); }
+.rm-made a { color: #fff; }
+@media (hover: hover) { .rm-col a:hover { color: #fff; } .rm-made a:hover { color: #9e9e9e; } }
+.rm-col a:focus-visible, .rm-made a:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 2px; border-radius: 4px; }
+.rm-line { position: absolute; left: 80px; top: 1240px; width: 1280px; height: 1px;
+  background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.07) 20%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.07) 80%, rgba(255,255,255,0.02)); }
+.rm-bottom { position: absolute; left: 80px; top: 1264px; width: 1280px; display: flex; justify-content: space-between; font-size: 14px; line-height: 20px; }
+
+/* ------------------------------------------------------------------------------------------ narrow: stacked */
+.rm-root.is-stack .rm-stage { width: auto; height: auto; zoom: 1; display: flex; flex-direction: column; align-items: stretch; padding: 96px 20px 32px; }
+.is-stack .rm-sky { display: none; }
+.is-stack .rm-header { order: -1; position: relative; left: auto; top: auto; width: auto; max-width: 560px; margin: 0 auto; } /* heading first, then the room, then the box */
+.is-stack .rm-heading { font-size: 40px; line-height: 48px; letter-spacing: -1.6px; text-wrap: balance; }
+.is-stack .rm-room { position: relative; top: auto; margin: 24px auto 0; zoom: var(--rz, 1); }
+.is-stack .rm-group { display: none; }
+.is-stack .rm-ask { display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: 8px; }
+.is-stack .rm-bezel { display: none; }
+.is-stack .rm-box.hm-box { position: relative; left: auto; top: auto; width: 100%; max-width: 720px; }
+.is-stack .hm-input textarea { white-space: normal; height: auto; min-height: 24px; }
+.is-stack .rm-next, .is-stack .rm-offer { position: relative; left: auto; top: auto; width: auto; height: auto; }
+.is-stack .rm-chips, .is-stack .rm-offer { flex-wrap: wrap; justify-content: center; text-align: center; }
+.is-stack .rm-offer { flex-direction: column; gap: 8px; }
+.is-stack .rm-footer { position: relative; left: auto; top: auto; width: auto; margin-top: 80px; flex-direction: column; align-items: stretch; gap: 40px; }
+.is-stack .rm-brand { width: auto; max-width: 296px; }
+.is-stack .rm-links { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+.is-stack .rm-line { position: relative; left: auto; top: auto; width: auto; margin-top: 40px; }
+.is-stack .rm-bottom { position: relative; left: auto; top: auto; width: auto; margin-top: 24px; flex-direction: column; gap: 8px; }
+
+/* phones: the bar keeps who answers and drops what fits only at full width */
+.rm-audience .hm-aud-left, .rm-audience .hm-aud-label { min-width: 0; }
+.rm-audience .hm-aud-groups { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 560px) {
+  .rm-audience { gap: 12px; }
+  .rm-audience .hm-aud-status, .rm-audience .hm-pick > span { display: none; }
+  .rm-audience .hm-pick { width: auto; }
+  .rm-faces { width: 40px; }
+  .rm-faces img:nth-child(n+3) { display: none; }
+}
+
+/* reduced motion: the room is already seated, changes crossfade (Room.jsx), nothing slides */
+.rm-root.is-still .rm-node, .rm-root.is-still .ao-card, .rm-root.is-still .ao-step,
+.rm-root.is-still .rm-swap, .rm-root.is-still .hm-aud-left, .rm-root.is-still .rm-chips, .rm-root.is-still .rm-handoff { animation-name: rm-fade; animation-duration: 200ms; animation-delay: 0ms; }
+@keyframes rm-fade { from { opacity: 0; } to { opacity: 1; } }
+.rm-root.is-still .rm-group.is-out .rm-node, .rm-root.is-still .ao-card-pos.is-out .ao-card { animation-name: rm-fade-out; animation-duration: 160ms; }
+@keyframes rm-fade-out { to { opacity: 0; } }

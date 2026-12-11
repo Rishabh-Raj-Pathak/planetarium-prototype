@@ -11,6 +11,7 @@ import Proof from './Proof.jsx'
 import CanTest from './CanTest.jsx'
 import Pricing from './Pricing.jsx'
 import Faq from './Faq.jsx'
+import Room from './Room.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -253,6 +254,7 @@ export default function Home({ onSignIn }) {
       <CanTest onAsk={ask} />
       <Pricing onAsk={ask} />
       <Faq onAsk={ask} />
+      <Room onAsk={ask} />
     </>
   ), [ask])
   const [L, setL] = useState(null) // layout + sky mapping
