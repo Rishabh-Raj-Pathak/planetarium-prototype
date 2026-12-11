@@ -1,5 +1,7 @@
 # Planetarium prototype
 
+Vercel deploys production from `main`. For this private repository on the Hobby plan, use the GitHub identity linked to the Vercel project owner's account when authoring commits for deployment.
+
 Vite + React + Tailwind CSS. Front-end build of the "Running a study" flow from Figma
 (file j9h7YayoqfWXmBG8ajtVg3, page "Study test (explorations)").
 
