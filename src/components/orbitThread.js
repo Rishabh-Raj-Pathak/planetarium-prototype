@@ -7,10 +7,13 @@
                   people line up along it (AudiencesOrbit.jsx reads data-orbit-close and does this on its own rings).
    2. sH  -> sC1  that rail hands over to this canvas, drawn on exactly the same ellipse.
    3. sC1 -> sU1  a light runs along the front of the rail to its lowest point, where it is nearest the reader. There
-                  the rail snaps: the ring opens a small gap, its cut end flicks back with a spark, and the other end
+                  the rail snaps: the ring opens a small gap, its cut end flicks back and frays, and the other end
                   drops away as the thread, curving round towards the middle of the page and then straight down,
                   between the heading and the subhead. On the way the light passes them and lights them (GetBack.jsx /
                   getback.css), and it comes to rest on the question's top edge, the thread fading behind it.
+                  The light is a stretch of the line itself (Dec 11, Rishabh: the round glows on its head and on the
+                  snap looked AI generic): aqua at its tail, rising to white-hot 8px before its front, then 0, with a
+                  blurred copy of the same stretch as its glow. Nothing round is laid on the line.
    4. at sU1      the section takes over (it was .is-awaiting until now): from there it is time, not the scroll. The
                   question lights up and streams out to its answers (GetBack.jsx).
 
@@ -27,23 +30,9 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const span = (s, a, b) => clamp((s - a) / (b - a))
 const smooth = (a, b, x) => { const t = span(x, a, b); return t * t * (3 - 2 * t) }
 const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-
-// the light on the thread's head: a tight white core in a soft aqua bloom (drawn once, stamped each frame)
-function glowSprite(r, dpr) {
-  const c = document.createElement('canvas')
-  const n = Math.ceil(r * 2 * dpr)
-  c.width = c.height = n
-  const g = c.getContext('2d')
-  const grad = g.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2)
-  grad.addColorStop(0, 'rgba(255,255,255,1)')
-  grad.addColorStop(0.08, 'rgba(232,248,255,0.95)')
-  grad.addColorStop(0.22, 'rgba(119,219,255,0.42)')
-  grad.addColorStop(0.55, 'rgba(94,171,255,0.12)')
-  grad.addColorStop(1, 'rgba(94,171,255,0)')
-  g.fillStyle = grad
-  g.fillRect(0, 0, n, n)
-  return c
-}
+// the light (the stepper trail's recipe, whytest.css .wt-t-lit): how long the lit stretch is, where its white-hot point
+// sits behind its front and where it is still ice, in px
+const LIT = 160, HOT = 8, ICE = 28
 
 export function startOrbitThread(root, { L } = {}) {
   const gb = root.querySelector('.gb-root')
@@ -163,13 +152,12 @@ export function startOrbitThread(root, { L } = {}) {
   // a CPU canvas on purpose: the GPU canvas built its drawing pipeline (gradient strokes, glow) the first time the
   // thread unwound and stalled ~770 ms on this machine's GPU. A few strokes a frame are cheap on the CPU.
   const ctx = cv.getContext('2d', { willReadFrequently: true })
-  let dpr = 1, vw = 0, sprite = null, spark = null
+  let dpr = 1, vw = 0
   const size = () => {
     dpr = Math.min(2, window.devicePixelRatio || 1)
     vw = root.clientWidth
     cv.width = Math.round(vw * dpr); cv.height = Math.round(V * dpr)
     cv.style.width = `${vw}px`; cv.style.height = `${V}px`
-    sprite = glowSprite(26, dpr); spark = glowSprite(16, dpr)
   }
   size()
 
@@ -233,31 +221,54 @@ export function startOrbitThread(root, { L } = {}) {
         ctx.stroke()
       }
     }
-    // the snap: a short spark on the cut end as it flicks back
-    const snap = smooth(LA - 8, LA + 60, head) * (1 - smooth(LA + 60, LA + 280, head))
-    if (snap > 0.01) {
-      const [sx, sy] = E(pb + dir * GAP * broke)
-      ctx.globalAlpha = 0.7 * snap * hand
-      ctx.drawImage(spark, sx - 16, sy - 16, 32, 32)
-      ctx.globalAlpha = 1
-    }
-    // the light: a bright run behind it and a bloom on it, first along the rail, then down the thread
+    // the light: a stretch of the line itself, first along the rail, then down the thread. Aqua at its tail, ice, then
+    // white-hot HOT px behind its front and 0 at the front (no dot, no bloom). Its glow is a blurred copy of the same
+    // stretch: drawn off the canvas so that only its shadow, blurred 3px, lands back on the line.
     const glow = smooth(0, 0.08, span(s, sC1, sB)) * (1 - smooth(0.92, 1, span(s, sB, sU1)))
-    if (glow > 0.01) {
-      const [bx, by, bi] = at(Math.max(0, head - 150))
-      const lg = ctx.createLinearGradient(bx, by, hx, hy)
-      lg.addColorStop(0, 'rgba(180,232,255,0)')
-      lg.addColorStop(1, `rgba(220,245,255,${(0.85 * glow).toFixed(3)})`)
-      ctx.strokeStyle = lg
-      ctx.lineWidth = 1.5
-      ctx.beginPath()
-      ctx.moveTo(bx, by)
-      for (let i = bi; i < hi; i++) ctx.lineTo(path[i][0], path[i][1])
-      ctx.lineTo(hx, hy)
+    const from = Math.max(0, head - LIT)
+    const len = head - from
+    if (glow > 0.01 && len > 2) {
+      const [bx, by, bi] = at(from)
+      const trace = () => {
+        ctx.beginPath()
+        ctx.moveTo(bx, by)
+        for (let i = bi; i < hi; i++) ctx.lineTo(path[i][0], path[i][1])
+        ctx.lineTo(hx, hy)
+      }
+      const hot = clamp(1 - HOT / len, 0.5, 0.96), ice = clamp(1 - ICE / len, 0.46, hot - 0.02)
+      const al = (v) => (v * glow).toFixed(3)
+      ctx.globalCompositeOperation = 'lighter'
+      // the glow (shadow offset and blur are in canvas px, untouched by the transform)
+      const off = cv.width + 64
+      ctx.setTransform(dpr, 0, 0, dpr, -off, -s * dpr)
+      ctx.shadowOffsetX = off
+      ctx.shadowBlur = 6 * dpr
+      ctx.shadowColor = 'rgb(110,210,255)'
+      const gg = ctx.createLinearGradient(bx, by, hx, hy)
+      gg.addColorStop(0, 'rgba(255,255,255,0)')
+      gg.addColorStop(0.5, `rgba(255,255,255,${al(0.14)})`)
+      gg.addColorStop(hot, `rgba(255,255,255,${al(0.75)})`)
+      gg.addColorStop(1, 'rgba(255,255,255,0)')
+      ctx.strokeStyle = gg
+      ctx.lineWidth = 3
+      trace()
       ctx.stroke()
-      ctx.globalAlpha = glow
-      ctx.drawImage(sprite, hx - 26, hy - 26, 52, 52)
-      ctx.globalAlpha = 1
+      ctx.shadowColor = 'rgba(0,0,0,0)'
+      ctx.shadowBlur = 0
+      ctx.shadowOffsetX = 0
+      ctx.setTransform(dpr, 0, 0, dpr, 0, -s * dpr)
+      // the core
+      const cg = ctx.createLinearGradient(bx, by, hx, hy)
+      cg.addColorStop(0, 'rgba(46,199,255,0)')
+      cg.addColorStop(0.45, `rgba(46,199,255,${al(0.32)})`)
+      cg.addColorStop(ice, `rgba(190,238,255,${al(0.72)})`)
+      cg.addColorStop(hot, `rgba(255,255,255,${al(1)})`)
+      cg.addColorStop(1, 'rgba(255,255,255,0)')
+      ctx.strokeStyle = cg
+      ctx.lineWidth = 1.5
+      trace()
+      ctx.stroke()
+      ctx.globalCompositeOperation = 'source-over'
     }
   }
 

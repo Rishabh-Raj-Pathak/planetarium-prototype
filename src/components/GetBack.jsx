@@ -323,7 +323,9 @@ export default function GetBack() {
   const light = (k, extra) => <img className={cx('gb-light', `gb-l-${k}`, extra)} src={A(`${k}.webp`)} style={box(LIGHT[k])} alt="" draggable="false" />
 
   return (
-    <section ref={rootRef} className={cx('gb-root', fit.stack && 'is-stack', seen && 'is-seen', on && 'is-on')} aria-labelledby="gb-heading">
+    // is-awaiting is orbitThread.js's, mirrored here: a re-render writing className would otherwise wipe it, and the
+    // heading and subhead would stay lit when the reader scrolls back above the light
+    <section ref={rootRef} className={cx('gb-root', fit.stack && 'is-stack', seen && 'is-seen', on && 'is-on', !arrived && 'is-awaiting')} aria-labelledby="gb-heading">
       <div ref={fitRef} className="gb-fit" style={fit.stack ? undefined : { height: Math.round((H + ROOM) * fit.s) }}>
         <div className="gb-stage" style={fit.stack ? undefined : { '--s': fit.s, top: ROOM * fit.s }}>
           {/* header 778:280 */}
