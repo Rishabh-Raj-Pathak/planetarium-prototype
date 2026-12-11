@@ -18,16 +18,20 @@
    Dec 11, Rishabh: state 2 left too much space on the left. The audience now forms near the middle (816 on the
    horizon, Figma 910:689), and the clouds drift 240px towards it while they pour, so state 1 keeps its say/do split
    and state 2 sits centred. The Figma dots are native layers built from this same math (1052:78, 1052:196).
+   Dec 11, Rishabh: "Change it and ask again" was skipped while scrolling, and the dots' landing light was a blurred
+   blob. State 3 now has 113vh of its own (it had 80), the slide and the lift take 50vh each (they took 40), so the
+   section holds for 460vh; its beats play in about 2 s (whytest.css). The blob is gone: the waiting dot swelling and
+   the rim light are where the comments land.
    WhyTest.jsx gets the state (st) and the journey begun (go) through onFlags; whytest.css plays the beats of each
    state on those classes. This file only writes transform and opacity, plus the dots' canvas. */
 
 import DOTS from './whyDots.json'
 import { bezier, clamp } from './tripEase.js'
 
-export const PIN = 400 // vh of scroll the section holds the screen for
+export const PIN = 460 // vh of scroll the section holds the screen for
 // where each journey runs: vh of the section's top above the screen's top
-const SEG = { pour: [45, 120], slide: [165, 205], lift: [285, 325] }
-export const GO = [10, 215, 345] // where a reason's label glides to (Behavior, Instant, Everyone)
+const SEG = { pour: [45, 120], slide: [170, 220], lift: [330, 380] }
+export const GO = [10, 230, 400] // where a reason's label glides to (Behavior, Instant, Everyone)
 const S1_AT = -35 // state 1 starts once the section is this far up the screen, after the scroll rests for DWELL
 const DWELL = 140
 
@@ -109,20 +113,6 @@ function buildDots() {
   return { pal, list, from }
 }
 
-function glowSprite() {
-  const c = document.createElement('canvas')
-  c.width = c.height = 128
-  const g = c.getContext('2d')
-  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64)
-  r.addColorStop(0, 'rgba(190,240,255,1)')
-  r.addColorStop(0.25, 'rgba(127,224,255,0.55)')
-  r.addColorStop(0.6, 'rgba(46,200,255,0.14)')
-  r.addColorStop(1, 'rgba(46,200,255,0)')
-  g.fillStyle = r
-  g.fillRect(0, 0, 128, 128)
-  return c
-}
-
 export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
   const q = (sel) => frame.querySelector(sel)
   const el = {
@@ -131,14 +121,13 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
   }
   const ctx = el.canvas.getContext('2d')
   const { pal, list, from } = buildDots()
-  const sprite = glowSprite()
   let k = 1 // device px per frame px on the canvas
 
   // how far each journey has gone (0 to 1): where the scroll is
   const pour = { x: 0 }, slide = { x: 0 }, lift = { x: 0 }
   // how far the clouds and their labels have travelled towards the middle (px, 0 to DRIFT)
   const drift = () => E.travel(clamp(pour.x / 0.5)) * DRIFT
-  let bloom = 0, glow = 0, arrivedWas = 0
+  let bloom = 0, arrivedWas = 0
   let st = 0, go = 0, armed = false, want1 = false, since1 = 0
   // style writes only when the value changes (per node and property)
   const wrote = new Map()
@@ -170,7 +159,7 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
     gone.fill(0)
     let arrived = 0
     const visible = bloom > 0 && pour.x < 1
-    if (!visible && glow < 0.004) {
+    if (!visible) {
       if (!drewEmpty || force) { ctx.clearRect(0, 0, el.canvas.width, el.canvas.height); drewEmpty = true }
       if (pour.x >= 1) { gone.fill(1); arrived = list.length }
       return arrived / list.length
@@ -221,13 +210,6 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
         ctx.fillRect(px(x + ox, s), py(y + oy, s), sz, sz)
       }
     }
-    if (glow > 0.004) {
-      const r = 46 * k
-      ctx.globalCompositeOperation = 'lighter'
-      ctx.globalAlpha = Math.min(1, glow)
-      ctx.drawImage(sprite, (NODE.x - CX) * k - r, (NODE.y - CY) * k - r, r * 2, r * 2)
-      ctx.globalCompositeOperation = 'source-over'
-    }
     ctx.globalAlpha = 1
     for (let c = 0; c < 4; c++) gone[c] /= count[c]
     return arrived / list.length
@@ -262,17 +244,12 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
 
     // the dots: every frame while anything moves, at half rate while they only drift and twinkle
     const idle = bloom > 0 && pour.x < 1
-    const moving = bloom !== bloomWas || pour.x !== pourWas || glow > 0.004
+    const moving = bloom !== bloomWas || pour.x !== pourWas
     let arrived = arrivedWas
     if (moving || (idle && now - drawnAt > 32) || !drawnAt) { arrived = draw(now); drawnAt = now }
     busy = busy || idle || moving
 
-    // light where they land: as bright as they're arriving fast, a little while the pour is under way
-    const rate = dt > 0 ? Math.max(0, arrived - arrivedWas) / dt : 0
     arrivedWas = arrived
-    const gt = Math.min(0.7, rate * 0.55) + (pour.x > 0 && pour.x < 1 ? 0.12 * Math.sin(Math.PI * pour.x) : 0)
-    glow += (gt - glow) * (1 - Math.exp(-dt / 0.18))
-    if (glow < 0.004 && gt === 0) glow = 0
 
     // the states, with some give so a pause at a line doesn't flicker
     const f2 = pour.x >= 0.6 || (st >= 2 && pour.x >= 0.45)

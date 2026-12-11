@@ -8,15 +8,19 @@ import { bezier } from './tripEase.js'
    1. the question lights up (Lit text, the pill's rim and the light under it)
    2. it streams out to the four answers, 90 ms apart (ease-flight), and each answer arrives as its stream reaches it,
       its share counting up on the same curve
-   3. the light pours from the question onto the product window below, like lava: a drop gathers under the question,
-      lets go and falls (ease-drop), stretching as it speeds up, with the stream drawn out behind it. It lands: the drop
-      flattens into the edge, a pool rises where it hit, the light runs out along the window's top edge both ways and
-      a dome of light rises behind it. Then the stream keeps flowing (a current runs down it, now and then a heavier
-      drop falls and the pool swells as it lands)
+   3. the light pours from the question onto the product window below, like water: light gathers on the pill's edge,
+      then the stream falls (ease-drop), its leading end stretching as it speeds up, the stream uncovered right behind
+      it. It lands: the stream spreads into the window's edge, the light runs out along the edge both ways and a dome of
+      light rises behind it. Then the water keeps running: brighter stretches slide down the stream
    4. the study in the window fills in: the donut's arcs one by one and 33% counting up.
    Scrolling back above the hand-over puts it all away (one quick, accelerating move) and it plays again next time.
    Light layers are Figma's own light, exported and turned into transparent images (light on black, alpha = the
-   brightest channel), so they sit over the page's star sky as they do over the dark frame. Transform + opacity only. */
+   brightest channel), so they sit over the page's star sky as they do over the dark frame. Transform + opacity only.
+   Dec 11, Rishabh: the pour had a gap in the middle, blurred motes and a blurred pool, and looked empty between the
+   question and the window. The pour is now drawn by the light recipe (memory: no-forced-glow): one continuous line in
+   the stream's own gradient (845:1305), its glow a thin blurred copy, a flared joint (meniscus) where it leaves the
+   question and where it lands, and the flow is brighter stretches of the line itself. No blobs, beads, pools or motes;
+   the dome keeps its three flat ellipses (no hot spot, no blurred band, no dust). Drawn in scratchpad svg-src/pour. */
 
 const A = (f) => `/home/wyb6/${f}`
 const cx = (...c) => c.filter(Boolean).join(' ')
@@ -27,13 +31,14 @@ const cx = (...c) => c.filter(Boolean).join(' ')
 const W = 1440, H = 1176, ROOM = 80
 // render bounds of each light layer (scripts: light3.py), [x, y, w, h]
 const LIGHT = {
-  horizon: [104, 340, 1232, 504],
-  edge: [88, 516, 1268, 156],
+  dome: [104, 340, 1232, 504],
+  edge: [78, 586, 1284, 28],
   glint: [600, 412, 236, 28],
-  needle: [689, 426, 64, 188],
-  landing: [593, 466, 254, 142],
-  motes: [668, 444, 104, 145],
-  under: [706, 426, 28, 16],
+  stream: [700, 428, 40, 172],
+  lip: [704, 428, 32, 16],
+  foot: [688, 564, 64, 36],
+  head: [708, 378, 24, 72],
+  flow: [710, 0, 20, 288],
 }
 // the four answers (778:224), each with the stream of light that carries it out (778:195). Order = the order the
 // streams leave the question in: the two "definitely"s first, then the two "probably"s.
@@ -304,7 +309,7 @@ export default function GetBack() {
   // decode the light at idle, so the beat never waits on an image
   useEffect(() => {
     const keep = []
-    const files = ['horizon.webp', 'edge.webp', 'needle.webp', 'landing.webp', 'drop.webp', 'current.webp', 's-defbuy.webp', 's-defnot.webp', 's-probbuy.webp', 's-probnot.webp']
+    const files = ['dome.webp', 'edge.webp', 'stream.webp', 'lip.webp', 'foot.webp', 'head.webp', 'flow.webp', 's-defbuy.webp', 's-defnot.webp', 's-probbuy.webp', 's-probnot.webp']
     const go = () => files.forEach((f) => { const im = new Image(); im.src = A(f); keep.push(im); im.decode?.().catch(() => {}) })
     const id = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200)
     return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id))
@@ -323,9 +328,9 @@ export default function GetBack() {
             <Lit as="p" className="gb-subhead lit-pass" text="Ask one question, hear every side, and get the one change that wins the most people over. Here, three self-care audiences size up a $40 bath tea pack." />
           </header>
 
-          {/* behind the window: the dome of light (810:541), the four streams (778:195) and the needle (788:426) */}
+          {/* behind the window: the dome of light (810:541), the four streams (778:195) and the pour (788:426) */}
           <div className="gb-back" aria-hidden>
-            {light('horizon')}
+            {light('dome')}
             {ANSWERS.map((a, i) => {
               const [x, y, w, h] = a.s
               const left = a.side === 'l'
@@ -335,20 +340,14 @@ export default function GetBack() {
                 </span>
               )
             })}
-            {/* the stream (845:1312), drawn out behind the falling drop, and the current that keeps running down it */}
-            <span className="gb-needle" style={{ left: LIGHT.needle[0], top: LIGHT.needle[1], width: LIGHT.needle[2], height: LIGHT.needle[3] + 40 }}>
-              <img src={A('needle.webp')} style={{ width: LIGHT.needle[2], height: LIGHT.needle[3] }} alt="" draggable="false" />
+            {/* the stream (845:1305), uncovered right behind its falling front; the water running down it; the foot where
+                it spreads into the window's edge */}
+            <span className="gb-pour" style={{ left: LIGHT.stream[0], top: LIGHT.stream[1], width: LIGHT.stream[2], height: LIGHT.stream[3] + 24 }}>
+              <img src={A('stream.webp')} style={{ width: LIGHT.stream[2], height: LIGHT.stream[3] }} alt="" draggable="false" />
             </span>
-            <span className="gb-current"><img src={A('current.webp')} width="24" height="240" alt="" draggable="false" /></span>
-            {/* the pool where it lands (845:1318), rising from the edge; a copy of it flares as each drop lands */}
-            <span className="gb-pool" style={box(LIGHT.landing)}>
-              <span className="gb-pool-rise"><img src={A('landing.webp')} style={{ width: LIGHT.landing[2], height: LIGHT.landing[3] }} alt="" draggable="false" /></span>
-            </span>
-            <img className="gb-flash" src={A('landing.webp')} style={box(LIGHT.landing)} alt="" draggable="false" />
-            {light('motes')}
-            {/* the drop that pours first, and the heavier drops that follow it now and then */}
-            <span className="gb-drop is-first"><span className="gb-drop-in"><img src={A('drop.webp')} width="32" height="96" alt="" draggable="false" /></span></span>
-            <span className="gb-drop is-drip"><img src={A('drop.webp')} width="32" height="96" alt="" draggable="false" /></span>
+            <span className="gb-flow"><img src={A('flow.webp')} width={LIGHT.flow[2]} height={LIGHT.flow[3]} alt="" draggable="false" /></span>
+            <span className="gb-head" style={box(LIGHT.head)}><img src={A('head.webp')} width={LIGHT.head[2]} height={LIGHT.head[3]} alt="" draggable="false" /></span>
+            <img className="gb-foot" src={A('foot.webp')} style={box(LIGHT.foot)} alt="" draggable="false" />
           </div>
 
           {/* the question 778:238 and the light leaving it (831:838) */}
@@ -357,7 +356,7 @@ export default function GetBack() {
             <img className="gb-q-mark" src={A('q-mark.svg')} width="20" height="20" alt="" draggable="false" />
             <Lit className="gb-q-text" text={QUESTION} />
           </div>
-          <div className="gb-qlight" aria-hidden>{light('glint')}{light('under')}</div>
+          <div className="gb-qlight" aria-hidden>{light('glint')}<img className="gb-lip" src={A('lip.webp')} style={box(LIGHT.lip)} alt="" draggable="false" /></div>
 
           {/* the answers 778:224 */}
           <ul className="gb-answers">

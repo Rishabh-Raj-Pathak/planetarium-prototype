@@ -4,38 +4,20 @@
 </g>
 <defs>
 <radialGradient id="c_paint0_radial_0_24" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(490.985 50) scale(490.985 50)">
-<stop stop-color="#7FE0FF" stop-opacity="0.09"/>
-<stop offset="0.5" stop-color="#2EC8FF" stop-opacity="0.03"/>
-<stop offset="1" stop-color="#2EC8FF" stop-opacity="0"/>
+<stop stop-color="#7FE0FF" stop-opacity="0.045"/>
+<stop offset="0.5" stop-color="#2EC8FF" stop-opacity="0.015"/>
+<stop offset="1" stop-color="#2EC8FF" stop-opacity="0.000"/>
 </radialGradient>
-</defs>
-</g><g transform="translate(25.000 660.000)">
-<g id="a_atmosphere" filter="url(#a_filter0_f_0_32)" style="mix-blend-mode:plus-lighter">
-<path d="M15.0012 96.28C126.221 69.31 238.941 48.98 352.581 35.39C466.211 21.81 580.561 15 695.001 15C809.441 15 923.791 21.81 1037.42 35.39C1151.06 48.98 1263.78 69.31 1375 96.28" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke="url(#a_paint0_linear_0_32)"/>
-</g>
-<defs>
-<filter id="a_filter0_f_0_32" x="0" y="0" width="1390" height="111.281" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="5" result="effect1_foregroundBlur_0_32"/>
-</filter>
-<linearGradient id="a_paint0_linear_0_32" x1="15.0012" y1="55.64" x2="1375" y2="55.64" gradientUnits="userSpaceOnUse">
-<stop stop-color="#2EC8FF" stop-opacity="0"/>
-<stop offset="0.3" stop-color="#2EC8FF" stop-opacity="0.08"/>
-<stop offset="0.5" stop-color="#7FE0FF" stop-opacity="0.14"/>
-<stop offset="0.7" stop-color="#2EC8FF" stop-opacity="0.08"/>
-<stop offset="1" stop-color="#2EC8FF" stop-opacity="0"/>
-</linearGradient>
 </defs>
 </g><g transform="translate(174.000 673.000)">
 <g id="g_glow" filter="url(#g_filter0_f_0_29)" style="mix-blend-mode:plus-lighter">
-<path d="M6.00037 57.0625C124.61 34.4325 244.53 19.2725 365.05 11.6925C485.56 4.1025 606.44 4.1025 726.95 11.6925C847.47 19.2725 967.39 34.4325 1086 57.0625" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="url(#g_paint0_linear_0_29)"/>
+<path d="M6.00037 57.0625C124.61 34.4325 244.53 19.2725 365.05 11.6925C485.56 4.1025 606.44 4.1025 726.95 11.6925C847.47 19.2725 967.39 34.4325 1086 57.0625" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="url(#g_paint0_linear_0_29)"/>
 </g>
 <defs>
 <filter id="g_filter0_f_0_29" x="-2.38419e-07" y="0" width="1092" height="63.0629" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feFlood flood-opacity="0" result="BackgroundImageFix"/>
 <feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_0_29"/>
+<feGaussianBlur stdDeviation="1.5" result="effect1_foregroundBlur_0_29"/>
 </filter>
 <linearGradient id="g_paint0_linear_0_29" x1="6.00037" y1="31.5312" x2="1086" y2="31.5312" gradientUnits="userSpaceOnUse">
 <stop stop-color="#2EC8FF" stop-opacity="0"/>
@@ -57,16 +39,5 @@
 <stop offset="0.75" stop-color="#2EC8FF" stop-opacity="0.4"/>
 <stop offset="1" stop-color="#2EC8FF" stop-opacity="0"/>
 </linearGradient>
-</defs>
-</g><g transform="translate(684 673)">
-<g id="h_hot_spot" filter="url(#h_filter0_f_0_28)" style="mix-blend-mode:plus-lighter">
-<ellipse cx="36" cy="7" rx="32" ry="3" fill="#7FE0FF" fill-opacity="0.7"/>
-</g>
-<defs>
-<filter id="h_filter0_f_0_28" x="0" y="0" width="72" height="14" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-<feFlood flood-opacity="0" result="BackgroundImageFix"/>
-<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
-<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_0_28"/>
-</filter>
 </defs>
 </g></svg>

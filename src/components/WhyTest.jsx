@@ -14,7 +14,7 @@ import { startWhyMotion, PIN, GO } from './whyMotion.js'
                  a change, and the answer runs the loop into the second try (state 3).
    3. Everyone   the audience lifts into the hero's prompt box, the team's questions arrive with their cursors, the
                  edge lights end to end and the section's only call to action comes last (state 4).
-   The section pins for four screens of scroll. The journeys between the states (the comments pouring into one
+   The section pins for 4.6 screens of scroll. The journeys between the states (the comments pouring into one
    audience, its slide along the edge, its lift into the prompt box) follow the scroll on whyMotion.js's frame loop;
    whytest.css plays each state's beats once it's reached (transform and opacity only); this file adds the figures
    that count and the prompt that types itself. Under 760 wide the states stack as still frames; reduced motion keeps
@@ -24,7 +24,7 @@ const A = (f) => `/home/why/${f}`
 const cx = (...c) => c.filter(Boolean).join(' ')
 // reduced motion only: where states 1-4 start (vh of the section's top above the screen's top), halfway through each
 // journey; everyone else gets the journeys themselves (whyMotion.js)
-const AT = [-35, 82, 185, 305]
+const AT = [-35, 82, 195, 355]
 const DWELL = 140
 const EASE = { out: bezier(0.22, 1, 0.36, 1), arrive: bezier(0.25, 0.55, 0.3, 1) }
 const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -329,7 +329,7 @@ function runType(el, text, delay) {
 }
 
 // when each figure starts, in ms after its state starts (whytest.css carries the same beats)
-const BEAT = { people: 760, secs1: 1000, share1: 1200, secs2: 3950, share2: 4150, type: 860 }
+const BEAT = { people: 760, secs1: 420, share1: 520, secs2: 1480, share2: 1600, type: 860 }
 
 // what each still shows, for screen readers (the stills themselves are pictures)
 const STILL_LABEL = {
@@ -469,10 +469,10 @@ export default function WhyTest({ onAsk }) {
     if (go >= 4 && st < 4 && r.typed) r.typed.textContent = ''
     if (st === 2) stops.push(runCount(r.people, AUDIENCE.people, { delay: BEAT.people, dur: 1200, ease: EASE.arrive, f: fmt }))
     if (st === 3) {
-      stops.push(runCount(r.secs1, 34, { delay: BEAT.secs1, dur: 760, f: (v) => `${v} s` }))
-      stops.push(runCount(r.share1, 38, { delay: BEAT.share1, dur: 960, f: (v) => `${v}%` }))
-      stops.push(runCount(r.secs2, 31, { delay: BEAT.secs2, dur: 760, f: (v) => `${v} s` }))
-      stops.push(runCount(r.share2, 61, { delay: BEAT.share2, dur: 960, f: (v) => `${v}%` }))
+      stops.push(runCount(r.secs1, 34, { delay: BEAT.secs1, dur: 520, f: (v) => `${v} s` }))
+      stops.push(runCount(r.share1, 38, { delay: BEAT.share1, dur: 640, f: (v) => `${v}%` }))
+      stops.push(runCount(r.secs2, 31, { delay: BEAT.secs2, dur: 520, f: (v) => `${v} s` }))
+      stops.push(runCount(r.share2, 61, { delay: BEAT.share2, dur: 640, f: (v) => `${v}%` }))
     }
     if (st === 4) stops.push(runType(r.typed, PROMPT, BEAT.type))
     return () => stops.forEach((f) => f())
