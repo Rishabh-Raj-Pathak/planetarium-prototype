@@ -94,7 +94,7 @@ const Panel = memo(function Panel({ i, place, onAsk, adLightRef }) {
       <div className="ct-ctabox ct-x">
         <button type="button" className="ct-cta" onClick={() => onAsk?.()}>
           <span>{t.cta}</span>
-          <img src={T('arrow.svg')} alt="" draggable="false" />
+          <img src="/home/icons/chevron-right.svg" width="16" height="16" alt="" draggable="false" />
         </button>
       </div>
     </div>

@@ -407,7 +407,8 @@ export function AskCta({ className, onAsk, links = true, label = 'Ask them', chi
         <span className="ar-cta-flow" aria-hidden><span /></span>
         <span>{label}</span>
         <span className="ar-cta-arrow" aria-hidden>
-          <svg width="28" height="28" viewBox="0 0 32 32"><circle cx="16" cy="16" r="16" fill="#fff" fillOpacity="0.08" /><path d="M14 11.5L18.5 16L14 20.5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
+          {/* the bare chevron, no circle (Rishabh, Dec 11: the pricing CTAs' spec, padding 10/14/10/20, gap 2) */}
+          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3L11 8L6 13" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
         </span>
       </button>
       {children}

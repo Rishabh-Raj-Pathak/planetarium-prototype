@@ -1,0 +1,159 @@
+/* "Pricing" (Pricing.jsx; Figma 1084:1180, 1440 x 968, 80px margins). Values are the frame's. Only transform and
+   opacity move. Figma's gradient strokes are inside, 1px: drawn as rings masked out of --st. The cards' background blur
+   is left out (no live blur): their tops are 92-94% opaque, and the fade at the bottom shows the live stars through. */
+
+.pr-root { position: relative; z-index: 3; overflow: clip; background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --pr-out: cubic-bezier(0.22, 1, 0.36, 1); --pr-ui: cubic-bezier(0.215, 0.61, 0.355, 1); --pr-travel: cubic-bezier(0.45, 0, 0.25, 1); }
+.pr-root p, .pr-root h2, .pr-root h3, .pr-root ul { margin: 0; padding: 0; }
+.pr-root ul { list-style: none; }
+.pr-root img { display: block; max-width: none; user-select: none; }
+
+/* the frame: 1440 wide, zoomed to the column under 1440 (Pricing.jsx sets --z) */
+.pr-stage { position: relative; width: 1440px; height: 968px; margin: 0 auto; zoom: var(--z, 1); }
+.pr-starsky { position: absolute; left: 0; top: 0; pointer-events: none; } /* FrameSky.jsx places and sizes it */
+
+/* gradient strokes */
+.pr-card::after, .pr-cta::after, .pr-rec::after, .pr-g-light::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--st); pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+/* header 1084:1228 */
+.pr-header { position: absolute; left: 80px; top: 168px; width: 1280px; display: flex; justify-content: space-between; align-items: flex-start; }
+.pr-heading { width: 640px; font-size: 48px; line-height: 56px; font-weight: 400; letter-spacing: -1.92px; text-wrap: balance; }
+.pr-subhead { width: 480px; font-size: 18px; line-height: 28px; color: #9e9e9e; text-wrap: pretty; }
+
+/* ---------------------------------------------------------------- the plans 1200:12 */
+.pr-plans { position: absolute; left: 80px; top: 288px; display: flex; gap: 32px; }
+.pr-slot { position: relative; width: 296px; height: 448px; }
+.pr-card { position: relative; box-sizing: border-box; width: 296px; height: 448px; padding: 32px 24px; border-radius: 20px; }
+.pr-plan { position: relative; display: flex; flex-direction: column; gap: 40px; width: 248px; }
+.pr-top { display: flex; flex-direction: column; gap: 20px; }
+.pr-title { display: flex; flex-direction: column; gap: 4px; }
+.pr-name-row { display: flex; align-items: center; gap: 8px; height: 28px; }
+.pr-name { font-size: 20px; line-height: 28px; font-weight: 500; }
+.pr-who { font-size: 16px; line-height: 24px; color: #9e9e9e; white-space: nowrap; }
+.pr-price { display: flex; flex-direction: column; gap: 4px; height: 76px; white-space: nowrap; }
+.pr-price-row { display: flex; align-items: baseline; gap: 8px; }
+.pr-amount { font-size: 40px; line-height: 48px; font-variant-numeric: tabular-nums; }
+.pr-per, .pr-test { font-size: 16px; line-height: 24px; color: #9e9e9e; }
+/* Enterprise: the live "Priced with sales" at 24, on the prices' baseline */
+.pr-price.is-quote { justify-content: flex-start; }
+.pr-quote { display: flex; align-items: flex-end; height: 48px; box-sizing: border-box; padding-bottom: 4px; font-size: 24px; line-height: 32px; }
+.pr-get { display: flex; flex-direction: column; gap: 32px; }
+.pr-facts { display: flex; flex-direction: column; gap: 8px; height: 120px; font-size: 16px; line-height: 24px; }
+.pr-facts li { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.pr-v { color: #fff; }
+.pr-what { color: #9e9e9e; }
+
+/* Recommended 1200:88: the product's mark and its word for its picks */
+.pr-rec { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 24px; box-sizing: border-box; padding: 4px 10px 4px 6px; border-radius: 12px;
+  font-size: 12px; line-height: 16px; font-weight: 500; color: #7fe0ff; white-space: nowrap;
+  background: linear-gradient(90deg, rgba(127,224,255,0.04), rgba(127,224,255,0.1)), rgba(14,14,14,0.72);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.45); --st: linear-gradient(90deg, rgba(255,255,255,0.06), rgba(127,224,255,0.4)); }
+
+/* the quiet cards (Starter, Pro, Enterprise): glass that dissolves into the page at the bottom (Rishabh, Dec 11). The
+   top rim is a stroke that fades out within 24px (no inner shadow, so no line traces the fade) */
+.pr-card.is-quiet { --st: linear-gradient(180deg, rgba(255,255,255,0.08) 0, rgba(255,255,255,0.05) 6px, rgba(255,255,255,0.02) 14px, rgba(255,255,255,0) 24px);
+  background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, rgba(18,18,18,0.94) 0%, rgba(18,18,18,0.92) 60%, rgba(18,18,18,0.894) 64%, rgba(18,18,18,0.824) 68%, rgba(18,18,18,0.721) 72%, rgba(18,18,18,0.596) 76%, rgba(18,18,18,0.46) 80%, rgba(18,18,18,0.324) 84%, rgba(18,18,18,0.199) 88%, rgba(18,18,18,0.096) 92%, rgba(18,18,18,0.026) 96%, rgba(18,18,18,0) 100%); }
+/* the sky is cropped on the card's own top edge, so the card itself never clips (its button's shadow can fall freely) */
+.pr-crop { position: absolute; left: 0; top: 0; width: 296px; height: 288px; overflow: hidden; border-radius: 20px 20px 0 0; pointer-events: none; }
+
+/* Growth: lit glass, clipped on its visible border */
+.pr-card.is-lit { overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.08);
+  --st: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 30%, rgba(255,255,255,0.03) 60%, rgba(255,255,255,0.03) 100%);
+  background: radial-gradient(189.74px 160px at 148px 448px, rgba(127,224,255,0.16) 0%, rgba(46,200,255,0.045) 50%, rgba(46,200,255,0) 100%),
+    linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, rgba(18,18,18,0.94) 0%, rgba(18,18,18,0.92) 62%, rgba(18,18,18,0.74) 100%); }
+/* the part of Growth that lights up: the cyan rim from the bottom centre (a radial stroke, centre 148,448, radii
+   284.6 x 300) and the inner glow rising from the bottom */
+.pr-g-light { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 -20px 56px rgba(46,200,255,0.16);
+  --st: radial-gradient(284.6px 300px at 148px 448px, rgba(232,250,255,0.9) 0%, rgba(127,224,255,0.6) 25%, rgba(46,200,255,0.2) 55%, rgba(46,200,255,0.05) 80%, rgba(46,200,255,0) 100%); }
+
+/* the pixel sky (448 x 288, 152px off the card's left edge) */
+.pr-sky { position: absolute; left: -152px; top: 0; width: 448px; height: 288px; pointer-events: none; }
+.pr-sky > img { position: absolute; top: 0; }
+.pr-aurora { position: absolute; inset: 0;
+  background: radial-gradient(349.44px 288px at 403.2px 0, rgba(186,186,186,0.15) 0%, rgba(186,186,186,0.108) 20%, rgba(186,186,186,0.06) 40%, rgba(186,186,186,0.025) 60%, rgba(186,186,186,0.007) 80%, rgba(186,186,186,0) 100%),
+    radial-gradient(322.56px 273.6px at 53.76px 0, rgba(103,103,103,0.17) 0%, rgba(103,103,103,0.122) 20%, rgba(103,103,103,0.068) 40%, rgba(103,103,103,0.029) 60%, rgba(103,103,103,0.009) 80%, rgba(103,103,103,0) 100%); }
+.pr-sky.is-blue .pr-aurora {
+  background: radial-gradient(349.44px 288px at 403.2px 0, rgba(46,200,255,0.3) 0%, rgba(46,200,255,0.216) 20%, rgba(46,200,255,0.12) 40%, rgba(46,200,255,0.051) 60%, rgba(46,200,255,0.015) 80%, rgba(46,200,255,0) 100%),
+    radial-gradient(322.56px 273.6px at 53.76px 0, rgba(1,96,222,0.34) 0%, rgba(1,96,222,0.2448) 20%, rgba(1,96,222,0.136) 40%, rgba(1,96,222,0.0578) 60%, rgba(1,96,222,0.017) 80%, rgba(1,96,222,0) 100%); }
+.pr-sky-stars { position: absolute; inset: 0; opacity: 0.6; }
+.pr-sky.is-blue .pr-sky-stars { opacity: 1; }
+.pr-sky-stars i { position: absolute; width: 2px; height: 2px; background: rgba(166,166,166,0.5); }
+.pr-sky-stars i.is-1 { background: rgba(231,231,231,0.8); box-shadow: 0 0 4px rgba(166,166,166,0.6); }
+.pr-sky-stars i.is-2 { background: #e7e7e7; box-shadow: 0 0 8px rgba(166,166,166,0.9); }
+.pr-sky.is-blue .pr-sky-stars i { background: rgba(94,171,255,0.5); }
+.pr-sky.is-blue .pr-sky-stars i.is-1 { background: rgba(214,233,255,0.8); box-shadow: 0 0 4px rgba(94,171,255,0.6); }
+.pr-sky.is-blue .pr-sky-stars i.is-2 { background: #d6e9ff; box-shadow: 0 0 8px rgba(94,171,255,0.9); }
+
+/* Growth's edge light 1200:178-180: 295 x 279.5 at (0, 168.5), plus-lighter. The mask is revealed from the bottom
+   (Pricing.jsx EdgeLight). It reaches 24px past the card on each side and 128px above the light, and its top edge
+   is a 64px fade, so the rising edge never cuts the glow on a straight line */
+.pr-edge { position: absolute; left: -24px; top: 40px; width: 343px; height: 432px; overflow: hidden; pointer-events: none;
+  -webkit-mask: linear-gradient(180deg, transparent 0, #000 64px); mask: linear-gradient(180deg, transparent 0, #000 64px); }
+.pr-edge-in { position: absolute; left: 24px; top: 128.5px; width: 295px; height: 279.5px; }
+.pr-edge-in > span { position: absolute; display: block; mix-blend-mode: plus-lighter; }
+.pr-edge-in img { width: 100%; height: 100%; }
+
+/* ---------------------------------------------------------------- buttons (Get X, Start free) */
+/* full card width, label and chevron optically centred (padding 10/14/10/20, gap 2): the neutral dark version, and the
+   blue one (Get Growth, Start free) with a light rising from its foot */
+.pr-cta { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; width: 248px; height: 40px; box-sizing: border-box;
+  padding: 10px 14px 10px 20px; border: 0; border-radius: 20px; cursor: pointer; color: #fff; font: 500 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 50%), #111114;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 8px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.6);
+  --st: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.06) 100%);
+  transition: transform 180ms var(--pr-ui); }
+.pr-cta.is-blue { background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22) 100%), #111114;
+  box-shadow: inset 0 -6px 16px rgba(79,209,255,0.22), inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 8px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.6);
+  --st: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 50%, rgba(79,209,255,0.45) 100%); }
+.pr-cta.is-hug { width: auto; }
+.pr-cta::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,0.05); opacity: 0; transition: opacity 180ms var(--pr-ui); pointer-events: none; }
+.pr-cta > span, .pr-cta > img { position: relative; }
+.pr-chev { width: 16px; height: 16px; transition: transform 180ms var(--pr-ui); }
+@media (hover: hover) { .pr-cta:hover::before { opacity: 1; } .pr-cta:hover .pr-chev { transform: translateX(2px); } }
+.pr-cta:active { transform: scale(0.98); }
+.pr-cta:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 3px; }
+
+/* Start free and what's in every plan 1200:181 */
+.pr-start { position: absolute; left: 80px; top: 800px; display: flex; align-items: center; gap: 48px; }
+.pr-promises { display: flex; align-items: center; gap: 32px; }
+.pr-promises li { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 20px; color: #9e9e9e; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- motion (note 1089:1352) */
+/* before: the cards wait 24px low; Growth's light is off (the frame 1213:966) */
+.pr-root:not(.is-still) .pr-slot { opacity: 0; transform: translateY(24px); }
+.pr-root:not(.is-still) .pr-g-light { opacity: 0; }
+.pr-root:not(.is-still) .pr-edge { transform: translateY(432px); }
+.pr-root:not(.is-still) .pr-edge-in { transform: translateY(-432px); }
+/* the cards land left to right, 60 ms apart */
+.pr-root.is-seen:not(.is-still) .pr-slot { animation: pr-land 720ms var(--pr-out) both; }
+.pr-root.is-seen .pr-slot:nth-child(2) { animation-delay: 60ms; }
+.pr-root.is-seen .pr-slot:nth-child(3) { animation-delay: 120ms; }
+.pr-root.is-seen .pr-slot:nth-child(4) { animation-delay: 180ms; }
+@keyframes pr-land { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+/* then the light comes up under Get Growth and runs up the card's sides */
+.pr-root.is-seen:not(.is-still) .pr-g-light { animation: pr-fade 640ms var(--pr-out) 640ms both; }
+.pr-root.is-seen:not(.is-still) .pr-edge { animation: pr-rise 1000ms var(--pr-travel) 560ms both; }
+.pr-root.is-seen:not(.is-still) .pr-edge-in { animation: pr-hold 1000ms var(--pr-travel) 560ms both; }
+@keyframes pr-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pr-rise { from { transform: translateY(432px); } to { transform: none; } }
+@keyframes pr-hold { from { transform: translateY(-432px); } to { transform: none; } }
+
+/* reduced motion: the end state, crossfaded in */
+.pr-root.is-still .pr-plans, .pr-root.is-still .pr-start { animation: pr-fade 240ms linear both; }
+
+/* ---------------------------------------------------------------- 1000 and under: the cards stack */
+.pr-root.is-stack .pr-stage { width: auto; height: auto; zoom: 1; padding: 96px 24px; }
+.is-stack .pr-header, .is-stack .pr-plans, .is-stack .pr-start { position: relative; left: auto; top: auto; }
+.is-stack .pr-header { width: auto; flex-direction: column; gap: 16px; }
+.is-stack .pr-heading { width: auto; font-size: 40px; line-height: 48px; letter-spacing: -1.6px; }
+.is-stack .pr-subhead { width: auto; max-width: 480px; font-size: 16px; line-height: 24px; }
+.is-stack .pr-plans { margin-top: 48px; display: grid; grid-template-columns: repeat(2, 296px); justify-content: start; gap: 24px; }
+.is-stack .pr-start { margin-top: 48px; flex-direction: column; align-items: flex-start; gap: 24px; }
+.is-stack .pr-promises { flex-direction: column; align-items: flex-start; gap: 12px; }
+.is-stack .pr-promises li { white-space: normal; }
+@media (max-width: 680px) { .is-stack .pr-plans { grid-template-columns: 296px; justify-content: center; } .is-stack .pr-header, .is-stack .pr-start { max-width: 296px; margin-left: auto; margin-right: auto; } }

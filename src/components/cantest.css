@@ -124,7 +124,7 @@
 .is-stack .ct-adlight { display: none; }
 
 /* ---- CTA (all tabs) */
-.ct-cta { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; box-sizing: border-box; padding: 6px 6px 6px 20px; border: 0; border-radius: 20px; cursor: pointer;
+.ct-cta { position: relative; display: inline-flex; align-items: center; gap: 2px; height: 40px; box-sizing: border-box; padding: 10px 14px 10px 20px; border: 0; border-radius: 20px; cursor: pointer;
   color: #fff; font: 500 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; --st: rgba(255,255,255,0.18);
   background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22) 100%), #111114;
   box-shadow: inset 0 -6px 16px rgba(79,209,255,0.22), inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 8px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.6);
@@ -133,7 +133,9 @@
 .ct-cta:hover::before { opacity: 1; }
 .ct-cta:active { transform: scale(0.98); }
 .ct-cta:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 3px; }
-.ct-cta img { position: relative; width: 28px; height: 28px; }
+/* the bare chevron, no circle (Dec 11, as on the pricing CTAs) */
+.ct-cta img { position: relative; width: 16px; height: 16px; transition: transform 180ms var(--ease-ui); }
+@media (hover: hover) { .ct-cta:hover img { transform: translateX(2px); } }
 .ct-cta span { position: relative; }
 
 /* ================================================================ the glimpses */

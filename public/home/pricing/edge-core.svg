@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="296.5" height="280.25" viewBox="0 0 296.5 280.25" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="edge light: core" style="mix-blend-mode:plus-lighter">
+<path d="M0.75 0V260C0.75 270.77 9.48 279.5 20.25 279.5H276.25C287.02 279.5 295.75 270.77 295.75 260V0" stroke-width="1.5" stroke="url(#paint0_radial_0_48)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_48" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(148.25 279.5) scale(303.537 320)">
+<stop stop-color="white"/>
+<stop offset="0.18" stop-color="#E8FAFF" stop-opacity="0.85"/>
+<stop offset="0.4" stop-color="#7FE0FF" stop-opacity="0.5"/>
+<stop offset="0.7" stop-color="#2EC8FF" stop-opacity="0.16"/>
+<stop offset="1" stop-color="#2EC8FF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

@@ -1,0 +1,132 @@
+/* "FAQ" (Faq.jsx; Figma 1177:885, 1440 wide, 80px margins; states 1179:890). Values are the frame's. Only transform
+   and opacity move (animation.md). Figma's 1.5px blurred light under the open row is drawn as a soft gradient. */
+
+.fq-root { position: relative; z-index: 3; overflow: clip; background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --fq-out: cubic-bezier(0.22, 1, 0.36, 1); --fq-ui: cubic-bezier(0.215, 0.61, 0.355, 1); --fq-fade-out: cubic-bezier(0.45, 0, 0.7, 0.85); }
+.fq-root p, .fq-root h2, .fq-root h3 { margin: 0; }
+.fq-root img { display: block; max-width: none; user-select: none; }
+.fq-root a { color: inherit; text-decoration: none; }
+.fq-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the frame: 1440 wide, zoomed to the column under 1440 (Faq.jsx sets --z); it grows with the open answers */
+.fq-stage { position: relative; display: grid; grid-template-columns: 480px 720px; column-gap: 80px; align-items: start;
+  width: 1440px; min-height: 1260px; box-sizing: border-box; margin: 0 auto; padding: 168px 80px 120px; zoom: var(--z, 1); }
+.fq-sky { position: absolute; left: 0; top: 0; pointer-events: none; } /* FrameSky.jsx places and sizes it */
+
+/* ---------------------------------------------------------------- left, like onboarding 1177:886 (pinned) */
+.fq-intro { position: sticky; top: 128px; z-index: 1; display: flex; flex-direction: column; gap: 48px; }
+.fq-main { display: flex; flex-direction: column; gap: 32px; }
+.fq-header { display: flex; flex-direction: column; gap: 16px; }
+.fq-heading { font-size: 48px; line-height: 56px; font-weight: 400; letter-spacing: -1.92px; text-wrap: balance; }
+.fq-subhead { width: 420px; font-size: 18px; line-height: 28px; color: #9e9e9e; text-wrap: pretty; }
+.fq-actions { display: flex; align-items: center; gap: 24px; }
+
+/* Book a demo: the header's button (473:438) at 40 tall, its 1.5px gradient ring drawn inside */
+.fq-demo { position: relative; isolation: isolate; height: 40px; box-sizing: border-box; padding: 10px 20px; border: 0; border-radius: 20px; cursor: pointer;
+  color: #fff; font: 500 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif; white-space: nowrap;
+  background: linear-gradient(181.66deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%);
+  box-shadow: inset 0 2px 6px rgba(255,255,255,0.55), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 8px 14px -4px rgba(29,159,214,0.5), 0 4px 8px rgba(0,0,0,0.4), 0 0 2px #000;
+  transition: transform 180ms var(--fq-ui); }
+.fq-demo::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(127,224,255,0.9) 0%, rgba(79,209,255,0.15) 50%, rgba(79,209,255,0.7) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.fq-demo::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(80% 100% at 50% 0%, rgba(255,255,255,0.16), rgba(255,255,255,0)); opacity: 0; transition: opacity 180ms var(--fq-ui); pointer-events: none; }
+@media (hover: hover) { .fq-demo:hover::before { opacity: 1; } }
+.fq-demo:active { transform: scale(0.98); }
+
+/* text links: label + a gray chevron pointing on (the "icon: go" turned -90) */
+.fq-link { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+.fq-go { transform: rotate(-90deg); transition: translate 180ms var(--fq-ui); }
+@media (hover: hover) { .fq-link:hover .fq-go { translate: 2px 0; } }
+
+.fq-foot { display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 20px; color: #9e9e9e; }
+.fq-ask { display: flex; align-items: baseline; gap: 4px; }
+.fq-ask a { color: #fff; font-weight: 500; }
+@media (hover: hover) { .fq-ask a:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.fq-root a:focus-visible, .fq-root button:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 3px; border-radius: 4px; }
+.fq-demo:focus-visible { border-radius: 20px; }
+
+/* ---------------------------------------------------------------- the questions 1177:957 */
+.fq-questions { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 48px; }
+.fq-group { width: 100%; }
+.fq-label { font-size: 14px; line-height: 20px; color: #9e9e9e; }
+.fq-rows { display: flex; flex-direction: column; }
+/* a row: plain, on the hero's guide line (white 2% to 8% and back); the whole row is the target */
+.fq-row { position: relative; }
+.fq-q { font: inherit; }
+/* the button carries the row's 24px padding, so the whole 76px row answers the click (Fitts), not the open answer */
+.fq-qbtn { display: flex; align-items: center; gap: 16px; width: 100%; padding: 24px 0; border: 0; background: none; color: #fff; cursor: pointer; text-align: left;
+  font: 500 16px/24px 'Geist', ui-sans-serif, system-ui, sans-serif; }
+.fq-qtext { flex: 1 1 0; min-width: 0; }
+.fq-toggle { flex: none; width: 8.803px; height: 28px; margin: 0 -0.339px 0 -0.464px; transition: transform 320ms var(--fq-out); }.fq-row.is-open .fq-toggle { transform: rotate(180deg); }
+
+.fq-line { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.07) 20%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.07) 80%, rgba(255,255,255,0.02) 100%); }
+.fq-line::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 160ms var(--fq-ui);
+  background: linear-gradient(90deg, rgba(255,255,255,0.044) 0%, rgba(255,255,255,0.154) 20%, rgba(255,255,255,0.176) 50%, rgba(255,255,255,0.154) 80%, rgba(255,255,255,0.044) 100%); }
+@media (hover: hover) { .fq-row:hover .fq-line::after { opacity: 1; } }
+
+/* the open row's light (1215:915 core, 1215:916 glow): it runs in from the left on the new row and drains from the old */
+.fq-lightbox { position: absolute; left: 0; right: 0; bottom: -3px; height: 7px; pointer-events: none; }
+.fq-light { position: absolute; inset: 0; opacity: 0; transform: scaleX(0.3); transform-origin: 0 50%;
+  transition: opacity 320ms var(--fq-fade-out), transform 320ms var(--fq-out); }
+.fq-row.is-open .fq-light { opacity: 1; transform: none; transition: opacity 320ms var(--fq-out), transform 320ms var(--fq-out); }
+.fq-light > i { position: absolute; left: 0; right: 0; mix-blend-mode: plus-lighter; }
+.fq-core { top: 3px; height: 1px; background: linear-gradient(90deg, rgba(46,200,255,0) 0%, rgba(79,209,255,0.35) 3%, rgba(232,250,255,0.95) 12%, rgba(127,224,255,0.6) 20%, rgba(46,200,255,0.22) 38%, rgba(46,200,255,0.06) 62%, rgba(46,200,255,0) 80%); }
+.fq-glow { top: 0; height: 7px; opacity: 0.6;
+  background: linear-gradient(90deg, rgba(46,200,255,0) 0%, rgba(79,209,255,0.3) 4%, rgba(185,240,255,0.7) 12%, rgba(79,209,255,0.35) 22%, rgba(46,200,255,0.08) 42%, rgba(46,200,255,0) 60%);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 50%, transparent); mask: linear-gradient(180deg, transparent, #000 50%, transparent); }
+
+/* the answer, in a mask that moves with the rows (Faq.jsx): it starts 16 under the question (over the button's last 8)
+   and holds the row's 24 bottom padding, so its moving edge always stays just above the next row. A folding answer
+   leaves the layout and sits where it was while it folds */
+.fq-mask { position: relative; margin-top: -8px; overflow: hidden; }
+.fq-mask-in { position: relative; padding-bottom: 24px; }
+.fq-mask.is-leaving { position: absolute; left: 0; right: 0; top: 68px; margin: 0; pointer-events: none; }
+.fq-answer { display: flex; flex-direction: column; gap: 8px; }
+.fq-sender { display: flex; align-items: center; gap: 6px; height: 16px; }
+.fq-sender-name { font-size: 12px; line-height: 16px; font-weight: 500; }
+.fq-typing { display: flex; gap: 4px; opacity: 0; }
+.fq-typing i { width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+.fq-typing i:nth-child(1) { opacity: 0.8; }
+.fq-typing i:nth-child(2) { opacity: 0.5; }
+.fq-typing i:nth-child(3) { opacity: 0.24; }
+.fq-content { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
+.fq-body { display: flex; flex-direction: column; gap: 4px; font-size: 16px; line-height: 24px; }
+.fq-short, .fq-detail { width: 600px; text-wrap: pretty; }
+.fq-detail { color: #9e9e9e; }
+.fq-w { display: inline-block; }
+.fq-content > .fq-link { display: inline-flex; } /* it arrives as the last line, and keeps its own layout */
+
+/* ---------------------------------------------------------------- Planetarium answers (note 1179:1457) */
+/* until the questions are seen, the first answer waits under its sender */
+.fq-questions.is-waiting .fq-answer:not(.is-arriving) .fq-content { opacity: 0; }
+/* 0 ms: the dots; 160 ms: the first sentence; 400 ms on: the rest, line by line, 40 ms apart */
+.fq-answer.is-arriving .fq-typing { animation: fq-dots 160ms cubic-bezier(0.45, 0, 0.7, 0.85) 160ms both; }
+.fq-answer.is-arriving .fq-short { animation: fq-rise 400ms cubic-bezier(0.22, 1, 0.36, 1) 160ms both; }
+.fq-answer.is-arriving .fq-w { animation: fq-rise 400ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(400ms + var(--l, 0) * 40ms); }
+@keyframes fq-dots { from { opacity: 1; } to { opacity: 0; } }
+@keyframes fq-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* See all: the three more questions come in under their groups */
+.fq-row.is-fresh { animation: fq-rise 400ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both; }
+.fq-all { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer;
+  font: 500 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; }
+.fq-all img { transition: transform 320ms var(--fq-out); }
+.fq-all.is-all img { transform: rotate(180deg); }
+@media (hover: hover) { .fq-all:hover img { translate: 0 2px; } .fq-all.is-all:hover img { translate: 0 -2px; } }
+
+/* reduced motion: no dots, no slide; the answer crossfades in */
+.fq-root.is-still .fq-answer { animation: fq-fade 240ms linear both; }
+.fq-root.is-still .fq-row.is-fresh { animation: fq-fade 240ms linear both; }
+@keyframes fq-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------------------------------------------------------------- 1000 and under: one column */
+.fq-root.is-stack .fq-stage { display: flex; flex-direction: column; gap: 64px; width: auto; min-height: 0; padding: 96px 24px; zoom: 1; }
+.is-stack .fq-intro { position: relative; top: auto; max-width: 480px; }
+.is-stack .fq-heading { font-size: 40px; line-height: 48px; letter-spacing: -1.6px; }
+.is-stack .fq-subhead { width: auto; max-width: 420px; font-size: 16px; line-height: 24px; }
+.is-stack .fq-questions { width: 100%; max-width: 720px; }
+.is-stack .fq-short, .is-stack .fq-detail { width: auto; max-width: 600px; }
+.is-stack .fq-actions { flex-wrap: wrap; }

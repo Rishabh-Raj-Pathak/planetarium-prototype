@@ -97,7 +97,7 @@
    gradient edge white -> cyan, so it reads as a quieter sibling of the blue primary (160:73) */
 .ar-cta-wrap { position: absolute; left: 0; right: 0; top: 592px; display: flex; flex-direction: column; align-items: center; gap: 32px; transform-origin: 50% 0; scale: calc(1 / var(--s, 1)); }
 /* the CTA keeps its real size when the stage scales down to fit a short screen (the button never shrinks) */
-.ar-cta { --au-hover: 520ms cubic-bezier(0.25, 0.1, 0.25, 1); position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 5px 5px 5px 19px; box-sizing: border-box; border: 1px solid transparent; border-radius: 20px; cursor: pointer; isolation: isolate;
+.ar-cta { --au-hover: 520ms cubic-bezier(0.25, 0.1, 0.25, 1); position: relative; display: flex; align-items: center; gap: 2px; height: 40px; padding: 9px 13px 9px 19px; box-sizing: border-box; border: 1px solid transparent; border-radius: 20px; cursor: pointer; isolation: isolate;
   background:
     linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0) 50%) padding-box,
     linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22)) padding-box,

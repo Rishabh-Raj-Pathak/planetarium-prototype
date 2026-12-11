@@ -9,6 +9,8 @@ import GetBack from './GetBack.jsx'
 import WhyTest from './WhyTest.jsx'
 import Proof from './Proof.jsx'
 import CanTest from './CanTest.jsx'
+import Pricing from './Pricing.jsx'
+import Faq from './Faq.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -249,6 +251,8 @@ export default function Home({ onSignIn }) {
       <WhyTest onAsk={ask} />
       <Proof />
       <CanTest onAsk={ask} />
+      <Pricing onAsk={ask} />
+      <Faq onAsk={ask} />
     </>
   ), [ask])
   const [L, setL] = useState(null) // layout + sky mapping
