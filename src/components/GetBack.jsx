@@ -16,11 +16,12 @@ import { bezier } from './tripEase.js'
    Scrolling back above the hand-over puts it all away (one quick, accelerating move) and it plays again next time.
    Light layers are Figma's own light, exported and turned into transparent images (light on black, alpha = the
    brightest channel), so they sit over the page's star sky as they do over the dark frame. Transform + opacity only.
-   Dec 11, Rishabh: the pour had a gap in the middle, blurred motes and a blurred pool, and looked empty between the
-   question and the window. The pour is now drawn by the light recipe (memory: no-forced-glow): one continuous line in
-   the stream's own gradient (845:1305), its glow a thin blurred copy, a flared joint (meniscus) where it leaves the
-   question and where it lands, and the flow is brighter stretches of the line itself. No blobs, beads, pools or motes;
-   the dome keeps its three flat ellipses (no hot spot, no blurred band, no dust). Drawn in scratchpad svg-src/pour. */
+   Dec 11, later (Rishabh: the code had none of Figma's detailing, "the glow should be more"): every light layer is
+   Figma 778:177's own, exported at 2x from its nodes and composed as Figma stacks them: the needle with both halos
+   (845:1312), its pulses, the landing bell (845:1318), the motes round the beam (844:1369), the light under the
+   question (844:1370), the rim with the card catch and the bands on the edge (847:1306-1309), the impact and its
+   spill (847:1310-1313), the dome with its hot core, band and grain (842:1308) and the dust (842:1388). The motion is
+   the same pour: the front falls, the light lands, runs out along the edge, and the pulses keep falling. */
 
 const A = (f) => `/home/wyb6/${f}`
 const cx = (...c) => c.filter(Boolean).join(' ')
@@ -29,16 +30,19 @@ const cx = (...c) => c.filter(Boolean).join(' ')
 // (more room between sections); here the 1176 composition simply sits ROOM lower in its box. Positions below stay
 // in the 1176 composition's px.
 const W = 1440, H = 1176, ROOM = 80
-// render bounds of each light layer (scripts: light3.py), [x, y, w, h]
+// render bounds of each light layer (Figma absoluteRenderBounds; composed at 2x by scratchpad fig/build.py), [x, y, w, h]
 const LIGHT = {
-  dome: [104, 340, 1232, 504],
-  edge: [78, 586, 1284, 28],
-  glint: [600, 412, 236, 28],
-  stream: [700, 428, 40, 172],
-  lip: [704, 428, 32, 16],
-  foot: [688, 564, 64, 36],
-  head: [708, 378, 24, 72],
-  flow: [710, 0, 20, 288],
+  dome: [94, 312, 1252, 296], // cut at y 608: the window covers the rest
+  dust: [154, 373, 1134, 222],
+  stream: [685, 414, 70, 200],
+  pulse: [708, 0, 24, 48], // its core is 30px down; the flow moves it down the needle
+  landing: [593, 466, 254, 142],
+  motes: [668, 444, 104, 145],
+  lip: [706, 426, 28, 16],
+  glint: [597, 414, 246, 24],
+  edge: [65, 577, 1310, 42],
+  impact: [580, 558, 280, 68],
+  spill: [120, 506, 1200, 176],
 }
 // the four answers (778:224), each with the stream of light that carries it out (778:195). Order = the order the
 // streams leave the question in: the two "definitely"s first, then the two "probably"s.
@@ -309,7 +313,7 @@ export default function GetBack() {
   // decode the light at idle, so the beat never waits on an image
   useEffect(() => {
     const keep = []
-    const files = ['dome.webp', 'edge.webp', 'stream.webp', 'lip.webp', 'foot.webp', 'head.webp', 'flow.webp', 's-defbuy.webp', 's-defnot.webp', 's-probbuy.webp', 's-probnot.webp']
+    const files = [...Object.keys(LIGHT).map((k) => `${k}.webp`), 's-defbuy.webp', 's-defnot.webp', 's-probbuy.webp', 's-probnot.webp']
     const go = () => files.forEach((f) => { const im = new Image(); im.src = A(f); keep.push(im); im.decode?.().catch(() => {}) })
     const id = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200)
     return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id))
@@ -328,9 +332,10 @@ export default function GetBack() {
             <Lit as="p" className="gb-subhead lit-pass" text="Ask one question, hear every side, and get the one change that wins the most people over. Here, three self-care audiences size up a $40 bath tea pack." />
           </header>
 
-          {/* behind the window: the dome of light (810:541), the four streams (778:195) and the pour (788:426) */}
+          {/* behind the window: the dome of light and its dust (810:541), the four streams (778:195) and the beam (788:426) */}
           <div className="gb-back" aria-hidden>
             {light('dome')}
+            {light('dust')}
             {ANSWERS.map((a, i) => {
               const [x, y, w, h] = a.s
               const left = a.side === 'l'
@@ -340,14 +345,19 @@ export default function GetBack() {
                 </span>
               )
             })}
-            {/* the stream (845:1305), uncovered right behind its falling front; the water running down it; the foot where
-                it spreads into the window's edge */}
+            {/* the beam, in Figma's order: the motes round it (844:1369), the light under the question (844:1370), the
+                landing bell (845:1318), the needle with its halos (845:1312) uncovered right behind its falling front,
+                the pulses running down it, and the front itself (one of the needle's pulses, drawn out as it falls) */}
+            {light('motes')}
+            <img className="gb-lip" src={A('lip.webp')} style={box(LIGHT.lip)} alt="" draggable="false" />
+            <img className="gb-landing" src={A('landing.webp')} style={box(LIGHT.landing)} alt="" draggable="false" />
             <span className="gb-pour" style={{ left: LIGHT.stream[0], top: LIGHT.stream[1], width: LIGHT.stream[2], height: LIGHT.stream[3] + 24 }}>
               <img src={A('stream.webp')} style={{ width: LIGHT.stream[2], height: LIGHT.stream[3] }} alt="" draggable="false" />
             </span>
-            <span className="gb-flow"><img src={A('flow.webp')} width={LIGHT.flow[2]} height={LIGHT.flow[3]} alt="" draggable="false" /></span>
-            <span className="gb-head" style={box(LIGHT.head)}><img src={A('head.webp')} width={LIGHT.head[2]} height={LIGHT.head[3]} alt="" draggable="false" /></span>
-            <img className="gb-foot" src={A('foot.webp')} style={box(LIGHT.foot)} alt="" draggable="false" />
+            <span className="gb-flow">
+              {[0, 1, 2].map((k) => <img key={k} src={A('pulse.webp')} style={{ '--k': k }} width={LIGHT.pulse[2]} height={LIGHT.pulse[3]} alt="" draggable="false" />)}
+            </span>
+            <span className="gb-head"><img src={A('pulse.webp')} width={LIGHT.pulse[2]} height={LIGHT.pulse[3]} alt="" draggable="false" /></span>
           </div>
 
           {/* the question 778:238 and the light leaving it (831:838) */}
@@ -356,7 +366,7 @@ export default function GetBack() {
             <img className="gb-q-mark" src={A('q-mark.svg')} width="20" height="20" alt="" draggable="false" />
             <Lit className="gb-q-text" text={QUESTION} />
           </div>
-          <div className="gb-qlight" aria-hidden>{light('glint')}<img className="gb-lip" src={A('lip.webp')} style={box(LIGHT.lip)} alt="" draggable="false" /></div>
+          <div className="gb-qlight" aria-hidden>{light('glint')}</div>
 
           {/* the answers 778:224 */}
           <ul className="gb-answers">
@@ -380,13 +390,17 @@ export default function GetBack() {
             </div>
             <span className="gb-arch" aria-hidden />
           </div>
-          {/* the window's lit edge (788:430): the light runs out both ways from where the drop landed */}
+          {/* the light on the window's edge (788:430): the spill over the window's top, the rim and its bands running out
+              both ways from where the light landed, and the impact where it hits (with a brief splash as it lands) */}
           <div className="gb-front" aria-hidden>
+            {light('spill')}
             {['l', 'r'].map((s) => (
               <span key={s} className={`gb-run is-${s}`}>
                 <span className="gb-run-in"><img src={A('edge.webp')} width={LIGHT.edge[2]} height={LIGHT.edge[3]} alt="" draggable="false" /></span>
               </span>
             ))}
+            {light('impact')}
+            {light('impact', 'gb-splash')}
           </div>
         </div>
       </div>

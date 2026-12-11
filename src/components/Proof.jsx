@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './proof.css'
 import { bezier } from './tripEase.js'
 import { AXIS, GLOBE, surface, startProofMotion } from './proofMotion.js'
+import FrameSky from './FrameSky.jsx'
 
 /* "Proof", the landing page's fifth section (Figma website file, frame 961:694 in Desktop - 1, Dec 10).
    After "why teams test" the visitor asks: how do I know it's right? One real story with a before and after:
@@ -25,7 +26,7 @@ const W = 1440, H = 1440
 const EASE = bezier(0.25, 0.55, 0.3, 1) // --gb-arrive: figures that count up
 const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-// the frame's stars (961:695): x, y, alpha. Repeated a frame to each side so wide screens see the sky run on.
+// the frame's stars (961:695): x, y, alpha. FrameSky repeats them a frame to each side so wide screens see the sky run on.
 const STARS = [[120,300,.2],[260,236,.12],[392,330,.32],[610,250,.12],[700,388,.2],[820,300,.5],[560,820,.2],[680,700,.12],[790,860,.32],[300,860,.2],[140,820,.12],[1392,300,.2],[1400,860,.32],[980,404,.12],[1040,224,.2],[1252,228,.12],[36,780,.2],[1404,740,.32],[1392,770,.12],[24,790,.32],[300,980,.12],[1180,1000,.2],[720,1010,.12],[52,700,.2],[1396,660,.12],[200,1120,.2],[560,1176,.12],[1020,1180,.2],[1404,1096,.12],[880,1200,.12],[96,1188,.32],[448,1368,.2],[274,1312,.2],[274,1332,.5],[632,1368,.32],[1084,1428,.12]]
 // the crowd 994:710 (simulated US shoppers): x, y, size, on a curved line
 const CROWD = [[0,2,28],[40,10,34],[86,14,38],[136,16,40],[188,14,38],[238,10,34],[284,2,28]]
@@ -315,10 +316,8 @@ export default function Proof() {
     <section ref={rootRef} className={classes} aria-labelledby="pf-heading">
       <div ref={fitRef} className="pf-fit" style={{ height: Math.round(H * fit.s) }}>
         <div className="pf-stage" style={{ '--s': fit.s }}>
-          {/* the sky 961:695 */}
-          <svg className="pf-sky" width="4320" height="1440" viewBox="-1440 0 4320 1440" aria-hidden>
-            {[-1440, 0, 1440].map((o) => STARS.map(([x, y, a], i) => <rect key={`${o}-${i}`} x={x + o} y={y} width="2" height="2" fill="#fff" fillOpacity={a} />))}
-          </svg>
+          {/* the sky 961:695, live like the hero's (FrameSky.jsx) */}
+          <FrameSky className="pf-sky" stars={STARS} frameW={1440} frameH={1440} view=".pf-root" area=".pf-root" />
 
           {/* header 961:721 */}
           <header className="pf-header">

@@ -3,6 +3,7 @@ import './whytest.css'
 import { AskCta } from './AudiencesRoom.jsx'
 import { bezier } from './tripEase.js'
 import { startWhyMotion, PIN, GO } from './whyMotion.js'
+import FrameSky from './FrameSky.jsx'
 
 /* "Why teams test", the landing page's fourth section (Figma website file: state 1 is 909:689 in Desktop - 1, states
    2-4 are 910:689, 911:689 and 913:694 in "Why teams test: states (Dec 10)", motion notes 914:702 / 709 / 715).
@@ -117,10 +118,9 @@ function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
   return (
     <div className={cx('wt-frame', `at-${st}`, st >= 1 && 's1', st >= 2 && 's2', st >= 3 && 's3', st >= 4 && 's4',
       go >= 2 && 'g2', go >= 3 && 'g3', go >= 4 && 'g4', scrub && 'is-scrub', back && 'is-back')}>
-      {/* the sky (909:690), three frames wide so wide screens see it run on */}
-      <svg className="wt-sky" width="4320" height="900" viewBox="-1440 0 4320 900" aria-hidden>
-        {[-1440, 0, 1440].map((o) => STARS.map(([x, y, a], i) => <rect key={`${o}-${i}`} x={x + o} y={y} width="2" height="2" fill="#fff" fillOpacity={a} />))}
-      </svg>
+      {/* the sky (909:690), live like the hero's (FrameSky.jsx): it runs on past the frame on wide screens and travels
+          80px left over the story */}
+      <FrameSky className="wt-sky" stars={STARS} frameW={1440} frameH={900} view={live ? '.wt-pin' : '.wt-sview'} area=".wt-root" travel={80} />
 
       {/* the header (909:823 and the two that follow it): the old fades out, the new rises in */}
       {HEADS.map((h, i) => (
@@ -372,8 +372,11 @@ export default function WhyTest({ onAsk }) {
   useLayoutEffect(() => {
     const el = rootRef.current
     if (!el) return
+    // read the section that's mounted now: switching layouts swaps the <section>, so `el` can be detached by then
     const measure = () => {
-      const W = el.parentElement.clientWidth, V = window.innerHeight
+      const p = rootRef.current?.parentElement
+      if (!p) return
+      const W = p.clientWidth, V = window.innerHeight
       setStack(W < 760 || Math.min(W / 1440, V / 900) < 0.7)
     }
     measure()

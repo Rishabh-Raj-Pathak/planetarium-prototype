@@ -36,8 +36,9 @@
 .wt-frame > * { position: absolute; }
 .wt-frame img { display: block; max-width: none; user-select: none; }
 
-/* ---- the sky (909:690): it travels 40px left per reason (with the journeys on .is-scrub) */
-.wt-sky { left: -1440px; top: 0; pointer-events: none; }
+/* ---- the sky (909:690): FrameSky.jsx places it over what the screen shows of the frame. It travels 40px left per
+   reason (with the journeys on .is-scrub) */
+.wt-sky { left: 0; top: 0; pointer-events: none; }
 .wt-frame.s3 .wt-sky { transform: translateX(-40px); }
 .wt-frame.s4 .wt-sky { transform: translateX(-80px); }
 
@@ -321,7 +322,7 @@
 .wt-box { position: absolute; left: 12px; top: 12px; width: 720px; display: flex; flex-direction: column; border-radius: 20px;
   background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0) 50%), rgba(18,18,18,0.88);
   --st: linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0.06) 55%, rgba(127,224,255,0.5));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 24px 64px rgba(1,96,222,0.12), 0 56px 56px rgba(0,0,0,0.28), 0 16px 32px rgba(0,0,0,0.36); }
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 24px 64px -16px rgba(1,96,222,0.12), 0 56px 56px rgba(0,0,0,0.28), 0 16px 32px rgba(0,0,0,0.36); }
 .wt-input { display: flex; flex-direction: column; gap: 32px; padding: 20px 16px 16px 20px; }
 .wt-typed { display: flex; align-items: center; gap: 2px; height: 24px; font-size: 16px; line-height: 24px; color: #fff; white-space: nowrap; }
 .wt-caret { position: relative; flex: none; width: 2px; height: 20px; }
@@ -342,7 +343,8 @@
   background: linear-gradient(183.8deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%);
   box-shadow: 0 6px 20px rgba(1,96,222,0.45), 0 4px 8px rgba(0,0,0,0.4), inset 0 8px 14px rgba(29,159,214,0.5), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 2px 6px rgba(255,255,255,0.55); }
 .wt-send img { width: 16px; height: 16px; }
-.wt-aud { display: flex; align-items: center; justify-content: space-between; height: 44px; box-sizing: border-box; padding: 0 16px; border-top: 1px solid rgba(255,255,255,0.06); border-radius: 0 0 20px 20px; background: rgba(10,10,10,0.55); }
+/* the bar sits over the box's rim (935:34 over 935:15's stroke), so the cyan bottom edge shows through its 0.55 */
+.wt-aud { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; height: 44px; box-sizing: border-box; padding: 0 16px; border-top: 1px solid rgba(255,255,255,0.06); border-radius: 0 0 20px 20px; background: rgba(10,10,10,0.55); }
 .wt-aud-l { display: flex; align-items: center; gap: 10px; }
 .wt-aud-faces { display: flex; }
 .wt-aud-faces > span { position: relative; width: 24px; height: 24px; margin-right: -8px; }

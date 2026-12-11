@@ -100,11 +100,11 @@
 .ar-cta { --au-hover: 520ms cubic-bezier(0.25, 0.1, 0.25, 1); position: relative; display: flex; align-items: center; gap: 8px; height: 40px; padding: 5px 5px 5px 19px; box-sizing: border-box; border: 1px solid transparent; border-radius: 20px; cursor: pointer; isolation: isolate;
   background:
     linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0) 50%) padding-box,
-    linear-gradient(180deg, rgba(1,96,222,0) 40%, rgba(46,139,255,0.14)) padding-box,
+    linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22)) padding-box,
     linear-gradient(#111114, #111114) padding-box,
     linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06) 50%, rgba(79,209,255,0.45)) border-box;
   color: #fff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(79,209,255,0.18), 0 16px 32px rgba(0,0,0,0.6), 0 2px 4px rgba(0,0,0,0.5);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -6px 16px rgba(79,209,255,0.22), 0 24px 48px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5); /* 473:1281 */
   transition: transform var(--au-hover); }
 .ar-cta::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(46,139,255,0.16)); opacity: 0; transition: opacity var(--au-hover); }
 /* Moving gradient (Nov 24): a band of blue/cyan light drifts left to right along the bottom of the pill and over its

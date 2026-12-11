@@ -13,7 +13,7 @@
 /* the frame, scaled down to the column under 1440 (Proof.jsx sets --s and the box's height), never up */
 .pf-fit { position: relative; width: 100%; }
 .pf-stage { position: absolute; left: 50%; top: 0; width: 1440px; height: 1440px; margin-left: -720px; transform: scale(var(--s, 1)); transform-origin: 50% 0; }
-.pf-sky { position: absolute; left: -1440px; top: 0; pointer-events: none; }
+.pf-sky { position: absolute; left: 0; top: 0; pointer-events: none; } /* FrameSky.jsx places and sizes it */
 
 /* header 961:721 */
 .pf-header { position: absolute; left: 80px; top: 168px; z-index: 6; width: 1280px; display: flex; justify-content: space-between; align-items: flex-end; }

@@ -38,8 +38,10 @@
 /* ---------- light (Figma's own, exported as transparent light; render bounds from GetBack.jsx LIGHT) ---------- */
 .gb-back, .gb-front, .gb-qlight { position: absolute; inset: 0; pointer-events: none; }
 .gb-back { z-index: 1; }
-.gb-front { z-index: 3; }
-.gb-qlight { z-index: 5; }
+/* the groups in front add their light to what's under them, as Figma's Plus lighter does: composited normally, the
+   impact and the rim dimmed the landing under them instead of adding to it */
+.gb-front { z-index: 3; mix-blend-mode: plus-lighter; }
+.gb-qlight { z-index: 5; mix-blend-mode: plus-lighter; }
 .gb-light { position: absolute; display: block; max-width: none; mix-blend-mode: plus-lighter; opacity: 0; transition: opacity var(--gb-out), transform var(--gb-out); }
 
 /* the four streams (778:195): each one wipes out from under the question to its answer. The window moves one way and
@@ -58,75 +60,85 @@
 @keyframes gb-breathe { from { opacity: 1; } to { opacity: 0.82; } }
 
 /* ---------- the pour: the light runs from the question onto the window like water ----------
-   1300 light gathers on the question's edge: the lip (the stream's meniscus on the pill) swells out of it · 1460 the
-   stream pours: its front falls the 149px to the window under gravity (ease-drop, 600 ms), stretching as it speeds up,
-   and the stream is uncovered right behind it · 2060 it lands: the front runs into the foot, which spreads into the
-   window's edge, the light runs out along the edge both ways, the dome rises · 2200 on, the water keeps running:
-   brighter stretches of the line slide down it at an even pace.
-   Dec 11, Rishabh ("there should not be a gap", "no unfinished blur", "the water just flows"): one continuous line in
-   the stream's own gradient, its glow a thin blurred copy, flared joints at both ends. No drops, pools, flares, beads
-   or blurred motes. */
+   1300 light gathers under the question (844:1370) · 1460 the needle pours: its front (one of its pulses) falls the
+   152px to the window under gravity (ease-drop, 600 ms), drawn out as it speeds up, and the needle with its halos is
+   uncovered right behind it · 2030 it lands: the landing bell rises out of the joint, the impact flares with a quick
+   splash, the rim and the bands run out along the edge both ways, the spill and the dome rise, the motes and the dust
+   light up · 2200 on, pulses keep falling down the needle, faint as they leave the question, brightest as they land.
+   Every layer is Figma 778:177's own light (GetBack.jsx LIGHT); nothing is drawn here. */
 
-/* the lip: it swells out of the pill's edge where the stream will leave it */
-.gb-lip { position: absolute; display: block; max-width: none; opacity: 0; mix-blend-mode: plus-lighter; transform: scale(0.3, 0.2); transform-origin: 16px 4px;
+/* the light under the question: it swells out of the pill's edge where the needle will leave it (720, 432) */
+.gb-lip { position: absolute; display: block; max-width: none; opacity: 0; mix-blend-mode: plus-lighter; transform: scale(0.3, 0.2); transform-origin: 14px 6px;
   transition: opacity var(--gb-out), transform var(--gb-out); }
 .gb-root.is-on .gb-lip { opacity: 1; transform: none; transition: opacity 160ms var(--gb-in) 1300ms, transform 260ms var(--gb-in) 1300ms; }
 
-/* the stream, uncovered behind its front: the window moves down 178px and the picture the other way, so the light stays
-   put while it's uncovered. The window's soft 24px lower edge keeps just under the front on the way down and ends past
-   the stream once it's landed. Thinner while it falls (70%), full once it has landed. */
-.gb-pour { position: absolute; overflow: hidden; opacity: 0; mix-blend-mode: plus-lighter; transform: translateY(-178px);
+/* the needle (845:1312), uncovered behind its front: the window moves down 200px and the picture the other way, so the
+   light stays put while it's uncovered. The window's soft 24px lower edge keeps just under the front on the way down
+   and ends past the needle once it's landed. Fainter while it falls (70%), full once it has landed. */
+.gb-pour { position: absolute; overflow: hidden; opacity: 0; mix-blend-mode: plus-lighter; transform: translateY(-200px);
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
   transition: opacity var(--gb-out), transform var(--gb-out); }
-.gb-pour img { position: absolute; left: 0; top: 0; display: block; max-width: none; opacity: 0.7; transform: translateY(178px); transition: transform var(--gb-out), opacity var(--gb-out); }
+.gb-pour img { position: absolute; left: 0; top: 0; display: block; max-width: none; opacity: 0.7; transform: translateY(200px); transition: transform var(--gb-out), opacity var(--gb-out); }
 .gb-root.is-on .gb-pour { opacity: 1; transform: none; transition: opacity 120ms linear 1460ms, transform 600ms var(--gb-drop) 1460ms; }
 .gb-root.is-on .gb-pour img { opacity: 1; transform: none; transition: transform 600ms var(--gb-drop) 1460ms, opacity 600ms var(--gb-in) 2060ms; }
 
-/* its front: the line's own leading end (tip at y 66 of 72), short as it leaves the lip and drawn out as it speeds up;
-   it is gone into the foot the moment it lands */
-.gb-head { position: absolute; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity var(--gb-out), transform var(--gb-out); }
-.gb-head img { position: absolute; left: 0; top: 0; display: block; max-width: none; transform: scaleY(0.25); transform-origin: 12px 66px; transition: transform var(--gb-out); }
-.gb-root.is-on .gb-head { transform: translateY(149px); transition: transform 600ms var(--gb-drop) 1460ms; animation: gb-front 820ms linear 1400ms both; }
-.gb-root.is-on .gb-head img { transform: none; transition: transform 600ms var(--gb-drop) 1460ms; }
+/* its front: a pulse of the needle (core 30px down its 48px box), short as it leaves the light under the question and
+   drawn out as it speeds up; gone into the landing the moment it lands */
+.gb-head { position: absolute; left: 708px; top: 410px; width: 24px; height: 48px; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity var(--gb-out), transform var(--gb-out); }
+.gb-head img { position: absolute; left: 0; top: 0; display: block; max-width: none; transform: scaleY(0.6); transform-origin: 12px 30px; transition: transform var(--gb-out); }
+.gb-root.is-on .gb-head { transform: translateY(152px); transition: transform 600ms var(--gb-drop) 1460ms; animation: gb-front 820ms linear 1400ms both; }
+.gb-root.is-on .gb-head img { transform: scaleY(2); transition: transform 600ms var(--gb-drop) 1460ms; }
 @keyframes gb-front { 0% { opacity: 0; } 10% { opacity: 1; } 80.5% { opacity: 1; } 100% { opacity: 0; } }
 
-/* the foot: where it lands the stream spreads into the edge, out from the joint (720, 593) */
-.gb-foot { position: absolute; display: block; max-width: none; opacity: 0; mix-blend-mode: plus-lighter; transform: scale(0.15, 0.4); transform-origin: 32px 29px;
+/* the landing bell (845:1318): it rises out of the joint (720, 593) as the light lands */
+.gb-landing { position: absolute; display: block; max-width: none; opacity: 0; mix-blend-mode: plus-lighter; transform: scale(0.2, 0.1); transform-origin: 127px 127px;
   transition: opacity var(--gb-out), transform var(--gb-out); }
-.gb-root.is-on .gb-foot { opacity: 1; transform: none; transition: opacity 120ms var(--gb-in) 2040ms, transform 520ms var(--gb-in) 2040ms; }
+.gb-root.is-on .gb-landing { opacity: 1; transform: none; transition: opacity 140ms var(--gb-in) 2030ms, transform 700ms var(--gb-reveal) 2030ms; }
 
-/* the water running: brighter stretches of the line (a 96px tile, three of them) slide down it at 160 px/s, faded in at
-   the lip and out into the foot */
-.gb-flow { position: absolute; left: 710px; top: 432px; width: 20px; height: 161px; overflow: hidden; opacity: 0; mix-blend-mode: plus-lighter;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 18px, #000 calc(100% - 22px), transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 18px, #000 calc(100% - 22px), transparent);
-  transition: opacity var(--gb-out); }
-.gb-flow img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
-.gb-root.is-on .gb-flow { opacity: 1; transition: opacity 800ms var(--gb-in) 2200ms; }
-.gb-root.is-on .gb-flow img { animation: gb-flow 600ms linear 2200ms infinite; }
-@keyframes gb-flow { from { transform: translateY(-96px); } to { transform: translateY(0); } }
+/* the pulses running down the needle: three, 500 ms apart, falling (a soft ease-in) from under the question into the
+   landing, faint up top and brightest as they land. At rest (reduced motion) two sit where Figma has them. */
+.gb-flow { position: absolute; left: 708px; top: 396px; width: 24px; height: 48px; opacity: 0; transition: opacity var(--gb-out); }
+.gb-flow img { position: absolute; left: 0; top: 0; display: block; max-width: none; mix-blend-mode: plus-lighter; opacity: 0; }
+.gb-flow img:nth-child(1) { transform: translateY(64px); opacity: 0.56; }
+.gb-flow img:nth-child(2) { transform: translateY(118px); opacity: 1; }
+.gb-root.is-on .gb-flow { opacity: 1; transition: opacity 600ms var(--gb-in) 2200ms; }
+.gb-root.is-on .gb-flow img { animation: gb-pulse 1500ms cubic-bezier(0.4, 0, 0.8, 0.45) calc(2200ms + var(--k) * 500ms) infinite both; }
+@keyframes gb-pulse { 0% { transform: translateY(0); opacity: 0; } 18% { opacity: 0.5; } 74% { opacity: 1; } 100% { transform: translateY(166px); opacity: 0; } }
 
-/* the window's lit edge (788:430): the light runs out from where it landed, both ways at once, quick at first and
-   slowing as it reaches the corners. Each half is a fixed window (cut at the landing point) with a soft-edged
-   slider inside it; the picture runs the other way so the light stays put while it's uncovered */
-.gb-run { position: absolute; top: 586px; height: 28px; overflow: hidden; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity var(--gb-out); }
-.gb-run.is-l { left: 78px; width: 642px; }
-.gb-run.is-r { left: 720px; width: 642px; }
+/* the light on the window's edge (847:1306-1309: rim, card catch, bands): it runs out from where it landed, both ways at
+   once, quick at first and slowing as it reaches the corners. Each half is a fixed window (cut at the landing point)
+   with a soft-edged slider inside it; the picture runs the other way so the light stays put while it's uncovered */
+.gb-run { position: absolute; top: 577px; height: 42px; overflow: hidden; opacity: 0; mix-blend-mode: plus-lighter; transition: opacity var(--gb-out); }
+.gb-run.is-l { left: 65px; width: 655px; }
+.gb-run.is-r { left: 720px; width: 655px; }
 .gb-run-in { position: absolute; top: 0; height: 100%; transition: translate var(--gb-out); }
-.gb-run.is-l .gb-run-in { left: -160px; width: 802px; translate: 802px 0;
+.gb-run.is-l .gb-run-in { left: -160px; width: 815px; translate: 815px 0;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 160px); mask-image: linear-gradient(90deg, transparent, #000 160px); }
-.gb-run.is-r .gb-run-in { left: 0; width: 802px; translate: -802px 0;
+.gb-run.is-r .gb-run-in { left: 0; width: 815px; translate: -815px 0;
   -webkit-mask-image: linear-gradient(270deg, transparent, #000 160px); mask-image: linear-gradient(270deg, transparent, #000 160px); }
 .gb-run img { position: absolute; top: 0; display: block; max-width: none; transition: translate var(--gb-out); }
-.gb-run.is-l img { left: 160px; translate: -802px 0; }
-.gb-run.is-r img { left: -642px; translate: 802px 0; }
+.gb-run.is-l img { left: 160px; translate: -815px 0; }
+.gb-run.is-r img { left: -655px; translate: 815px 0; }
 .gb-root.is-on .gb-run { opacity: 1; transition: opacity 200ms var(--gb-in) 2060ms; }
 .gb-root.is-on .gb-run-in, .gb-root.is-on .gb-run img { translate: 0 0; transition: translate 1300ms var(--gb-reveal) 2060ms; }
 
-/* the dome behind (810:541) rises as the light lands */
-.gb-l-dome { transform: translate3d(0, 24px, 0) scale(0.96); transform-origin: 50% 60%; }
+/* the impact (847:1311-1313) flares where the light hits, and a copy of it splashes out once and fades */
+.gb-l-impact { transform: scale(0.3, 0.5); transform-origin: 140px 34px; }
+.gb-root.is-on .gb-l-impact { opacity: 1; transform: none; transition: opacity 160ms var(--gb-in) 2050ms, transform 700ms var(--gb-reveal) 2050ms; }
+.gb-root.is-on .gb-l-impact.gb-splash { opacity: 0; transform: none; transition: none; animation: gb-splash 900ms var(--gb-in) 2050ms both; }
+@keyframes gb-splash { 0% { opacity: 0; transform: scale(0.4, 0.6); } 16% { opacity: 1; } 100% { opacity: 0; transform: scale(1.6, 1.3); } }
+/* the spill (847:1310) widens over the window's top */
+.gb-l-spill { transform: scaleX(0.5); transform-origin: 600px 87px; }
+.gb-root.is-on .gb-l-spill { opacity: 1; transform: none; transition: opacity 900ms var(--gb-in) 2060ms, transform 1300ms var(--gb-reveal) 2060ms; }
+
+/* the dome behind (842:1308) rises as the light lands; its dust (842:1388) and the motes round the beam (844:1369)
+   light up after it */
+.gb-l-dome { transform: translate3d(0, 24px, 0) scale(0.96); transform-origin: 50% 95%; }
 .gb-root.is-on .gb-l-dome { opacity: 1; transform: none; transition: opacity 1100ms var(--gb-in) 2060ms, transform 1100ms var(--gb-reveal) 2060ms; }
-/* the light leaving the question (831:838): on its rim and under it, as soon as the light arrives */
+.gb-root.is-on .gb-l-dust { opacity: 1; transition: opacity 1600ms var(--gb-in) 2300ms; }
+.gb-l-motes { transform: translate3d(0, 10px, 0); }
+.gb-root.is-on .gb-l-motes { opacity: 1; transform: none; transition: opacity 900ms var(--gb-in) 2150ms, transform 1600ms var(--gb-reveal) 2150ms; }
+/* the light leaving the question (847:1318): on its rim and under it, as soon as the light arrives */
 .gb-l-glint { transform: scaleX(0.4); }
 .gb-root.is-on .gb-l-glint { opacity: 1; transform: none; transition: opacity 420ms var(--gb-in), transform 620ms var(--gb-in); }
 
@@ -137,7 +149,12 @@
 /* its rim before the light arrives, and lit (the colours of the answers on either side, inside it) */
 .gb-q::before, .gb-q-rim { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
 .gb-q::before { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); }
-.gb-q-rim { box-shadow: inset 0 0 0 1px rgba(187,156,255,0.55), inset -6px 0 8px rgba(255,153,84,0.16), inset 6px 0 8px rgba(158,113,255,0.18); opacity: 0; transition: opacity var(--gb-out); }
+.gb-q-rim { box-shadow: inset -6px 0 8px rgba(255,153,84,0.16), inset 6px 0 8px rgba(158,113,255,0.18); opacity: 0; transition: opacity var(--gb-out); }
+/* Figma's stroke is a gradient (violet left, neutral middle, amber right): a 1px ring masked out of it */
+.gb-q-rim::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(90deg, rgba(187,156,255,0.55), rgba(255,255,255,0.16) 14%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.16) 86%, rgba(255,184,135,0.55));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .gb-root.is-on .gb-q-rim { opacity: 1; transition: opacity 420ms var(--gb-in); }
 .gb-q-mark { position: relative; flex: none; display: block; }
 .gb-q-text { position: relative; display: block; width: 366px; font-size: 14px; line-height: 20px; white-space: nowrap; --lit-c: #f2f2f2; }
@@ -149,8 +166,13 @@
 .gb-tag { position: absolute; display: flex; align-items: center; gap: 6px; height: 28px; box-sizing: border-box; padding: 4px 12px 4px 4px; border-radius: 14px; white-space: nowrap;
   font-size: 13px; line-height: 20px; --dir: 90deg;
   background: linear-gradient(var(--dir), rgba(var(--c), 0.05), rgba(var(--c), 0.18)), rgba(14,14,14,0.72);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06), 0 2px 6px rgba(0,0,0,0.45);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.45);
   opacity: 0; transition: opacity var(--gb-out), transform var(--gb-out); }
+/* the rim: white 0.06 on the outer end to the answer's colour at 0.42 on the end facing the question */
+.gb-tag::after { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(var(--dir), rgba(255,255,255,0.06), rgba(var(--c), 0.42));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .gb-tag.is-l { left: 80px; transform: translate3d(16px, 0, 0) scale(0.92); transform-origin: 100% 50%; }
 .gb-tag.is-r { right: 80px; --dir: 270deg; transform: translate3d(-16px, 0, 0) scale(0.92); transform-origin: 0 50%; }
 .gb-root.is-on .gb-tag { opacity: 1; transform: none;
@@ -172,12 +194,14 @@
 
 /* ---------- the product window (788:425), its top part (810:543) ---------- */
 .gb-lower { position: absolute; left: 0; top: 392px; z-index: 2; width: 1440px; height: 784px; overflow: hidden; }
-.gb-pw { position: absolute; left: 80px; top: 200px; width: 1280px; height: 598px; border-radius: 16px; overflow: hidden;
+.gb-pw { position: absolute; left: 80px; top: 200px; width: 1280px; height: 598px; border-radius: 16px; overflow: hidden; isolation: isolate;
   box-shadow: 0 2px 6px rgba(0,0,0,0.3), 0 24px 64px rgba(0,0,0,0.55);
   opacity: 0; translate: 0 48px; }
 .gb-pw::after { content: ''; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); pointer-events: none; }
 .gb-root.is-seen .gb-pw { opacity: 1; translate: none; transition: translate 1100ms var(--gb-reveal), opacity 800ms var(--gb-in); }
-/* the soft arch (812:534) the window fades into: clear to 56% of the way out, then eased to the page colour by 95% */
+/* the soft arch (812:534) the window fades into: clear to 56% of the way out, then eased to the page colour by 95%.
+   The window isolates its own layers (.gb-pw isolation): once it had risen in, its border and the cards' borders and
+   copy buttons (z-index 1-2) climbed above the arch, so they ran on at full strength to a hard cut instead of fading */
 .gb-arch { position: absolute; left: 0; top: 440px; width: 1440px; height: 344px; pointer-events: none;
   background: radial-gradient(1440px 344px at 50% 0, rgba(14,14,14,0) 56%, rgba(14,14,14,0.007) 58%, rgba(14,14,14,0.028) 59.9%, rgba(14,14,14,0.061) 61.9%, rgba(14,14,14,0.104) 63.8%, rgba(14,14,14,0.156) 65.8%, rgba(14,14,14,0.216) 67.7%, rgba(14,14,14,0.282) 69.7%, rgba(14,14,14,0.352) 71.6%, rgba(14,14,14,0.425) 73.6%, rgba(14,14,14,0.5) 75.5%, rgba(14,14,14,0.575) 77.5%, rgba(14,14,14,0.648) 79.4%, rgba(14,14,14,0.718) 81.4%, rgba(14,14,14,0.784) 83.3%, rgba(14,14,14,0.844) 85.3%, rgba(14,14,14,0.896) 87.2%, rgba(14,14,14,0.939) 89.2%, rgba(14,14,14,0.972) 91.1%, rgba(14,14,14,0.993) 93.1%, #0e0e0e 95%); }
 
@@ -305,8 +329,8 @@
 .gb-root[data-off] *, .gb-root[data-off] *::before, .gb-root[data-off] *::after { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) {
   .gb-root *, .gb-root *::before, .gb-root *::after { transition: none !important; animation: none !important; }
-  /* the end frame: the stream at rest, landed, no front or running water on it */
-  .gb-head, .gb-flow { display: none; }
+  /* the end frame: the needle at rest with Figma's two pulses on it, landed, no falling front */
+  .gb-head { display: none; }
 }
 
 /* ---------- stacked (<= 1000px): the header, the question, the answers, then the window scaled to the column ---------- */
