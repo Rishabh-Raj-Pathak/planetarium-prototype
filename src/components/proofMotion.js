@@ -5,14 +5,11 @@
    - The planets turn on their axis (22° off vertical, Figma meridians 978:704 / 978:723). Their meridians and specks
      are points on a sphere, drawn each frame where the turn has taken them. The far side shows through the glass,
      dimmer. The light (body, rim, under-glow) stays put, so the surface reads as turning under a fixed light.
-     Scrolling turns them a little further (the hand moves them). They keep turning under the pointer (Rishabh, Dec 11:
-     a hovered planet shouldn't stop).
-   - The whole system answers the pointer, a little (Rishabh, Dec 11: "moves slightly, but not too much"). The orbit
-     leans like the orbit section's plane (AudiencesOrbit.jsx): a few degrees of turn around the Planetarium planet, a
-     little more or less open. The planets and the Planetarium planet drift a few px toward the pointer, the nearer
-     the further, each at its own weight, and the logo a touch more inside its glass. The orbit moves with its centre,
-     and the checks' nodes slide along their beams to stay on it. Transform only; resting text sits on whole device
-     pixels, and at rest every transform is gone and nothing keeps a layer. */
+     Scrolling turns them a little further (the hand moves them). Resting the pointer on a planet slows it to a stop,
+     the way hovering a group stops the orbit section, so nothing moves under what's being read.
+   - The orbit leans toward the pointer like the orbit section's plane (AudiencesOrbit.jsx): a few degrees of turn
+     around the Planetarium planet, and a little more or less open. The checks' nodes slide along their beams to stay
+     on it. Transform only; at rest every transform is gone and nothing keeps a layer. */
 
 const D2R = Math.PI / 180
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
@@ -41,6 +38,7 @@ const FAR = 0.65 // how much the far side dims, seen through the glass
 const EDGE = 24 // px: a speck fades out this close to the glass's edge instead of being cut by it
 const KICK = 0.03 // degrees of turn per px of page scroll
 const KICK_MAX = 6 // degrees a frame: under a fifth of the meridians' 30°, so a fast scroll never strobes (animation.md 6.6)
+const SETTLE = 0.3 // s: a planet slowing to a stop under the pointer, or picking up again
 // each speck has a twin on the far side, so the near side never empties as the planet turns. Nudged along and across
 // so the far side isn't the near side mirrored.
 const TWIN_LON = [17, -23, 31, -11, 7, -29, 13, 23, -17]
@@ -106,16 +104,6 @@ const LEAN = 3.5 // degrees of turn with the pointer at the stage's sides (the o
 const OPEN = 0.08 // more or less open with the pointer at the top or bottom (the same as there)
 const LEAN_TAU = 0.42 // s (the orbit section's 2.4 a second)
 const BEAM_TOP = 368 // a beam runs from here down to 6px above its node (proof.css .pf-beam)
-// what drifts toward the pointer: px at the stage's side edges, and how heavily it follows (tau, s). The result planet
-// sits on the orbit's near side and drifts most, the forecast on its far side least; the orbit moves with its centre,
-// the Planetarium planet. Bigger bodies follow a beat slower, so the system moves as one without moving in lockstep.
-const DRIFT = [
-  { sel: '.pf-hub', reach: 8, tau: LEAN_TAU },
-  { sel: '.pf-at-f', reach: 5, tau: 0.5 },
-  { sel: '.pf-at-r', reach: 12, tau: 0.56 },
-]
-const DRIFT_Y = 0.75 // up and down a little less than across
-const MARK = 3 // px: the logo drifts this much further inside its glass, so it reads as sitting in the sphere
 
 // where the orbit's far side crosses x, once it has turned by `turn` degrees and opened by `open`
 function railY(x, turn, open) {
@@ -134,25 +122,20 @@ function railY(x, turn, open) {
 export function startProofMotion(root) {
   if (!root || still()) return () => {}
   const scroller = root.closest('.hm-root')
-  const stage = root.querySelector('.pf-stage') // none when the planets stack: nothing to lean
+  const stage = root.querySelector('.pf-stage') // none when the planets stack: no orbit to lean
   const globes = [...root.querySelectorAll('svg[data-globe]')].map((svg) => ({
     svg, k: svg.dataset.globe, rate: GLOBE[svg.dataset.globe].rate,
     paths: [...svg.querySelectorAll('.pf-meridian')], dots: [...svg.querySelectorAll('.pf-speck')],
-    spin: 0, drawn: 0,
+    spin: 0, drawn: 0, go: 1, over: false,
   }))
   const orbits = stage ? [...stage.querySelectorAll('.pf-orbit')] : []
   const checks = stage ? [...stage.querySelectorAll('.pf-check')].map((el) => {
     const x = +el.dataset.x + 0.5 // the node sits half a pixel in (proof.css .pf-node)
     return { node: el.querySelector('.pf-node'), beam: el.querySelector('.pf-beam'), x, rest: railY(x, 0, 1), len: +el.dataset.node - BEAM_TOP }
   }) : []
-  // the bodies' drift, in -1..1 of the pointer's place on the stage; [0] is the Planetarium planet, the orbit's centre
-  const bodies = stage ? DRIFT.map((d) => ({ ...d, el: stage.querySelector(d.sel), x: 0, y: 0 })).filter((b) => b.el) : []
-  const hub = bodies.find((b) => b.sel === '.pf-hub')
-  const mark = stage?.querySelector('.pf-hub-planet img')
-  const layered = [...orbits, ...checks.flatMap((c) => [c.node, c.beam]), ...bodies.map((b) => b.el), ...(mark ? [mark] : [])]
+  const layered = [...orbits, ...checks.flatMap((c) => [c.node, c.beam])]
   const pointer = { x: 0, y: 0, on: false }
   let turn = 0, open = 1, leaning = false
-  let px = 0, py = 0, dpx = 2 // the pointer on the stage (-1..1), and device px per stage px
   let raf = 0, last = 0, lastY = 0
 
   const scrollY = (now) => (scroller ? (scroller.__smooth ? scroller.__smooth.at(now) : scroller.scrollTop) : 0)
@@ -162,41 +145,26 @@ export function startProofMotion(root) {
     pointer.y = e.clientY
   }
   const onLeave = () => { pointer.on = false }
-  // text sits on whole device pixels, so a planet resting off-centre stays sharp
-  const snap = (v) => Math.round(v * dpx) / dpx
 
   const unlean = () => {
     turn = 0; open = 1; leaning = false
-    for (const b of bodies) { b.x = 0; b.y = 0; b.el.style.translate = '' }
-    if (mark) mark.style.translate = ''
-    for (const o of orbits) { o.style.transform = ''; o.style.translate = '' }
+    for (const o of orbits) o.style.transform = ''
     for (const c of checks) { c.node.style.translate = ''; c.beam.style.translate = ''; c.beam.style.scale = '' }
     for (const el of layered) el.style.willChange = ''
   }
 
-  function lean(dt) {
+  function lean(dt, px, py) {
     const on = pointer.on
     turn = follow(turn, on ? px * LEAN : 0, dt, LEAN_TAU)
     open = follow(open, on ? 1 + py * OPEN : 1, dt, LEAN_TAU)
-    // still once nothing would show: the orbit's tips within ~0.1px, every body on its resting pixel
-    let moving = Math.abs(turn) > 0.01 || Math.abs(open - 1) > 0.0005
-    for (const b of bodies) {
-      b.x = follow(b.x, on ? px : 0, dt, b.tau)
-      b.y = follow(b.y, on ? py : 0, dt, b.tau)
-      if (snap(b.x * b.reach) !== 0 || snap(b.y * b.reach * DRIFT_Y) !== 0) moving = true
-    }
-    if (!on && !moving) { if (leaning) unlean(); return }
+    if (!on && Math.abs(turn) < 0.002 && Math.abs(open - 1) < 0.0002) { if (leaning) unlean(); return }
     if (!leaning) { leaning = true; for (const el of layered) el.style.willChange = 'transform' }
-    for (const b of bodies) b.el.style.translate = `${snap(b.x * b.reach)}px ${snap(b.y * b.reach * DRIFT_Y)}px`
-    if (mark && hub) mark.style.translate = `${snap(hub.x * MARK)}px ${snap(hub.y * MARK * DRIFT_Y)}px`
-    // the orbit moves with its centre and leans around it
-    const hx = hub ? snap(hub.x * hub.reach) : 0, hy = hub ? snap(hub.y * hub.reach * DRIFT_Y) : 0
     const tf = `rotate(${turn.toFixed(4)}deg) rotate(${ORB.tilt}deg) scaleY(${open.toFixed(5)}) rotate(${-ORB.tilt}deg)`
-    for (const o of orbits) { o.style.translate = `${hx}px ${hy}px`; o.style.transform = tf }
+    for (const o of orbits) o.style.transform = tf
     for (const c of checks) {
-      const y = railY(c.x - hx, turn, open)
+      const y = railY(c.x, turn, open)
       if (y == null || c.rest == null) continue
-      const d = (y + hy - c.rest).toFixed(2)
+      const d = (y - c.rest).toFixed(2)
       c.node.style.translate = `0 ${d}px`
       c.beam.style.translate = `0 ${d}px`
       c.beam.style.scale = `1 ${((c.len + +d) / c.len).toFixed(4)}`
@@ -211,22 +179,27 @@ export function startProofMotion(root) {
     const kick = clamp(KICK * (y - lastY), -KICK_MAX, KICK_MAX)
     lastY = y
 
-    // read first: where the pointer is on the stage, and the stage's scale
-    if (stage && (pointer.on || leaning)) {
-      const r = stage.getBoundingClientRect()
-      dpx = (r.width / 1440) * (window.devicePixelRatio || 1)
-      if (pointer.on) {
+    // read first: where the pointer is on the stage and which planet it rests on
+    let px = 0, py = 0
+    if (pointer.on) {
+      if (stage) {
+        const r = stage.getBoundingClientRect()
         px = clamp(((pointer.x - r.left) / r.width) * 2 - 1, -1, 1)
         py = clamp(((pointer.y - r.top) / r.height) * 2 - 1, -1, 1)
       }
-    }
+      for (const g of globes) {
+        const r = g.svg.getBoundingClientRect()
+        g.over = Math.hypot(pointer.x - (r.left + r.width / 2), pointer.y - (r.top + r.height / 2)) < r.width / 2
+      }
+    } else for (const g of globes) g.over = false
 
-    // then write: the planets keep turning, pointer or not
+    // then write
     for (const g of globes) {
-      g.spin = (g.spin + g.rate * dt + kick) % 360
+      g.go = follow(g.go, g.over ? 0 : 1, dt, SETTLE)
+      g.spin = (g.spin + g.rate * g.go * dt + kick) % 360
       if (Math.abs(g.spin - g.drawn) > 0.004) { draw(g); g.drawn = g.spin }
     }
-    if (stage) lean(dt)
+    if (stage) lean(dt, px, py)
   }
 
   const start = () => {
