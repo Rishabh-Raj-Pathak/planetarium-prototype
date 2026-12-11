@@ -8,8 +8,11 @@ import { bezier } from './tripEase.js'
    1. the question lights up (Lit text, the pill's rim and the light under it)
    2. it streams out to the four answers, 90 ms apart (ease-flight), and each answer arrives as its stream reaches it,
       its share counting up on the same curve
-   3. a needle of light drops from the question onto the product window below (ease-drop) and lands: the window's top
-      edge lights up and a dome of light rises behind it
+   3. the light pours from the question onto the product window below, like lava: a drop gathers under the question,
+      lets go and falls (ease-drop), stretching as it speeds up, with the stream drawn out behind it. It lands: the drop
+      flattens into the edge, a pool rises where it hit, the light runs out along the window's top edge both ways and
+      a dome of light rises behind it. Then the stream keeps flowing (a current runs down it, now and then a heavier
+      drop falls and the pool swells as it lands)
    4. the study in the window fills in: the donut's arcs one by one and 33% counting up.
    Scrolling back above the hand-over puts it all away (one quick, accelerating move) and it plays again next time.
    Light layers are Figma's own light, exported and turned into transparent images (light on black, alpha = the
@@ -43,7 +46,7 @@ const ANSWERS = [
 const QUESTION = 'How likely are you to buy the Wash Away 4-Pack at $40?'
 
 // the beat, in ms after the light reaches the question (getback.css carries the same numbers as delays)
-const T = { stream: 240, step: 90, tag: 640, needle: 1300, impact: 1820, donut: 2000 }
+const T = { stream: 240, step: 90, tag: 640, gather: 1300, fall: 1460, impact: 2060, donut: 2260 }
 const EASE = { out: bezier(0.22, 1, 0.36, 1), arrive: bezier(0.25, 0.55, 0.3, 1) }
 export const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
@@ -301,7 +304,7 @@ export default function GetBack() {
   // decode the light at idle, so the beat never waits on an image
   useEffect(() => {
     const keep = []
-    const files = ['horizon.webp', 'edge.webp', 'needle.webp', 'landing.webp', 's-defbuy.webp', 's-defnot.webp', 's-probbuy.webp', 's-probnot.webp']
+    const files = ['horizon.webp', 'edge.webp', 'needle.webp', 'landing.webp', 'drop.webp', 'current.webp', 's-defbuy.webp', 's-defnot.webp', 's-probbuy.webp', 's-probnot.webp']
     const go = () => files.forEach((f) => { const im = new Image(); im.src = A(f); keep.push(im); im.decode?.().catch(() => {}) })
     const id = window.requestIdleCallback ? window.requestIdleCallback(go, { timeout: 2500 }) : setTimeout(go, 1200)
     return () => (window.cancelIdleCallback ? window.cancelIdleCallback(id) : clearTimeout(id))
@@ -332,12 +335,20 @@ export default function GetBack() {
                 </span>
               )
             })}
+            {/* the stream (845:1312), drawn out behind the falling drop, and the current that keeps running down it */}
             <span className="gb-needle" style={{ left: LIGHT.needle[0], top: LIGHT.needle[1], width: LIGHT.needle[2], height: LIGHT.needle[3] + 40 }}>
               <img src={A('needle.webp')} style={{ width: LIGHT.needle[2], height: LIGHT.needle[3] }} alt="" draggable="false" />
             </span>
-            {light('landing')}
+            <span className="gb-current"><img src={A('current.webp')} width="24" height="240" alt="" draggable="false" /></span>
+            {/* the pool where it lands (845:1318), rising from the edge; a copy of it flares as each drop lands */}
+            <span className="gb-pool" style={box(LIGHT.landing)}>
+              <span className="gb-pool-rise"><img src={A('landing.webp')} style={{ width: LIGHT.landing[2], height: LIGHT.landing[3] }} alt="" draggable="false" /></span>
+            </span>
+            <img className="gb-flash" src={A('landing.webp')} style={box(LIGHT.landing)} alt="" draggable="false" />
             {light('motes')}
-            <span className="gb-pulse" />
+            {/* the drop that pours first, and the heavier drops that follow it now and then */}
+            <span className="gb-drop is-first"><span className="gb-drop-in"><img src={A('drop.webp')} width="32" height="96" alt="" draggable="false" /></span></span>
+            <span className="gb-drop is-drip"><img src={A('drop.webp')} width="32" height="96" alt="" draggable="false" /></span>
           </div>
 
           {/* the question 778:238 and the light leaving it (831:838) */}
@@ -370,7 +381,14 @@ export default function GetBack() {
             </div>
             <span className="gb-arch" aria-hidden />
           </div>
-          <div className="gb-front" aria-hidden>{light('edge')}</div>
+          {/* the window's lit edge (788:430): the light runs out both ways from where the drop landed */}
+          <div className="gb-front" aria-hidden>
+            {['l', 'r'].map((s) => (
+              <span key={s} className={`gb-run is-${s}`}>
+                <span className="gb-run-in"><img src={A('edge.webp')} width={LIGHT.edge[2]} height={LIGHT.edge[3]} alt="" draggable="false" /></span>
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>
