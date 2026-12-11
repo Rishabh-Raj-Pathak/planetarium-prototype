@@ -3,7 +3,7 @@
    Dec 10, Rishabh: the section played too fast. Every state fired on a scroll line and ran its beats in 240-600 ms, so
    a steady scroll saw things snap out and pop in. Now the three journeys between the states follow the scroll itself,
    and nothing new starts before the state on screen has told its story:
-   - the comments are 1,186 real dots (whyDots.json, baked from the Figma render 909:761). They drift in and gather by
+   - the comments are 1,186 real dots (whyDots.json, from the Figma clusters 909:761, native dots since Dec 11). They drift in and gather by
      topic as the section arrives, then stream down onto the planet and into the waiting dot as you scroll: each dot
      on its own curve, in lanes, so the streams read as one pour. The waiting dot swells as they land, and opens into
      the audience once most of them are in.
@@ -15,6 +15,9 @@
    finish its beats (up to 4.7 s) and had a top speed, so a quick scroll left the section behind the page, and it then
    played on by itself to catch up. Now the journeys never wait and never trail: how fast they play is how fast you
    scroll, both ways. A state's own beats still play once it's reached (whytest.css).
+   Dec 11, Rishabh: state 2 left too much space on the left. The audience now forms near the middle (816 on the
+   horizon, Figma 910:689), and the clouds drift 240px towards it while they pour, so state 1 keeps its say/do split
+   and state 2 sits centred. The Figma dots are native layers built from this same math (1052:78, 1052:196).
    WhyTest.jsx gets the state (st) and the journey begun (go) through onFlags; whytest.css plays the beats of each
    state on those classes. This file only writes transform and opacity, plus the dots' canvas. */
 
@@ -28,10 +31,12 @@ export const GO = [10, 215, 345] // where a reason's label glides to (Behavior, 
 const S1_AT = -35 // state 1 starts once the section is this far up the screen, after the scroll rests for DWELL
 const DWELL = 140
 
-// the canvas covers the dots' whole life in frame px (1000 x 680 from 440, 130; whytest.css .wt-dots), so a
-// gathering dot is never cut at an edge
-const CX = 440, CY = 130, CW = 1000
-const NODE = { x: 1056, y: 700 }
+// the canvas covers the dots' whole life in frame px (1240 x 680 from 200, 130; whytest.css .wt-dots), so a
+// gathering or drifting dot is never cut at an edge
+const CX = 200, CY = 130, CW = 1240
+const NODE = { x: 816, y: 682 } // where the audience forms (the rider's dot, turned by RIDE0)
+const DRIFT = -240 // px the clouds travel towards the middle during the pour, done by its halfway point
+const RIDE0 = -4.79 // deg: the audience's place in state 2, turned about the planet's centre from the artwork's 1056
 const DIM = 0.82 // the Figma render's dots, as bright as they read there
 const BLOOM_IN = 2.4, BLOOM_OUT = 1.0 // s: the gathering, and its undoing
 const BW = 0.6 // share of the gathering each dot takes
@@ -69,7 +74,8 @@ function buildDots() {
     const x = m.reduce((s, d) => s + d[0], 0) / m.length, y = m.reduce((s, d) => s + d[1], 0) / m.length
     return { x, y, r: Math.sqrt(m.reduce((s, d) => s + (d[0] - x) ** 2 + (d[1] - y) ** 2, 0) / m.length) }
   })
-  const far = Math.max(...dots.map((d) => Math.hypot(d[0] - NODE.x, d[1] - NODE.y)))
+  // the pour is worked out from where the clouds have drifted to
+  const far = Math.max(...dots.map((d) => Math.hypot(d[0] + DRIFT - NODE.x, d[1] - NODE.y)))
   const list = dots.map(([x, y, s, c, p, a], i) => {
     const r = seeded(i * 7919 + 13)
     const k = C[c], dx = x - k.x, dy = y - k.y, dist = Math.hypot(dx, dy)
@@ -86,12 +92,13 @@ function buildDots() {
     const p2x = NODE.x + (ax / al) * L - (ay / al) * side, p2y = NODE.y + (ay / al) * L + (ax / al) * side
     // aimed a little past the middle of the node, so it is drawn in rather than braking (animation.md 1.7)
     const ex = NODE.x - (ax / al) * 6 + (r() - 0.5) * 6, ey = NODE.y - (ay / al) * 6 + (r() - 0.5) * 5
-    const p1x = x + (NODE.x - x) * 0.16, p1y = y + (NODE.y - y) * 0.16 + 46 + r() * 50
-    const pd = 0.48 * (Math.hypot(x - NODE.x, y - NODE.y) / far) ** 0.9 + 0.12 * r()
+    // it first sinks a little below where it sets off (the first control point follows the drift, draw())
+    const drop = 46 + r() * 50
+    const pd = 0.48 * (Math.hypot(x + DRIFT - NODE.x, y - NODE.y) / far) ** 0.9 + 0.12 * r()
     return {
       x, y, s, c, p, a: (a / 100) * DIM,
       gx: x + Math.cos(ang) * out, gy: y + Math.sin(ang) * out, bd,
-      p1x, p1y, p2x, p2y, ex, ey, pd,
+      drop, p2x, p2y, ex, ey, pd,
       w1: 0.35 + r() * 0.45, w2: 0.3 + r() * 0.45, w3: 0.6 + r() * 1.0, f1: r() * 6.28, f2: r() * 6.28, f3: r() * 6.28,
     }
   })
@@ -129,6 +136,8 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
 
   // how far each journey has gone (0 to 1): where the scroll is
   const pour = { x: 0 }, slide = { x: 0 }, lift = { x: 0 }
+  // how far the clouds and their labels have travelled towards the middle (px, 0 to DRIFT)
+  const drift = () => E.travel(clamp(pour.x / 0.5)) * DRIFT
   let bloom = 0, glow = 0, arrivedWas = 0
   let st = 0, go = 0, armed = false, want1 = false, since1 = 0
   // style writes only when the value changes (per node and property)
@@ -170,6 +179,7 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
     ctx.clearRect(0, 0, el.canvas.width, el.canvas.height)
     const px = (v, s) => Math.round((v - CX - s / 2) * k)
     const py = (v, s) => Math.round((v - CY - s / 2) * k)
+    const D = drift()
     for (let b = 0; b < pal.length; b++) {
       ctx.fillStyle = pal[b]
       for (let j = from[b]; j < from[b + 1]; j++) {
@@ -186,6 +196,7 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
           y = d.gy + (d.y - d.gy) * e
           a *= smooth(0, 0.55, u)
         }
+        x += D // the whole cloud travels towards the middle as it pours
         // at rest each dot drifts a pixel and twinkles, slowly
         const rest = t > 0 ? 1 - smooth(0, 0.18, t) : 1
         a *= 0.84 + 0.16 * Math.sin(T * d.w3 + d.f3)
@@ -194,12 +205,13 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
         if (t > 0) {
           // in the pour: along its curve, brighter while it travels, drawn in at the end, with a short trail
           const lit = Math.min(1, a * (1 + 0.6 * Math.sin(Math.PI * t))) * (1 - smooth(0.8, 0.95, t))
+          const p1x = x + (NODE.x - x) * 0.16, p1y = y + (NODE.y - y) * 0.16 + d.drop
           for (let g = 2; g >= 0; g--) {
             const tg = t - g * 0.032
             if (tg <= 0) continue
             const e = E.path(tg), m = 1 - e
-            const bx = m * m * m * x + 3 * m * m * e * d.p1x + 3 * m * e * e * d.p2x + e * e * e * d.ex
-            const by = m * m * m * y + 3 * m * m * e * d.p1y + 3 * m * e * e * d.p2y + e * e * e * d.ey
+            const bx = m * m * m * x + 3 * m * m * e * p1x + 3 * m * e * e * d.p2x + e * e * e * d.ex
+            const by = m * m * m * y + 3 * m * m * e * p1y + 3 * m * e * e * d.p2y + e * e * e * d.ey
             ctx.globalAlpha = lit * (g === 0 ? 1 : g === 1 ? 0.42 : 0.17)
             ctx.fillRect(px(bx + ox, s), py(by + oy, s), sz, sz)
           }
@@ -280,7 +292,7 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
 
     // the audience and its light turn about the planet's centre; the rider turns back so it stays upright
     const es = E.travel(slide.x), el2 = E.flight(lift.x)
-    const th = -16.94 * es + 10.24 * el2
+    const th = RIDE0 + (-16.94 - RIDE0) * es + 10.24 * el2
     const r = `rotate(${th.toFixed(4)}deg)`
     set(el.light, 'transform', r)
     set(el.ride, 'transform', r)
@@ -292,9 +304,13 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
     const co = smooth(0, 0.5, lift.x)
     set(el.composer, 'opacity', co.toFixed(3))
     set(el.composer, 'transform', co > 0 ? `translateY(${(24 * (1 - E.out(clamp(lift.x / 0.7)))).toFixed(2)}px)` : 'translateY(24px)')
-    // each topic's label dims as its comments leave, and goes as the audience moves on
+    // each topic's label travels with its cloud, dims as its comments leave, and goes as the audience moves on
     const away = 1 - smooth(0, 0.6, slide.x)
-    el.topics.forEach((t, i) => set(t, 'opacity', ((1 - 0.68 * gone[i]) * away).toFixed(3)))
+    const dx = drift()
+    el.topics.forEach((t, i) => {
+      set(t, 'opacity', ((1 - 0.68 * gone[i]) * away).toFixed(3))
+      set(t, 'transform', dx ? `translateX(${dx.toFixed(2)}px)` : 'none')
+    })
     // the waiting dot swells as they land, until it opens into the audience
     set(el.waiting, 'transform', `scale(${(1 + 0.6 * smooth(0, 0.6, arrived)).toFixed(4)})`)
     return busy

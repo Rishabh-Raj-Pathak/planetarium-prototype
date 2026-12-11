@@ -61,7 +61,7 @@ const PROMPT = 'Which subject line gets the email opened?'
 // the frame's stars (909:690): x, y, alpha. The sky travels 40px left per reason (states 3 and 4).
 const STARS = [[45,316,.2],[785,450,.12],[155,658,.32],[621,776,.5],[196,760,.12],[293,554,.12],[1150,612,.32],[1118,618,.2],[668,370,.12],[99,630,.12],[1310,608,.12],[169,840,.32],[1116,534,.32],[853,662,.2],[1375,690,.32],[515,460,.12],[896,872,.2],[482,454,.5],[302,676,.5],[576,768,.32],[1226,496,.32],[533,372,.12],[1123,704,.32],[1172,518,.12],[295,696,.32],[250,600,.32],[99,814,.2],[1172,862,.2],[1305,698,.5],[106,344,.5],[308,622,.2],[1073,652,.12],[767,388,.2],[1071,470,.2],[1359,424,.5],[540,692,.5],[637,880,.12],[470,342,.32],[880,492,.32],[745,394,.2],[585,878,.2],[952,806,.5],[817,866,.5],[594,658,.2],[398,876,.5],[365,690,.12],[1258,646,.2],[497,830,.5],[448,574,.32],[1339,854,.32],[927,730,.5],[405,760,.2],[68,516,.12],[1031,668,.2],[1152,364,.12],[682,324,.2],[862,548,.5],[1328,666,.5],[1062,764,.5],[905,770,.5],[565,666,.5],[792,364,.5],[1188,390,.32],[1330,636,.32],[531,784,.2],[752,454,.12],[209,756,.5],[383,338,.2],[556,346,.32],[376,508,.32]]
 // phones: each state as a still, cropped to what it shows (frame px: x, y, w, h)
-const CROPS = { 1: [560, 220, 820, 480], 2: [600, 240, 760, 600], 3: [130, 300, 1110, 520], 4: [200, 220, 1040, 360] }
+const CROPS = { 1: [560, 220, 820, 480], 2: [320, 240, 760, 600], 3: [130, 300, 1110, 520], 4: [200, 220, 1040, 360] }
 
 const fmt = (n) => n.toLocaleString('en-US')
 
@@ -136,11 +136,12 @@ function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
         <img className="wt-limb" src={A('limb.svg')} width="1441" height="93" alt="" draggable="false" />
       </div>
 
-      {/* state 1: public comments gathering by topic (909:761), then pouring into one audience (910:811). The dots
-          (whyMotion.js) skim the horizon on their way in, so they sit over the planet and under the labels */}
-      <div className="wt-particles" aria-hidden><img src={A('particles.webp')} width="786" height="438" alt="" draggable="false" /></div>
-      <div className="wt-pour" aria-hidden><div className="wt-pour-in"><img src={A('pour.webp')} width="692" height="446" alt="" draggable="false" /></div></div>
-      {scrub && <canvas className="wt-dots" width="1000" height="680" aria-hidden />}
+      {/* state 1: public comments gathering by topic (1052:78), then pouring into one audience near the middle
+          (1052:196). The dots (whyMotion.js) skim the horizon on their way in, so they sit over the planet and under
+          the labels */}
+      <div className="wt-particles" aria-hidden><img src={A('particles.svg')} width="757" height="419" alt="" draggable="false" /></div>
+      <div className="wt-pour" aria-hidden><div className="wt-pour-in"><img src={A('pour.svg')} width="727" height="417" alt="" draggable="false" /></div></div>
+      {scrub && <canvas className="wt-dots" width="1240" height="680" aria-hidden />}
       <div className="wt-topics" aria-hidden>
         {/* the outer span dims as its comments leave (whyMotion.js), the pill itself pops in (whytest.css) */}
         {TOPICS.map((t) => (

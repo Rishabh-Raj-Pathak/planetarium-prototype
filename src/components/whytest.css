@@ -63,18 +63,19 @@
 .wt-frame.g2 .wt-said-label, .wt-frame.g2 .wt-said-item { opacity: 0; transform: translateY(12px); transition: opacity 520ms var(--ease-fade-out), transform 620ms var(--ease-accel); }
 
 /* ---- the clusters of public comments. On .is-scrub frames they're the dots on the canvas (whyMotion.js); reduced
-   motion and the phone stills use the Figma renders: the clusters (909:761) and their pour (910:811) */
-.wt-dots { left: 440px; top: 130px; width: 1000px; height: 680px; pointer-events: none; }
+   motion and the phone stills use the same dots as SVG: the clusters (1052:78) and their pour (1052:196), both built
+   in Figma from whyMotion.js's own math. The pour is drawn where the clouds have drifted to, 240px towards the middle. */
+.wt-dots { left: 200px; top: 130px; width: 1240px; height: 680px; pointer-events: none; }
 .wt-frame.is-scrub .wt-particles, .wt-frame.is-scrub .wt-pour { display: none; }
-.wt-particles { left: 574px; top: 240px; width: 786px; height: 438px; pointer-events: none; opacity: 0; transition: opacity 400ms var(--ease-fade-out); }
-.wt-particles img { width: 786px; height: 438px; }
+.wt-particles { left: 584px; top: 241px; width: 757px; height: 419px; pointer-events: none; opacity: 0; transition: opacity 400ms var(--ease-fade-out); }
+.wt-particles img { width: 757px; height: 419px; }
 .wt-frame.s1 .wt-particles { opacity: 1; transition: opacity 900ms var(--ease-reveal) 200ms; }
 .wt-frame.at-1 .wt-particles img { animation: wt-breathe 6s var(--ease-sway) 1.4s infinite alternate; }
 .wt-frame.g2 .wt-particles { opacity: 0; transition: opacity 700ms var(--ease-fade-out); }
 @keyframes wt-breathe { from { opacity: 1; } to { opacity: 0.8; } }
-.wt-pour { left: 610px; top: 290px; width: 692px; height: 446px; pointer-events: none; opacity: 0; transition: opacity 400ms var(--ease-fade-out); }
-.wt-pour-in { position: absolute; left: 0; top: 0; width: 692px; height: 446px; }
-.wt-pour img { width: 692px; height: 446px; }
+.wt-pour { left: 344px; top: 270px; width: 727px; height: 417px; pointer-events: none; opacity: 0; transition: opacity 400ms var(--ease-fade-out); }
+.wt-pour-in { position: absolute; left: 0; top: 0; width: 727px; height: 417px; }
+.wt-pour img { width: 727px; height: 417px; }
 .wt-frame.s2 .wt-pour { opacity: 1; transition: opacity 900ms var(--ease-out); }
 .wt-frame.g3 .wt-pour { opacity: 0; transition: opacity 500ms var(--ease-fade-out); }
 
@@ -88,6 +89,8 @@
   opacity: 0; transform: scale(0.9); transition: opacity 320ms var(--ease-fade-out), transform 360ms var(--ease-accel); }
 .wt-frame.s1 .wt-topic { opacity: 1; transform: none; transition: opacity 400ms var(--ease-out) var(--d), transform 560ms var(--ease-pop-soft) var(--d); }
 .wt-frame:not(.is-scrub).s2 .wt-topic { opacity: 0.32; transition: opacity 600ms var(--ease-out); }
+/* the labels travel with their clouds (on .is-scrub, whyMotion.js moves them with the pour) */
+.wt-frame:not(.is-scrub).s2 .wt-topic-at { transform: translateX(-240px); transition: transform 900ms var(--ease-travel); }
 .wt-frame:not(.is-scrub).g3 .wt-topic { opacity: 0; transition: opacity 400ms var(--ease-fade-out); }
 
 /* two of the comments (909:772, 909:780): they arrive after the pills; as the pour starts they sink with it */
@@ -116,9 +119,11 @@
    together: the light adds itself to the planet, the audience and its card stay plain. The rider turns back about the
    audience, so the group and its card stay upright the whole way. Their angles are the journeys' (whyMotion.js);
    these are the end frames. */
-.wt-ride { left: 0; top: 0; width: 1440px; height: 900px; pointer-events: none; transform-origin: 720px 3560px; }
+/* Dec 11: the artwork is drawn at 1056 on the edge; state 2 turns it 4.79deg back so the audience forms near the
+   middle, at 816 (Figma 910:689). States 3 and 4 kept their places. */
+.wt-ride { left: 0; top: 0; width: 1440px; height: 900px; pointer-events: none; transform-origin: 720px 3560px; transform: rotate(-4.79deg); }
 .wt-ride.is-light { mix-blend-mode: plus-lighter; }
-.wt-rider { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 1056px 700px; }
+.wt-rider { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 1056px 700px; transform: rotate(4.79deg); }
 .wt-frame.s3 .wt-ride { transform: rotate(-16.94deg); }
 .wt-frame.s3 .wt-rider { transform: rotate(16.94deg); }
 .wt-frame.s4 .wt-ride { transform: rotate(-6.7deg); }
