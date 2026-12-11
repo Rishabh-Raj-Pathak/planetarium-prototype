@@ -686,7 +686,7 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
   const readDrop = (now) => {
     const D = gathers ? drop.geo : null
     if (!D) { sPrev = NaN; if (gNow === 0 && relNow === 0) return false; gNow = 0; relNow = 0; return true }
-    // this frame's scroll, even if the calm scroller (smoothScroll.js) hasn't run yet this frame: drawn a frame
+    // this frame's scroll, even if the page's glide (smoothScroll.js) hasn't run yet this frame: drawn a frame
     // behind the page, the column's foot shivered against the falling ball (Nov 24, "vibrating")
     const s = D.root.__smooth ? D.root.__smooth.at(now) : D.root.scrollTop
     if (s === sPrev) return false

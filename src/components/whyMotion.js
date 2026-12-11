@@ -9,11 +9,12 @@
      the audience once most of them are in.
    - the audience slides along the planet's edge with its light (Instant), then lifts into the prompt box (Everyone),
      where its faces drop into the audience bar.
-   - each journey is a critically damped follow of the scroll with a top speed (animation.md 4: it starts from where it
-     is and how fast it's going, and a hard flick still plays the whole journey), mapped through its own curve
-     (--ease-travel for the slide, --ease-flight for the lift).
-   - in order, both ways: a journey waits for the state before it to finish its beats (GATE), and going back, an
-     earlier journey waits until the later one is undone.
+   - each journey is where the scroll is, mapped through its own curve (--ease-travel for the slide, --ease-flight for
+     the lift). The page's own scroll (smoothScroll.js) already eases in and out, so nothing here adds a second lag.
+   Dec 11, Rishabh: "it does not work according to the scroll". Each journey used to wait for the state before it to
+   finish its beats (up to 4.7 s) and had a top speed, so a quick scroll left the section behind the page, and it then
+   played on by itself to catch up. Now the journeys never wait and never trail: how fast they play is how fast you
+   scroll, both ways. A state's own beats still play once it's reached (whytest.css).
    WhyTest.jsx gets the state (st) and the journey begun (go) through onFlags; whytest.css plays the beats of each
    state on those classes. This file only writes transform and opacity, plus the dots' canvas. */
 
@@ -26,10 +27,6 @@ const SEG = { pour: [45, 120], slide: [165, 205], lift: [285, 325] }
 export const GO = [10, 215, 345] // where a reason's label glides to (Behavior, Instant, Everyone)
 const S1_AT = -35 // state 1 starts once the section is this far up the screen, after the scroll rests for DWELL
 const DWELL = 140
-// ms after a state starts before the next journey may begin: its beats come first (whytest.css)
-const GATE = { pour: 2300, slide: 1600, lift: 4700 }
-// fastest a journey may run, in seconds (forward, back)
-const PACE = { pour: [1.9, 1.1], slide: [1.3, 0.8], lift: [1.3, 0.8] }
 
 // the canvas covers the dots' whole life in frame px (1000 x 680 from 440, 130; whytest.css .wt-dots), so a
 // gathering dot is never cut at an edge
@@ -119,20 +116,6 @@ function glowSprite() {
   return c
 }
 
-// a journey's value: a critically damped follow (1.8 Hz) with a top speed, so it gathers speed, travels, settles
-function follow(s, target, dt, [fwd, back]) {
-  const w = 2 * Math.PI * 1.8
-  const n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n
-  for (let i = 0; i < n; i++) {
-    s.v += (-w * w * (s.x - target) - 2 * w * s.v) * h
-    const cap = s.v > 0 ? 1 / fwd : 1 / back
-    if (Math.abs(s.v) > cap) s.v = Math.sign(s.v) * cap
-    s.x += s.v * h
-  }
-  if (Math.abs(s.x - target) < 4e-4 && Math.abs(s.v) < 2e-3) { s.x = target; s.v = 0 }
-  return s.v !== 0
-}
-
 export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
   const q = (sel) => frame.querySelector(sel)
   const el = {
@@ -144,10 +127,10 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
   const sprite = glowSprite()
   let k = 1 // device px per frame px on the canvas
 
-  const pour = { x: 0, v: 0 }, slide = { x: 0, v: 0 }, lift = { x: 0, v: 0 }
+  // how far each journey has gone (0 to 1): where the scroll is
+  const pour = { x: 0 }, slide = { x: 0 }, lift = { x: 0 }
   let bloom = 0, glow = 0, arrivedWas = 0
-  let st = 0, go = 0, armed = false, want1 = false, since1 = 0, hurryTo = 0
-  const at = [0, 0, 0, 0, 0] // when each state started
+  let st = 0, go = 0, armed = false, want1 = false, since1 = 0
   // style writes only when the value changes (per node and property)
   const wrote = new Map()
   let ids = 0
@@ -251,26 +234,18 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
       else busy = true
     }
 
-    const hurry = hurryTo > st
-    const gate = (lvl, ms) => st >= lvl && now - at[lvl] >= (hurry ? Math.min(ms, 400) : ms)
-    let tp = seg(P, SEG.pour), ts = seg(P, SEG.slide), tl = seg(P, SEG.lift)
-    // going back, in order: an earlier journey waits until the later one is undone
-    if (lift.x > 0.004) ts = 1
-    if (slide.x > 0.004) tp = 1
-    // going on, in order: a journey starts once the state before it has played its beats
-    if (tl > lift.x && !gate(3, GATE.lift)) { tl = lift.x; busy = true }
-    if (ts > slide.x && !(pour.x >= 1 && gate(2, GATE.slide))) { ts = slide.x; busy = true }
-    if (tp > pour.x && !(bloom >= 1 && gate(1, GATE.pour))) { tp = pour.x; busy = true }
+    // the journeys are where the scroll is (the segments don't overlap, so they keep their order both ways)
+    const pourWas = pour.x
+    pour.x = seg(P, SEG.pour)
+    slide.x = seg(P, SEG.slide)
+    lift.x = seg(P, SEG.lift)
 
-    // the gathering runs on time: in over 2.4 s, undone faster
+    // the gathering, as the section arrives, runs on time: in over 2.4 s, undone faster. A pour that starts before it
+    // has finished carries each dot on from wherever it is.
     const bt = armed || pour.x > 0.004 ? 1 : 0
     const bloomWas = bloom
     if (bloom < bt) bloom = Math.min(1, bloom + dt / BLOOM_IN)
     else if (bloom > bt) bloom = Math.max(0, bloom - dt / BLOOM_OUT)
-    const pourWas = pour.x
-    busy = follow(pour, tp, dt, PACE.pour) || busy
-    busy = follow(slide, ts, dt, PACE.slide) || busy
-    busy = follow(lift, tl, dt, PACE.lift) || busy
     busy = busy || bloom !== bloomWas
 
     // the dots: every frame while anything moves, at half rate while they only drift and twinkle
@@ -297,10 +272,8 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
     const g2 = pour.x > 0.015 || (go >= 2 && pour.x > 0.004)
     const ngo = Math.max(nst, g4 ? 4 : g3 ? 3 : g2 ? 2 : 0)
     if (nst !== st || ngo !== go) {
-      for (let l = st + 1; l <= nst; l++) at[l] = now
       const back = nst < st || ngo < go
       st = nst; go = ngo
-      if (hurryTo && st >= hurryTo) hurryTo = 0
       onFlags({ st, go, back })
       busy = true
     }
@@ -343,8 +316,6 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
 
   return {
     resize: () => { resize(); wake() },
-    // a reason clicked: the gates shorten until it's reached
-    hurry: (s) => { hurryTo = s; wake() },
     stop: () => { cancelAnimationFrame(raf); io.disconnect(); sc.removeEventListener('scroll', wake) },
   }
 }

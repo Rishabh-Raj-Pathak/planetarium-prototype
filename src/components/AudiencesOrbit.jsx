@@ -214,10 +214,11 @@ export default function AudiencesOrbit({ onAsk }) {
     // Without the drop (other browsers' fallback, reduced motion) it opens as the section scrolls in, or on time.
     const scroller = reduced ? null : el.closest('.hm-root')
     let open = scroller ? 0 : 1
-    // what's shown follows the scroll on its own soft clock (Nov 24, Rishabh: nothing rushed, no state skipped): the
-    // ripple, the rails and the groups always play out over at least ~0.7 s, however fast the page arrives
+    // what's shown is where the scroll is. It used to trail it on its own clock (at least ~0.7 s, Nov 24), which left
+    // the rails behind the planet heroDrop hands over and then played on by itself (Dec 11, Rishabh: the page should
+    // go as the hand goes). The page's own scroll already eases in and out (smoothScroll.js), so the ripple, the rails
+    // and the groups open as fast as the page arrives and run back with it.
     let shown = null
-    const OPEN_TAU = 0.22, OPEN_RATE = 1.4 // s, and at most this much of the opening per second
     const readOpen = () => {
       // far from view nothing here is drawn: skip the scroll read and the frame (the observer reads it again on the way back)
       if (shown !== null && !inView.current) return
@@ -372,10 +373,15 @@ export default function AudiencesOrbit({ onAsk }) {
       last = now
       if (!introStart) introStart = now
       intro = Math.min(1, (now - introStart) / 1400)
-      if (shown !== null && shown !== open) {
-        const step = (open - shown) * (1 - Math.exp(-dt / OPEN_TAU))
-        shown += Math.max(-OPEN_RATE * dt, Math.min(OPEN_RATE * dt, step))
-        if (Math.abs(open - shown) < 0.0005) shown = open
+      if (shown !== null) {
+        // this frame's scroll, even if the page's glide hasn't run yet this frame (so the rails never draw a frame behind
+        // the planet, which is on the compositor)
+        const d = scroller?.dataset
+        if (d?.dropOpenStart && scroller.__smooth) {
+          const a = +d.dropOpenStart, b = +d.dropOpenEnd
+          open = Math.min(1, Math.max(0, (scroller.__smooth.at(now) - a) / (b - a)))
+        }
+        shown = open
       }
       const target = focusRef.current && focusRef.current.kind !== 'planet' ? 0 : 1
       speed += (target - speed) * Math.min(1, dt * 3.2)

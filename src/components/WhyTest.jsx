@@ -472,11 +472,11 @@ export default function WhyTest({ onAsk }) {
     return () => stops.forEach((f) => f())
   }, [st, go, stack, reduced, back])
 
-  // a reason clicked: glide to where it plays, at the page's calm pace (the journeys on the way don't wait as long)
+  // a reason clicked: glide to where it plays (smoothScroll.js times the glide by the distance; the journeys on the way
+  // play as the page passes them)
   const goTo = (i) => {
     const sc = scroller.current
     if (!sc) return
-    motion.current?.hurry([1, 3, 4][i])
     const y = geo.current.top + (GO[i] / 100) * geo.current.V
     if (sc.__smooth?.to) sc.__smooth.to(y)
     else sc.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' })

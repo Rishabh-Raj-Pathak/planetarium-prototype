@@ -356,8 +356,8 @@ export default function Home({ onSignIn }) {
     return () => root.removeEventListener('scroll', on)
   }, [L?.mode])
 
-  // Calm scrolling on desktop (smoothScroll.js): the wheel moves a target the page follows with eased speed and a top
-  // speed, so a hard flick still plays every state of the drop instead of jumping to the next section
+  // Smooth wheel scrolling on desktop (smoothScroll.js): the page goes where the wheel says, as fast as it says, and
+  // eases in and out of each move on the device-pixel grid
   useEffect(() => {
     const root = wrapRef.current
     if (!root || L?.mode !== 'desk') return
