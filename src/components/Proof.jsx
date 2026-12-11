@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './proof.css'
 import { bezier } from './tripEase.js'
+import { AXIS, GLOBE, surface, startProofMotion } from './proofMotion.js'
 
 /* "Proof", the landing page's fifth section (Figma website file, frame 961:694 in Desktop - 1, Dec 10).
    After "why teams test" the visitor asks: how do I know it's right? One real story with a before and after:
@@ -13,6 +14,8 @@ import { bezier } from './tripEase.js'
      on along the orbit and the two checks drop their beams onto it
    - the result planet is seen: the near light runs in front of it, the Planetarium planet's halo comes on, and 54%
      counts up (Fitts and peak-end: the answer is the last and biggest thing on the page so far)
+   While it's on screen (proofMotion.js): the planets turn on their axis, and the orbit leans toward the pointer the way
+   the orbit section's plane does.
    Glows are Figma's own layers, baked to WebP (tools/bake-svg.mjs) so no blur runs live.
    Narrow windows (<= 1000) stack the planets; their glows fade inside the screen or end on its edge. */
 
@@ -26,11 +29,6 @@ const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 const STARS = [[120,300,.2],[260,236,.12],[392,330,.32],[610,250,.12],[700,388,.2],[820,300,.5],[560,820,.2],[680,700,.12],[790,860,.32],[300,860,.2],[140,820,.12],[1392,300,.2],[1400,860,.32],[980,404,.12],[1040,224,.2],[1252,228,.12],[36,780,.2],[1404,740,.32],[1392,770,.12],[24,790,.32],[300,980,.12],[1180,1000,.2],[720,1010,.12],[52,700,.2],[1396,660,.12],[200,1120,.2],[560,1176,.12],[1020,1180,.2],[1404,1096,.12],[880,1200,.12],[96,1188,.32],[448,1368,.2],[274,1312,.2],[274,1332,.5],[632,1368,.32],[1084,1428,.12]]
 // the crowd 994:710 (simulated US shoppers): x, y, size, on a curved line
 const CROWD = [[0,2,28],[40,10,34],[86,14,38],[136,16,40],[188,14,38],[238,10,34],[284,2,28]]
-// specks on each planet (978:704 on / 978:723 on): x, y, alpha of #7FE0FF
-const SPECKS = {
-  f: [[144,392,.3],[200,432,.18],[280,414,.36],[336,376,.21],[114,336,.15],[306,450,.24],[240,366,.12],[384,318,.18],[174,462,.27]],
-  r: [[168,458,.5],[234,504,.3],[326,482,.6],[392,438,.35],[134,392,.25],[358,526,.4],[280,426,.2],[448,370,.3],[202,538,.45]],
-}
 // the two checks hanging from the orbit (970:695, 970:704): beam x, node y (beam top is 362)
 const CHECKS = [
   { x: 868, node: 574, value: 'Right 87 times in 100', context: 'when it calls a winner, across 1,500 real headline A/B tests' },
@@ -78,14 +76,33 @@ function runCount(el, to, { decimals = 0, delay = 0, dur = 900 } = {}) {
 
 const Mark = ({ s }) => <img className="pf-mark" src={A(`mark-${s}.svg`)} width={s} height={s} alt="" draggable="false" />
 
-// the planet's glass: the light under it, the body with its rim, the meridians and the specks
-function Globe({ k, size, under, underSpill, bodySpill }) {
+// the planet's glass: the light under it, the body with its rim, then its surface: the meridians and the specks on a
+// sphere around the tilted axis, drawn here as the frame has them and turned by proofMotion.js
+function Globe({ k, under, underSpill, bodySpill }) {
+  const { size, A: R, peak } = GLOBE[k], c = size / 2
+  const pose = surface(k)
   return (
     <>
       <Spill className="pf-under" box={under} spill={underSpill} src={`${k}-under-glow.webp`} />
       <Spill className="pf-body" box={[0, 0, size, size]} spill={bodySpill} src={`${k}-body.webp`} />
-      <img className="pf-meridians" src={A(`${k}-meridians.svg`)} width={size} height={size} alt="" draggable="false" />
-      {SPECKS[k].map(([x, y, a], i) => <span key={i} className="pf-speck" style={{ left: x, top: y, opacity: a }} />)}
+      <svg className="pf-surface" data-globe={k} width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
+        <defs>
+          {/* the meridians are lit only on the lower half, toward the light under the planet */}
+          <linearGradient id={`pf-meridian-${k}`} gradientUnits="userSpaceOnUse" x1="0" y1={-R} x2="0" y2={R}>
+            <stop stopColor="#7FE0FF" stopOpacity="0" />
+            <stop offset="0.56" stopColor="#7FE0FF" stopOpacity="0" />
+            <stop offset="0.86" stopColor="#7FE0FF" stopOpacity={peak[0]} />
+            <stop offset="1" stopColor="#7FE0FF" stopOpacity={peak[1]} />
+          </linearGradient>
+          <clipPath id={`pf-glass-${k}`}><circle cx={c} cy={c} r={c} /></clipPath>
+        </defs>
+        <g clipPath={`url(#pf-glass-${k})`}>
+          <g transform={`translate(${c} ${c}) rotate(${AXIS})`}>
+            {pose.meridians.map((m, i) => <path key={i} className="pf-meridian" d={m.d} opacity={m.o} stroke={`url(#pf-meridian-${k})`} />)}
+            {pose.specks.map((p, i) => <circle key={i} className="pf-speck" cx={p.x} cy={p.y} r="1" opacity={p.o} />)}
+          </g>
+        </g>
+      </svg>
     </>
   )
 }
@@ -93,7 +110,7 @@ function Globe({ k, size, under, underSpill, bodySpill }) {
 function Forecast({ shareRef }) {
   return (
     <div className="pf-planet pf-forecast">
-      <Globe k="f" size={480} under={[68, 436, 344, 72]} underSpill={[33.33, 6.98, 33.33, 6.98]} bodySpill={[9.17, 13.33, 17.5, 13.33]} />
+      <Globe k="f" under={[68, 436, 344, 72]} underSpill={[33.33, 6.98, 33.33, 6.98]} bodySpill={[9.17, 13.33, 17.5, 13.33]} />
       {/* content 979:721 */}
       <div className="pf-content">
         <div className="pf-sender">
@@ -129,7 +146,7 @@ function Forecast({ shareRef }) {
 function Result({ shareRef }) {
   return (
     <div className="pf-planet pf-result">
-      <Globe k="r" size={560} under={[78, 516, 404, 72]} underSpill={[33.33, 5.94, 33.33, 5.94]} bodySpill={[7.14, 10, 12.86, 10]} />
+      <Globe k="r" under={[78, 516, 404, 72]} underSpill={[33.33, 5.94, 33.33, 5.94]} bodySpill={[7.14, 10, 12.86, 10]} />
       {/* content 980:694 */}
       <div className="pf-content">
         <div className="pf-event">
@@ -157,7 +174,7 @@ function Result({ shareRef }) {
 // the frame's top; stacked, the beam runs down the callout's left side to a node under it.
 function Check({ x, node, value, context, i, stack }) {
   return (
-    <div className="pf-check" style={stack ? { '--i': i } : { left: x, '--i': i, '--node': `${node}px` }}>
+    <div className="pf-check" style={stack ? { '--i': i } : { left: x, '--i': i, '--node': `${node}px` }} data-x={stack ? undefined : x} data-node={stack ? undefined : node}>
       <span className="pf-beam" aria-hidden />
       <span className="pf-beam-end" aria-hidden />
       <span className="pf-node" aria-hidden>
@@ -252,6 +269,9 @@ export default function Proof() {
     if (rRef.current) io.observe(rRef.current)
     return () => io.disconnect()
   }, [fit.stack, isStill])
+
+  // the planets turn and the orbit answers the pointer while the section is on screen (reduced motion: the still frame)
+  useEffect(() => (isStill ? undefined : startProofMotion(rootRef.current)), [fit.stack, isStill])
 
   // the figures count up as their planet arrives (proof.css runs the rest on the same beat)
   useEffect(() => {

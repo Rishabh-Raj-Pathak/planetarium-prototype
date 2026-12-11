@@ -2,7 +2,8 @@
    story. Only transform and opacity move. The beat once the forecast planet is seen (ms): planet 0, crowd 360 + 40
    each, 53.2% counts 520 to 1420, far light 700, the AI's answer 900, checks 1000 + 160 each (node, beam rising,
    callout). Once the result planet is seen: planet 0, near light 300, 54% counts 640 to 1640, then the summary, the
-   limit line and the link. */
+   limit line and the link.
+   While the section is on screen, proofMotion.js turns the planets' surfaces and leans the orbit toward the pointer. */
 
 .pf-root { position: relative; z-index: 3; overflow: clip; background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
   --pf-out: cubic-bezier(0.22, 1, 0.36, 1); --pf-reveal: cubic-bezier(0.16, 1, 0.3, 1); }
@@ -26,7 +27,8 @@
 .pf-light, .pf-under, .pf-halo, .pf-node-glow { mix-blend-mode: plus-lighter; }
 
 /* ---------- the orbit 989:698 (behind the planets) and 989:708 (in front of the result planet) ---------- */
-.pf-orbit { position: absolute; left: 0; top: 64px; width: 1440px; height: 1224px; pointer-events: none; }
+.pf-orbit { position: absolute; left: 0; top: 64px; width: 1440px; height: 1224px; pointer-events: none;
+  transform-origin: 704.48px 744.35px; } /* the orbit's centre, the Planetarium planet: it leans around it */
 .pf-orbit.is-far { z-index: 1; }
 .pf-orbit.is-near { z-index: 5; }
 .pf-rail { position: absolute; }
@@ -69,8 +71,11 @@
 .pf-planet { position: relative; }
 .pf-forecast { width: 480px; height: 480px; }
 .pf-result { width: 560px; height: 560px; }
-.pf-meridians { position: absolute; left: 0; top: 0; pointer-events: none; }
-.pf-speck { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #7fe0ff; pointer-events: none; }
+/* the planet's surface (Proof.jsx Globe): redrawn each frame as it turns, on its own layer so nothing else repaints */
+.pf-surface { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.pf-root:not(.is-still) .pf-surface { will-change: transform; }
+.pf-meridian { fill: none; stroke-width: 1; }
+.pf-speck { fill: #7fe0ff; }
 .pf-content { position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .pf-forecast .pf-content { left: 62px; top: 48px; width: 356px; }
 .pf-result .pf-content { left: 100px; top: 88px; width: 360px; }
