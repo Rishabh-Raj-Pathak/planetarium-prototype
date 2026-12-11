@@ -33,10 +33,10 @@ const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').ma
 const STARS = [[860,78,.2],[1230,308,.28],[866,124,.36],[388,660,.28],[744,36,.2],[172,96,.2],[564,1014,.36],[868,976,.28],[830,936,.2],[1398,232,.28],[876,1096,.2],[362,880,.2],[360,384,.2],[48,130,.2],[874,318,.28],[548,522,.36],[490,774,.2],[550,414,.2],[446,608,.28],[992,102,.36],[1344,942,.28],[204,306,.2],[816,304,.2],[516,1070,.36],[474,848,.2],[486,302,.28],[934,158,.2],[1384,406,.2],[1118,92,.36],[1030,22,.2],[416,590,.28],[722,972,.2],[298,330,.28],[418,346,.36],[1096,1052,.2],[676,1152,.2],[252,1132,.36],[656,1048,.2],[394,108,.2],[500,1070,.28],[1130,1064,.36],[1414,998,.2],[466,854,.36],[624,972,.36],[1296,146,.2],[502,452,.28]]
 
 // the five tabs: the name on the rim, the panel's title and line, the CTA, and where the trace light starts (just
-// past the lit name) and ends (the window's left edge; the ad's phone edge)
+// past the lit name) and ends (the window's left edge; on the Ad tab, the front phone's)
 const TABS = [
   { id: 'website', name: 'Website testing', short: 'Website', title: 'Find out why visitors leave without buying.', line: 'Bring a link. Simulated visitors browse your site and tell you what stopped them.', cta: 'Test your site free', x: 532, to: 640 },
-  { id: 'ad', name: 'Ad testing', short: 'Ad', title: 'Know if your ad stops the scroll before you pay to run it.', line: 'Bring the ad. Simulated people meet it in their own feed, and you see who stops.', cta: 'Test your ad free', x: 475, to: 619.5 },
+  { id: 'ad', name: 'Ad testing', short: 'Ad', title: 'Know if your ad stops the scroll before you pay to run it.', line: 'Bring the ad. Simulated people meet it in their own feed, and you see who stops.', cta: 'Test your ad free', x: 475, to: 640 },
   { id: 'concept', name: 'Concept testing', short: 'Concept', title: 'Find out who would try your idea before you build it.', line: 'Bring it in words, images or video. Simulated customers read every line and tell you which one loses them.', cta: 'Test your concept free', x: 536, to: 640 },
   { id: 'messaging', name: 'Messaging', short: 'Messaging', title: 'Pick the headline before the budget, not after.', line: 'Bring two or more headlines, captions or emails. See which one wins, then ask the groups why.', cta: 'Test your headline free', x: 483, to: 640 },
   { id: 'pricing', name: 'Pricing', short: 'Pricing', title: 'See how a price lands before it goes on the page.', line: 'Bring the offer and its price. See who would pay it and what would get the rest to say yes.', cta: 'Test your price free', x: 440, to: 640 },
@@ -47,6 +47,7 @@ const Img = ({ src, className, style }) => <img className={className} src={T(src
 
 // The trace light for the lit name, remounted each time a tab is reached so its run plays again: the beam runs from
 // the name to the window, its head flares into the edge, and the light climbs the window's left edge and over its top.
+// On the Ad tab it climbs Priya's phone instead (1250:908): up from the joint, round its r60 corner, along the top.
 function Light({ tab }) {
   const t = TABS[tab], ad = t.id === 'ad'
   return (
@@ -55,8 +56,15 @@ function Light({ tab }) {
       <span className="ct-tglow" style={{ left: t.to - 40 }} />
       {ad ? (
         <>
-          <span className="ct-pop" style={{ left: 610.45, top: 679.31, width: 12, height: 40 }}><Img src="ad-bloom.svg" style={{ width: 12, height: 40, transform: 'rotate(-9deg)' }} /></span>
-          <Img src="ad-flare.svg" className="ct-pop" style={{ left: 609.6, top: 690.1, width: 11.564, height: 19.754 }} />
+          <Img src="bloom.svg" className="ct-pop" style={{ left: 637.05, top: 678.82, width: 12, height: 40, rotate: '-9deg' }} />
+          <Img src="ad-flare.svg" className="ct-pop" style={{ left: 628.5, top: 690.12, width: 11.5, height: 19.75 }} />
+          <span className="ct-edge">
+            <Img src="ad-edge-b-atmosphere.webp" style={{ left: 616, top: 496, width: 364, height: 228 }} />
+            <Img src="ad-edge-b-glow.webp" style={{ left: 616, top: 496, width: 364, height: 228 }} />
+            <Img src="ad-edge-b-core.svg" style={{ left: 616, top: 496, width: 364, height: 228 }} />
+          </span>
+          <span className="ct-down is-glow" style={{ left: 638, top: 700, width: 4, height: 160 }} />
+          <span className="ct-down is-core" style={{ left: 639, top: 700, width: 2, height: 160 }} />
         </>
       ) : (
         <>
@@ -76,19 +84,31 @@ function Light({ tab }) {
 }
 
 // One tab's panel: title, line, the glimpse with its lifted piece, and the CTA. `place` is on, ahead or behind,
-// which sets where its things rest and so which way they move.
-const Panel = memo(function Panel({ i, place, onAsk, adLightRef }) {
+// which sets where its things rest and so which way they move. The glimpse plays once each time its tab opens, from
+// the moment it is well in view (its top 30% up the screen), so the first tab doesn't play below the fold.
+const Panel = memo(function Panel({ i, place, onAsk, reduced }) {
   const t = TABS[i], { win: Win, lift: Lift } = SHOWS[i]
   const on = place === 'on'
+  const boxRef = useRef(null)
+  const [inView, setInView] = useState(false)
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el || inView) return
+    if (!('IntersectionObserver' in window)) { setInView(true); return }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setInView(true); io.disconnect() } }, { rootMargin: '0px 0px -30% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [inView])
+  const play = on && inView && !reduced, armed = !reduced
   return (
     <div id={`ct-panel-${t.id}`} role="tabpanel" aria-labelledby={`ct-tab-${t.id}`} className={cx('ct-panel', `is-${place}`, `ct-p-${t.id}`)}
       inert={!on} aria-hidden={!on || undefined}>
       <h3 className="ct-title ct-x">{t.title}</h3>
       <p className="ct-line ct-x">{t.line}</p>
-      <div className="ct-showbox">
+      <div ref={boxRef} className="ct-showbox">
         <div className="ct-show">
-          <div className="ct-x ct-xwin"><Win lightRef={adLightRef} /></div>
-          <div className="ct-x ct-xlift"><Lift /></div>
+          <div className="ct-x ct-xwin"><Win play={play} armed={armed} /></div>
+          <div className="ct-x ct-xlift"><Lift play={play} armed={armed} /></div>
         </div>
       </div>
       <div className="ct-ctabox ct-x">
@@ -103,7 +123,7 @@ const Panel = memo(function Panel({ i, place, onAsk, adLightRef }) {
 
 export default function CanTest({ onAsk }) {
   const rootRef = useRef(null), pinRef = useRef(null), stageRef = useRef(null), dialRef = useRef(null), lightRef = useRef(null), headRef = useRef(null)
-  const adLightRef = useRef(null), tabRefs = useRef([])
+  const tabRefs = useRef([])
   const dial = useRef({ arms: [], meridians: [], specks: [], ticks: [] }).current
   const geo = useRef({ top: 0, V: 800 }).current
   const scroller = useRef(null)
@@ -149,6 +169,15 @@ export default function CanTest({ onAsk }) {
     io.observe(el)
     return () => io.disconnect()
   }, [seen, stack])
+
+  // the glimpses' loops (the ads' camera moves, the writing shimmer) pause while the section is off screen
+  useEffect(() => {
+    const el = rootRef.current
+    if (!el || !('IntersectionObserver' in window)) return
+    const io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) delete el.dataset.off; else el.dataset.off = '' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [stack])
 
   // once the section is near, decode every glimpse's images while the page is idle, so a swap never waits on one
   useEffect(() => {
@@ -219,7 +248,6 @@ export default function CanTest({ onAsk }) {
       drawDial(dial, shown)
       const a = reduced ? 1 : align(t, k)
       if (lightRef.current) lightRef.current.style.opacity = a.toFixed(3)
-      if (adLightRef.current) adLightRef.current.style.opacity = a.toFixed(3)
     }
     const io = new IntersectionObserver((es) => {
       on = es[es.length - 1].isIntersecting
@@ -267,8 +295,8 @@ export default function CanTest({ onAsk }) {
         <div key="col" className="ct-col">
           {head}
           <div className="ct-mtabs" role="tablist" aria-label="What you can test">{tabs('ct-mtab', (t) => t.short)}</div>
-          <div className="ct-mpanels" style={{ '--msw': Math.min(1, cw / 720), '--msa': Math.min(1, cw / 810) }}>
-            {TABS.map((t, i) => <Panel key={t.id} i={i} place={place(i)} onAsk={onAsk} />)}
+          <div className="ct-mpanels" style={{ '--msw': Math.min(1, cw / 720) }}>
+            {TABS.map((t, i) => <Panel key={t.id} i={i} place={place(i)} onAsk={onAsk} reduced={reduced} />)}
           </div>
         </div>
       </section>
@@ -313,7 +341,7 @@ export default function CanTest({ onAsk }) {
               {tabs('ct-name', (t) => t.name).map((b, k) => <div key={k} ref={(el) => { dial.arms[k] = el }} className="ct-arm">{b}</div>)}
             </div>
           </div>
-          {TABS.map((t, i) => <Panel key={t.id} i={i} place={place(i)} onAsk={onAsk} adLightRef={i === 1 ? adLightRef : undefined} />)}
+          {TABS.map((t, i) => <Panel key={t.id} i={i} place={place(i)} onAsk={onAsk} reduced={reduced} />)}
           <div ref={lightRef} className="ct-light" aria-hidden="true">{seen && <Light key={active} tab={active} />}</div>
         </div>
       </div>
