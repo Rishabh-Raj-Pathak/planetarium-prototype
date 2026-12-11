@@ -8,6 +8,7 @@ import GetBack from './GetBack.jsx'
 // they're in git history (commit d154370) if any comes back
 import WhyTest from './WhyTest.jsx'
 import Proof from './Proof.jsx'
+import CanTest from './CanTest.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -247,6 +248,7 @@ export default function Home({ onSignIn }) {
       <GetBack onAsk={ask} />
       <WhyTest onAsk={ask} />
       <Proof />
+      <CanTest onAsk={ask} />
     </>
   ), [ask])
   const [L, setL] = useState(null) // layout + sky mapping

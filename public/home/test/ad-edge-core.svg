@@ -1,0 +1,19 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="150.75" height="116.5" viewBox="0 0 150.75 116.5" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="edge light: core, up and over" style="mix-blend-mode:plus-lighter">
+<path d="M0.75 116.5V33.87C0.75 15.578 15.578 0.75 33.87 0.75H150.75" stroke-width="1.5" stroke="url(#paint0_radial_0_39)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_39" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(0.75 116.5) scale(200 200)">
+<stop stop-color="#E8FAFF" stop-opacity="0.95"/>
+<stop offset="0.1" stop-color="#E8FAFF" stop-opacity="0.8"/>
+<stop offset="0.25" stop-color="#E8FAFF" stop-opacity="0.6"/>
+<stop offset="0.4" stop-color="#E8FAFF" stop-opacity="0.45"/>
+<stop offset="0.55" stop-color="#E8FAFF" stop-opacity="0.32"/>
+<stop offset="0.65" stop-color="#E8FAFF" stop-opacity="0.22"/>
+<stop offset="0.75" stop-color="#E8FAFF" stop-opacity="0.12"/>
+<stop offset="0.85" stop-color="#E8FAFF" stop-opacity="0.04"/>
+<stop offset="0.92" stop-color="#E8FAFF" stop-opacity="0.01"/>
+<stop offset="1" stop-color="#E8FAFF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

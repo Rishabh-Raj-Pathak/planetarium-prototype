@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="11.564" height="19.754" viewBox="0 0 11.564 19.754" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="trace: flare" style="mix-blend-mode:plus-lighter">
+<path d="M0 9.377C6 9.377 9.296 5.432 8.436 0L11.564 19.754C10.704 14.322 6 10.377 0 10.377V9.377Z" fill="url(#paint0_radial_0_5)"/>
+</g>
+<defs>
+<radialGradient id="paint0_radial_0_5" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(11.564 9.877) scale(11.564 9.877)">
+<stop stop-color="#E8FAFF" stop-opacity="0.95"/>
+<stop offset="0.4" stop-color="#80E0FF" stop-opacity="0.55"/>
+<stop offset="0.75" stop-color="#80E0FF" stop-opacity="0.2"/>
+<stop offset="1" stop-color="#80E0FF" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>
