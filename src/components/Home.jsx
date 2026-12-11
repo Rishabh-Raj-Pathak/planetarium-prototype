@@ -12,6 +12,7 @@ import CanTest from './CanTest.jsx'
 import Pricing from './Pricing.jsx'
 import Faq from './Faq.jsx'
 import Room from './Room.jsx'
+import PrimaryCta from './PrimaryCta.jsx'
 import { PlanetMark } from './AudiencesOrbit.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import { startHomeFlow, TRACES } from './homeFlow.js'
@@ -628,7 +629,7 @@ export default function Home({ onSignIn }) {
       </div>
       <div className="hm-nav-right">
         <button type="button" className="hm-signin" onClick={onSignIn}>Sign in</button>
-        <button type="button" className="hm-demo pl-btn" onClick={onSignIn}>Book a demo</button>
+        <PrimaryCta size="sm" className="hm-demo" onClick={onSignIn}>Book a demo</PrimaryCta>
       </div>
       <div className="hm-rim-catch" />
     </nav>

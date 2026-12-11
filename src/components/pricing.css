@@ -99,18 +99,15 @@
 .pr-edge-in img { width: 100%; height: 100%; }
 
 /* ---------------------------------------------------------------- buttons (Get X, Start free) */
-/* full card width, label and chevron optically centred (padding 10/14/10/20, gap 2): the neutral dark version, and the
-   blue one (Get Growth, Start free) with a light rising from its foot */
+/* full card width, label and chevron optically centred (padding 10/14/10/20, gap 2): the quiet dark plan buttons.
+   Get Growth and Start free are the page's primary CTA (PrimaryCta.jsx); Get Growth keeps the card's full width */
+.pr-cta-main { width: 248px; }
 .pr-cta { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; width: 248px; height: 40px; box-sizing: border-box;
   padding: 10px 14px 10px 20px; border: 0; border-radius: 20px; cursor: pointer; color: #fff; font: 500 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif; white-space: nowrap;
   background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 50%), #111114;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 8px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.6);
   --st: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.06) 100%);
   transition: transform 180ms var(--pr-ui); }
-.pr-cta.is-blue { background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22) 100%), #111114;
-  box-shadow: inset 0 -6px 16px rgba(79,209,255,0.22), inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 8px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.6);
-  --st: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.06) 50%, rgba(79,209,255,0.45) 100%); }
-.pr-cta.is-hug { width: auto; }
 .pr-cta::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,0.05); opacity: 0; transition: opacity 180ms var(--pr-ui); pointer-events: none; }
 .pr-cta > span, .pr-cta > img { position: relative; }
 .pr-chev { width: 16px; height: 16px; transition: transform 180ms var(--pr-ui); }

@@ -1,6 +1,6 @@
 /* "The room": final ask and footer (Room.jsx; Figma 1232:901, 1440 x 1328; states 1240:901). Positions are the
-   frame's. The prompt box reuses the hero's hm-* classes; the Start free button and the Recommended pill copy the
-   pricing section's values (pricing.css .pr-cta / .pr-rec, CanTest .ct-cta) so this file stands on its own.
+   frame's. The prompt box reuses the hero's hm-* classes; the Recommended pill copies the pricing section's values
+   (pricing.css .pr-rec) so this file stands on its own. Start free is the page's primary CTA (PrimaryCta.jsx).
    Only transform and opacity move (animation.md). */
 
 .rm-root { position: relative; z-index: 3; overflow: clip; background: #0e0e0e; color: #fff; font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
@@ -83,19 +83,7 @@
 .rm-chip:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 2px; }
 
 .rm-handoff { display: flex; align-items: center; gap: 16px; margin-top: -4px; font-size: 14px; line-height: 20px; animation: rm-swap 320ms var(--rm-out) 120ms both; } /* Figma 848: the 40 row centred on the 34 chips */
-.rm-cta { position: relative; display: inline-flex; align-items: center; gap: 2px; height: 40px; box-sizing: border-box; padding: 10px 14px 10px 20px; border: 0; border-radius: 20px; cursor: pointer;
-  color: #fff; font: 500 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif; white-space: nowrap; --st: rgba(255,255,255,0.18);
-  background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0) 50%), linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22) 100%), #111114;
-  box-shadow: inset 0 -6px 16px rgba(79,209,255,0.22), inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 8px rgba(0,0,0,0.5), 0 24px 48px rgba(0,0,0,0.6);
-  transition: transform 160ms var(--rm-ui); }
-.rm-cta::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgba(255,255,255,0.05); opacity: 0; transition: opacity 180ms var(--rm-ui); pointer-events: none; }
-.rm-cta:active { transform: scale(0.98); }
-.rm-cta:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 3px; }
-.rm-cta span { position: relative; }
-.rm-cta img { position: relative; width: 16px; height: 16px; transition: transform 180ms var(--rm-ui); }
-@media (hover: hover) { .rm-cta:hover::before { opacity: 1; } .rm-cta:hover img { transform: translateX(2px); } }
-
-.rm-rec::after, .rm-cta::after {
+.rm-rec::after {
   content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; background: var(--st); pointer-events: none;
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="40" viewBox="0 0 256 40">
+  <!-- Dark smoke: the button's own navy (#010818) curling down into the blue. Drawn once as an image by PrimaryCta.jsx, then only moved (transform).
+       stitchTiles with 256 x 0.0234375 = 6 whole cycles, so the tile repeats sideways with no seam. -->
+  <defs>
+    <filter id="n" x="0" y="0" width="256" height="40" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0234375 0.05" numOctaves="3" seed="11" stitchTiles="stitch" />
+      <feColorMatrix values="0 0 0 0 0.004  0 0 0 0 0.031  0 0 0 0 0.094  3 0 0 0 -1.2" />
+    </filter>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" />
+      <stop offset="0.3" stop-color="#fff" stop-opacity="0.8" />
+      <stop offset="0.62" stop-color="#000" />
+    </linearGradient>
+    <mask id="m"><rect width="256" height="40" fill="url(#g)" /></mask>
+  </defs>
+  <rect width="256" height="40" filter="url(#n)" mask="url(#m)" />
+</svg>

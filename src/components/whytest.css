@@ -395,9 +395,12 @@
 .wt-frame.s4 .wt-tp.is-leo { animation: wt-tp 3.2s linear 2300ms infinite both; }
 @keyframes wt-tp { 0% { opacity: 0; transform: translateY(-40px); } 12% { opacity: 1; } 55% { opacity: 1; } 68% { opacity: 0; transform: translateY(20px); } 100% { opacity: 0; transform: translateY(20px); } }
 
-/* Ask them (913:910): the section's only call to action, last of all */
-.wt-cta { position: absolute; left: 658px; top: 568px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 320ms var(--ease-fade-out), transform 360ms var(--ease-accel); }
-.wt-cta.is-on { opacity: 1; transform: none; pointer-events: auto; transition: opacity 600ms var(--ease-out) 2900ms, transform 720ms var(--ease-out) 2900ms; }
+/* Ask them (913:910): the section's only call to action, last of all. The page's primary CTA (PrimaryCta.jsx), centred
+   on the frame (its width follows the label); its smoke waits until it's shown */
+.wt-cta { position: absolute; left: 0; top: 568px; width: 1440px; display: flex; justify-content: center; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity 320ms var(--ease-fade-out), transform 360ms var(--ease-accel); }
+.wt-cta.is-on { opacity: 1; transform: none; transition: opacity 600ms var(--ease-out) 2900ms, transform 720ms var(--ease-out) 2900ms; }
+.wt-cta.is-on .pc { pointer-events: auto; }
+.wt-cta:not(.is-on) .pc-smoke > i { animation-play-state: paused; }
 
 /* ---- the reasons (909:827, rebuilt Dec 11): a lit trail runs up to the current reason (goal gradient). Lead-in 64,
    links 40, lead-out 64, 12 apart. Each stretch (WhyTest.jsx Track) holds three lines, one shown at a time: ahead (a

@@ -93,37 +93,9 @@
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tint) 32%, transparent), 0 8px 16px rgba(0,0,0,0.6); transition: opacity 200ms ease; }
 .ar-roam-label.is-quiet { opacity: 0; }
 
-/* CTA 210:51 + links 210:56: secondary CTA (Nov 24, Sid's faint inner gradient): dark pill, blue wash rising from the bottom,
-   gradient edge white -> cyan, so it reads as a quieter sibling of the blue primary (160:73) */
+/* CTA 473:1281 + links 210:56: Ask them is the page's primary CTA (PrimaryCta.jsx, Dec 11), the links stay quiet.
+   The CTA keeps its real size when the stage scales down to fit a short screen (the button never shrinks) */
 .ar-cta-wrap { position: absolute; left: 0; right: 0; top: 592px; display: flex; flex-direction: column; align-items: center; gap: 32px; transform-origin: 50% 0; scale: calc(1 / var(--s, 1)); }
-/* the CTA keeps its real size when the stage scales down to fit a short screen (the button never shrinks) */
-.ar-cta { --au-hover: 520ms cubic-bezier(0.25, 0.1, 0.25, 1); position: relative; display: flex; align-items: center; gap: 2px; height: 40px; padding: 9px 13px 9px 19px; box-sizing: border-box; border: 1px solid transparent; border-radius: 20px; cursor: pointer; isolation: isolate;
-  background:
-    linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0) 50%) padding-box,
-    linear-gradient(180deg, rgba(1,96,222,0) 30%, rgba(46,139,255,0.22)) padding-box,
-    linear-gradient(#111114, #111114) padding-box,
-    linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06) 50%, rgba(79,209,255,0.45)) border-box;
-  color: #fff; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -6px 16px rgba(79,209,255,0.22), 0 24px 48px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5); /* 473:1281 */
-  transition: transform var(--au-hover); }
-.ar-cta::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(46,139,255,0.16)); opacity: 0; transition: opacity var(--au-hover); }
-/* Moving gradient (Nov 24): a band of blue/cyan light drifts left to right along the bottom of the pill and over its
-   edge, so the wash reads as alive. One tile = one button width, the track is 3 tiles wide and slides one tile per loop
-   (seamless). Transform only, clipped by the pill shape; no mask, no animated background. */
-.ar-cta-flow { position: absolute; inset: -1px; z-index: -1; border-radius: inherit; overflow: hidden; pointer-events: none;
-  /* Nov 24 (Rishabh: the light looked like the tops of circles). Cause: radial ellipses centred below the pill, so
-     only their domed caps showed. Now the light is a flat band: the moving track carries soft horizontal streaks
-     (linear, no radial), and this static mask fades them up from the bottom edge, so it reads as light lying
-     along the bottom of the glass. Only the track moves (transform). */
-  -webkit-mask-image: linear-gradient(0deg, #000 0%, rgba(0,0,0,0.55) 30%, rgba(0,0,0,0) 72%); mask-image: linear-gradient(0deg, #000 0%, rgba(0,0,0,0.55) 30%, rgba(0,0,0,0) 72%); }
-.ar-cta-flow > span { position: absolute; top: 0; bottom: 0; left: 0; width: 300%;
-  background: linear-gradient(90deg, rgba(79,209,255,0) 0%, rgba(79,209,255,0.38) 22%, rgba(46,139,255,0.3) 44%, rgba(46,139,255,0.06) 60%, rgba(124,131,255,0.22) 78%, rgba(79,209,255,0) 100%);
-  background-size: 33.3334% 100%; background-repeat: repeat-x;
-  animation: ar-cta-flow 7s linear infinite; will-change: transform; }
-@keyframes ar-cta-flow { from { transform: translate3d(-33.3334%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
-.ar-cta-arrow { display: flex; transition: transform var(--au-hover); }
-@media (hover: hover) { .ar-cta:hover { transform: translateY(-1px); } .ar-cta:hover::after { opacity: 1; } .ar-cta:hover .ar-cta-arrow { transform: translateX(2px); } }
-.ar-cta:active { transform: scale(0.98); transition-duration: 180ms; }
 .ar-links { display: flex; gap: 32px; }
 .ar-link { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; cursor: pointer; color: #9e9e9e; font: inherit; font-size: 14px; line-height: 20px; transition: color var(--au-hover); }
 .ar-link svg { stroke: currentColor; }
@@ -131,5 +103,5 @@
 @media (hover: hover) { .ar-link:hover { color: #fff; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ar-bob, .ar-chip-bob, .ar-qbody, .ar-reply-in, .ar-cta-flow > span { animation: none !important; }
+  .ar-bob, .ar-chip-bob, .ar-qbody, .ar-reply-in { animation: none !important; }
 }

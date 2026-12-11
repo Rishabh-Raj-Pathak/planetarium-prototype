@@ -1,6 +1,7 @@
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './faq.css'
 import FrameSky from './FrameSky.jsx'
+import PrimaryCta from './PrimaryCta.jsx'
 import { COUNT, GROUPS } from './faqData.js'
 
 /* "FAQ", the landing page's eighth section (Figma website file: 1177:885 in Desktop - 1, 1440 x 1260; states and notes
@@ -226,7 +227,7 @@ function Faq({ onAsk }) {
               <p className="fq-subhead">We test it against things that already happened and publish the misses.</p>
             </header>
             <div className="fq-actions">
-              <button type="button" className="fq-demo" onClick={() => onAsk?.()}>Book a demo</button>
+              <PrimaryCta onClick={() => onAsk?.()}>Book a demo</PrimaryCta>
               <a className="fq-link" href="https://askplanetarium.com/accuracy" target="_blank" rel="noreferrer">
                 <span>See every check</span><img className="fq-go" src="/home/faq/chevron-down.svg" width="16" height="16" alt="" />
               </a>

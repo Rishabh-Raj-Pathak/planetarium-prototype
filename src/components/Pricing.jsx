@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './pricing.css'
 import FrameSky from './FrameSky.jsx'
+import PrimaryCta from './PrimaryCta.jsx'
 
 /* "Pricing", the landing page's seventh section (Figma website file: 1084:1180 in Desktop - 1, 1440 x 968; the state
    before the light and the notes are in 1089:705). After "what you can test" the visitor asks: what does it cost?
@@ -12,7 +13,8 @@ import FrameSky from './FrameSky.jsx'
 
    Motion (note 1089:1352, animation.md; transform and opacity only): no pin. Once, when 40% of the section is in view,
    the cards land left to right 60 ms apart, then the light comes up under Get Growth and runs up the card's sides.
-   Nothing loops and nothing follows the pointer. Reduced motion: the end state, crossfaded in 240 ms.
+   Nothing loops but the smoke inside the two primary buttons (PrimaryCta.jsx), and nothing follows the pointer.
+   Reduced motion: the end state, crossfaded in 240 ms.
 
    Layout: the 1440 frame is kept to the pixel from 1440 down to 1000 with CSS zoom (layout stays real, text stays
    crisp); 1000 and under, the cards stack two to a row, then one. */
@@ -96,9 +98,9 @@ function Plan({ p, i, onAsk }) {
           <ul className="pr-facts">
             {p.facts.map(([v, what]) => <li key={what}><span className="pr-v">{v}</span><span className="pr-what">{what}</span></li>)}
           </ul>
-          <button type="button" className={cx('pr-cta', p.lit && 'is-blue')} onClick={() => onAsk?.()}>
-            <span>{p.cta}</span><Chevron />
-          </button>
+          {p.lit
+            ? <PrimaryCta className="pr-cta-main" onClick={() => onAsk?.()}>{p.cta}</PrimaryCta>
+            : <button type="button" className="pr-cta" onClick={() => onAsk?.()}><span>{p.cta}</span><Chevron /></button>}
         </div>
       </div>
     </article>
@@ -180,7 +182,7 @@ function Pricing({ onAsk }) {
           ))}
         </div>
         <div className="pr-start">
-          <button type="button" className="pr-cta is-blue is-hug" onClick={() => onAsk?.()}><span>Start free</span><Chevron /></button>
+          <PrimaryCta onClick={() => onAsk?.()}>Start free</PrimaryCta>
           <ul className="pr-promises">
             {PROMISES.map((p) => <li key={p.icon}><img src={A(p.icon)} width="16" height="16" alt="" /><span>{p.text}</span></li>)}
           </ul>

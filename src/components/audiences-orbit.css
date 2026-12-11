@@ -140,7 +140,7 @@ button.ao-body { cursor: pointer; }
 /* CTA + proof arrive as the section settles: CTA first, then the three lines 60 ms-ish apart (staggered ranges) */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .au-root.is-orbit .au-cta-wrap .ar-cta { animation: ao-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
+    .au-root.is-orbit .au-cta-wrap .ar-ask { animation: ao-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; }
     .au-root.is-orbit .ao-proof-item { animation: ao-arrive linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
     .au-root.is-orbit .ao-proof-item:nth-child(2) { animation-range: entry 15% entry 100%; }
     .au-root.is-orbit .ao-proof-item:nth-child(3) { animation-range: entry 30% entry 100%; }

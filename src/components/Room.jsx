@@ -19,6 +19,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import FrameSky from './FrameSky.jsx'
 import TypeMenu from './TypeMenu.jsx'
+import PrimaryCta from './PrimaryCta.jsx'
 import { AUDIENCES, PILE, still } from './audiencesData.js'
 import { CH, CY0, BLOCK_OF, TINT, W, buildSeats, drawRoom, faceSpots, makeSprites } from './roomCrowd.js'
 import './room.css'
@@ -450,10 +451,7 @@ function Room({ onAsk }) {
             {asked ? (
               <div key="saved" className="rm-handoff">
                 <span>Your question is saved.</span>
-                <button type="button" className="rm-cta" onClick={start}>
-                  <span>Start free</span>
-                  <img alt="" src="/home/icons/chevron-right.svg" />
-                </button>
+                <PrimaryCta onClick={start}>Start free</PrimaryCta>
               </div>
             ) : !text ? (
               <div key="chips" className="rm-chips" onPointerLeave={() => setPreview(null)}>

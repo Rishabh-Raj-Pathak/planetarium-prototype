@@ -48,10 +48,10 @@
 @media (hover: hover) { .hm-links a:hover { color: #fff; } .hm-signin:hover { color: #fff; } }
 .hm-nav-right { position: relative; display: flex; align-items: center; gap: 20px; }
 .hm-signin { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; color: rgba(255,255,255,0.85); transition: color var(--hm-hover); }
-/* Book a demo 145:1712 = the product primary CTA (2468:33055) */
-.hm-demo { position: relative; isolation: isolate; cursor: pointer; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; padding: 6px 14px; border-radius: 16px; border: 1.5px solid rgba(127,224,255,0.9); background: linear-gradient(181.47deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%); box-shadow: 0 0 1px #000, 0 4px 4px rgba(0,0,0,0.4), 0 8px 16px rgba(0,0,0,0.45), inset 0 8px 14px rgba(29,159,214,0.5), inset 0 -4px 16px rgba(34,211,197,0.9), inset 0 2px 6px rgba(255,255,255,0.55); }
-.hm-demo::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: radial-gradient(80% 100% at 50% 0%, rgba(255,255,255,0.16), rgba(255,255,255,0)); opacity: 0; transition: opacity var(--hm-hover); pointer-events: none; }
-@media (hover: hover) { .hm-demo:hover::after { opacity: 1; } }
+/* Book a demo 473:438: the page's primary CTA at 32 tall (PrimaryCta.jsx). Its smoke flows over the hero; once the
+   nav docks it holds still (chrome stays quiet, and the section's own CTA is the one moving), and stirs on hover. */
+.hm-nav.is-docked .hm-demo .pc-smoke > i { animation-play-state: paused; }
+@media (hover: hover) { .hm-nav.is-docked .hm-demo:hover .pc-smoke > i { animation-play-state: running; } }
 .hm-rim-catch { position: absolute; left: calc(50% - 201px); top: -1px; width: 400px; height: 1px; filter: blur(0.5px); background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.4) 50%, rgba(255,255,255,0)); pointer-events: none; }
 
 /* ---- bezel 77:929 ---- */

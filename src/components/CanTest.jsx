@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './cantest.css'
 import FrameSky from './FrameSky.jsx'
+import PrimaryCta from './PrimaryCta.jsx'
 import { SHOWS } from './CanTestWindows.jsx'
 import { C, PIN, SPECK_LIST, align, drawDial, placeOf, tAt } from './canTestMotion.js'
 
@@ -112,10 +113,7 @@ const Panel = memo(function Panel({ i, place, onAsk, reduced }) {
         </div>
       </div>
       <div className="ct-ctabox ct-x">
-        <button type="button" className="ct-cta" onClick={() => onAsk?.()}>
-          <span>{t.cta}</span>
-          <img src="/home/icons/chevron-right.svg" width="16" height="16" alt="" draggable="false" />
-        </button>
+        <PrimaryCta className="ct-cta" onClick={() => onAsk?.()}>{t.cta}</PrimaryCta>
       </div>
     </div>
   )

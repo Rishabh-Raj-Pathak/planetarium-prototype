@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AUDIENCES, PILE, still } from './audiencesData.js'
 import './audiences-room.css'
+import PrimaryCta from './PrimaryCta.jsx'
 
 /* Scale for a w x h scene inside the audiences section: never wider than the section, and small enough that the whole
    section (padding + header + scene + CTA) fits the viewport height. Height alone never shrinks it below 0.72. */
@@ -398,19 +399,13 @@ export default function AudiencesRoom({ onAsk }) {
   )
 }
 
-/* The way in, Figma 210:51 + 210:56 (secondary CTA + two links). Shared by all three audiences layouts:
-   room (inside its stage), picker (under the window) and orbit (under the system, added Nov 24 for the 900 fit). */
+/* The way in, Figma 473:1281 + 210:56 (the primary CTA + two links). Shared by all three audiences layouts:
+   room (inside its stage), picker (under the window) and orbit (under the system, added Nov 24 for the 900 fit).
+   Dec 11: Ask them is the page's primary CTA (PrimaryCta.jsx, the FAQ's Book a demo with smoke inside). */
 export function AskCta({ className, onAsk, links = true, label = 'Ask them', children }) {
   return (
     <div className={className}>
-      <button type="button" className="ar-cta" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
-        <span className="ar-cta-flow" aria-hidden><span /></span>
-        <span>{label}</span>
-        <span className="ar-cta-arrow" aria-hidden>
-          {/* the bare chevron, no circle (Rishabh, Dec 11: the pricing CTAs' spec, padding 10/14/10/20, gap 2) */}
-          <svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3L11 8L6 13" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
-        </span>
-      </button>
+      <PrimaryCta className="ar-ask" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>{label}</PrimaryCta>
       {children}
       {links && <div className="ar-links">
         <button type="button" className="ar-link" onClick={(e) => { e.stopPropagation(); onAsk?.() }}>
