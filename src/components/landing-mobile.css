@@ -65,21 +65,48 @@
 @media (max-width: 520px) {
   .is-phone .hm-offer > .hm-offer-text { display: none; }
 }
+/* the prompt box on a phone (Dec 14, Rishabh: "notice how big the prompt box looks"). The same box, sized for a 375
+   screen: the bezel is 6 instead of 12 and sits on the page's 16 margin, the padding is 16 (12 on the control
+   side), 16 between the question and its controls, and the audience bar is 40 tall. The question stays 16px: smaller
+   text makes iOS zoom in when the box is tapped. The closing room's box shares these rules. */
+.is-phone .hm-m-boxwrap { margin-top: 32px; padding: 0 6px; box-sizing: border-box; }
+.is-phone .hm-bezel.hm-bezel-flow { inset: -6px 0; border-radius: 26px; } /* the wrapper's 6 side padding is the bezel's sides */
+.is-phone .hm-input { gap: 16px; padding: 16px 12px 12px 16px; }
+.is-phone .hm-audience { height: 40px; padding: 0 12px 0 16px; }
 /* the audience bar: its two halves never touch */
 .is-phone .hm-audience { gap: 12px; }
 .is-phone .hm-pick { width: auto; flex: none; }
 .is-phone .hm-aud-left { min-width: 0; }
+/* under 390 the faces come down to 20px (the pile and its turn stay the same), so "12 audience groups" keeps its 12
+   from Pick audience; at 375 it ran 3px from it */
+@media (max-width: 389px) { .is-phone .hm-faces { zoom: 0.8334; } }
 @media (max-width: 360px) { .is-phone .hm-pick > span { display: none; } }
 
 /* ---------- one rhythm down the page on phones ----------
-   Every section's heading is 32/40 and its subhead 16/24 (the "why" and "can test" sections already are); sections
-   open 80 under the one before. The closing room keeps its bigger heading: it's the page's last moment. */
+   Dec 14 (Rishabh: "the gap is not consistent"): every section opens 64 above its heading and closes 64 under its
+   last line, so sections sit 128 apart. Heading 32/40, 12 to its subhead (16/24), 32 from that header to what it
+   introduces, 40 between the bigger groups inside a section. The hero and the closing room are the page's two big
+   moments: 40/44 headings over the same 16/24 subhead. */
 @media (max-width: 640px) {
-  .hm-root .gb-root.is-stack .gb-heading, .hm-root .pf-root.is-stack .pf-heading, .hm-root .pr-root.is-stack .pr-heading, .hm-root .fq-root.is-stack .fq-heading {
+  .hm-root :is(.au-heading, .gb-root.is-stack .gb-heading, .pf-root.is-stack .pf-heading, .pr-root.is-stack .pr-heading, .fq-root.is-stack .fq-heading) {
     font-size: 32px; line-height: 40px; letter-spacing: -1.28px; }
-  .hm-root .ct-root.is-stack { padding: 80px 16px; }
-  .hm-root .fq-root.is-stack .fq-stage { gap: 48px; padding: 80px 16px; }
-  .hm-root .rm-root.is-stack .rm-stage { padding: 80px 16px 32px; }
+  .hm-root :is(.au-header, .gb-root.is-stack .gb-header, .pf-root.is-stack .pf-header, .pr-root.is-stack .pr-header, .fq-root.is-stack .fq-header, .rm-root.is-stack .rm-header) { gap: 12px; }
+  .hm-root .au-root { padding: 64px 16px; }
+  .hm-root .au-root.is-orbit { min-height: 0; } /* a full screen tall on desktop; on a phone that centred it with 150 of empty sky above */
+  .hm-root .gb-root.is-stack { padding-top: 64px; }
+  .hm-root .pf-root.is-stack { padding: 64px 16px; }
+  .hm-root .pf-root.is-stack .pf-fit { gap: 40px; }
+  .hm-root .pf-root.is-stack .pf-header { margin-bottom: -8px; } /* 32 to the forecast */
+  .hm-root .ct-root.is-stack { padding: 64px 16px; }
+  .hm-root .pr-root.is-stack .pr-stage { padding: 64px 16px; }
+  .hm-root .pr-root.is-stack .pr-plans { margin-top: 16px; } /* + the row's own 16 (room for Growth's glow) = 32 */
+  .hm-root .fq-root.is-stack .fq-stage { gap: 40px; padding: 64px 16px; }
+  /* "Question not on the list?" comes after the list on a phone, where you'd look for it */
+  .hm-root .fq-root.is-stack .fq-intro { display: contents; }
+  .hm-root .fq-root.is-stack .fq-foot { order: 1; }
+  .hm-root .rm-root.is-stack .rm-stage { padding: 64px 16px 32px; }
+  .hm-root .rm-root.is-stack .rm-heading { font-size: 40px; line-height: 44px; letter-spacing: -1.6px; }
+  .hm-root .rm-root.is-stack .rm-subhead { font-size: 16px; line-height: 24px; }
 }
 
 /* ---------- the hero's light on phones ----------

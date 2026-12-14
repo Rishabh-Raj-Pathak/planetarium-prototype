@@ -54,6 +54,48 @@ const ANSWERS = [
 ]
 const QUESTION = 'How likely are you to buy the Wash Away 4-Pack at $40?'
 
+// phones: the falling light as fine threads, like the desktop's answer streams (778:195) and not a single needle. A flat
+// ribbon of eight threads twists on its way down: pinched under the question, between the two rows of answers and where
+// it lands, widest beside each pair. Each thread runs white out of the question, takes the colour of the answer it
+// passes (it changes sides at the middle twist, so it changes colour there too) and lands white-hot. Sparkles ride it.
+const BRAID_RGB = { l1: '0,212,146', r1: '255,153,84', l2: '255,199,102', r2: '158,113,255' } // row 1: defbuy | defnot; row 2 swaps sides
+function Braid({ h, mid }) {
+  const W = 40, cx = W / 2, E = 7 // widest 7 + 0.8 each side of the middle: 4px clear of the cards (they start 12 out)
+  const th = (y) => (y < mid ? -Math.PI / 2 + (Math.PI * y) / mid : Math.PI / 2 + (Math.PI * (y - mid)) / Math.max(1, h - mid))
+  const xAt = (k, i, y) => { const c = Math.cos(th(y)); return cx + E * k * c + 0.8 * Math.sin(y / 21 + i * 1.7) * Math.abs(c) }
+  const threads = Array.from({ length: 8 }, (_, i) => {
+    const k = (i - 3.5) / 3.5
+    let d = ''
+    for (let y = 0; y <= h; y += 4) d += `${y ? 'L' : 'M'}${xAt(k, i, y).toFixed(2)} ${y}`
+    d += `L${xAt(k, i, h).toFixed(2)} ${h}`
+    return { d, k, i, a: (0.5 + 0.45 * (1 - Math.abs(k))).toFixed(2), w: Math.abs(k) > 0.8 ? 0.75 : 1 }
+  })
+  const f = (y) => (y / h).toFixed(4)
+  const stops = (a, b) => [[0, '232,250,255', 0.9], [f(Math.min(mid * 0.32, 40)), a, 0.9], [f(mid - 10), a, 0.8], [f(mid + 10), b, 0.8], [f(h - Math.min((h - mid) * 0.3, 40)), b, 0.9], [1, '232,250,255', 1]]
+  const grads = { n: stops(BRAID_RGB.l1, BRAID_RGB.l2), p: stops(BRAID_RGB.r1, BRAID_RGB.r2) }
+  // sparkles: fixed spots along the threads (thread, share of the way down, delay)
+  const SP = [[1, 0.14, 0], [5, 0.22, 900], [3, 0.31, 1700], [6, 0.38, 400], [2, 0.6, 1200], [4, 0.66, 200], [0, 0.72, 2100], [7, 0.81, 700], [3, 0.88, 1500]]
+  return (
+    <svg className="gb-m-braid" width={W} height={h} viewBox={`0 0 ${W} ${h}`} aria-hidden>
+      <defs>
+        {Object.entries(grads).map(([id, s]) => (
+          <linearGradient key={id} id={`gb-br-${id}`} x1="0" y1="0" x2="0" y2={h} gradientUnits="userSpaceOnUse">
+            {s.map(([o, c, a], j) => <stop key={j} offset={o} stopColor={`rgb(${c})`} stopOpacity={a} />)}
+          </linearGradient>
+        ))}
+        <radialGradient id="gb-br-halo"><stop offset="0" stopColor="#fff" stopOpacity="0.9" /><stop offset="0.35" stopColor="rgb(127,224,255)" stopOpacity="0.4" /><stop offset="1" stopColor="rgb(127,224,255)" stopOpacity="0" /></radialGradient>
+      </defs>
+      {/* each thread twice: a wide faint stroke for its bloom (no blur filter), then the line itself */}
+      {threads.map((t) => <path key={`b${t.i}`} d={t.d} fill="none" stroke={`url(#gb-br-${t.k < 0 ? 'n' : 'p'})`} strokeWidth="3" strokeOpacity={(t.a * 0.2).toFixed(2)} strokeLinecap="round" />)}
+      {threads.map((t) => <path key={t.i} d={t.d} fill="none" stroke={`url(#gb-br-${t.k < 0 ? 'n' : 'p'})`} strokeWidth={t.w} strokeOpacity={t.a} strokeLinecap="round" />)}
+      {SP.map(([i, s, dl], j) => {
+        const y = s * h, x = xAt((i - 3.5) / 3.5, i, y)
+        return <g key={j} className="gb-m-spark" style={{ '--d': `${dl}ms` }}><circle cx={x} cy={y} r="4" fill="url(#gb-br-halo)" /><circle cx={x} cy={y} r="0.8" fill="#fff" /></g>
+      })}
+    </svg>
+  )
+}
+
 // the beat, in ms after the light reaches the question (getback.css carries the same numbers as delays)
 const T = { stream: 240, step: 90, tag: 640, gather: 1300, fall: 1460, impact: 2060, donut: 2260 }
 const EASE = { out: bezier(0.22, 1, 0.36, 1), arrive: bezier(0.25, 0.55, 0.3, 1) }
@@ -268,6 +310,7 @@ export default function GetBack() {
   const countRefs = useRef([]), railRef = useRef(null), listRef = useRef(null)
   const [fit, setFit] = useState({ s: 1, stack: false, mob: false })
   const [at, setAt] = useState(null) // phones: when the falling light reaches each answer (ms after the question lights)
+  const [braid, setBraid] = useState(null) // phones: the rail's height and where its middle twist sits (between the rows)
   const [seen, setSeen] = useState(false) // the window has been looked at (it rises in once)
   const [arrived, setArrived] = useState(true) // the orbit's light has reached the question (no thread = always)
   const on = seen && arrived
@@ -294,7 +337,7 @@ export default function GetBack() {
   // phones: where each answer sits on the rail decides when the falling light reaches it
   useLayoutEffect(() => {
     const rail = railRef.current, list = listRef.current
-    if (!fit.stack || !rail || !list) { setAt(null); return }
+    if (!fit.stack || !rail || !list) { setAt(null); setBraid(null); return }
     const measure = () => {
       const r0 = rail.getBoundingClientRect(), H = r0.height || 1
       const next = [...list.querySelectorAll('.gb-tag')].map((t) => {
@@ -304,6 +347,9 @@ export default function GetBack() {
         return late + Math.round(M.fall + M.dur * invert(FALL, Math.min(1, Math.max(0, (r.top + r.height / 2 - r0.top) / H))))
       })
       setAt((a) => (a && a.length === next.length && a.every((v, i) => v === next[i]) ? a : next))
+      const rs = [...list.querySelectorAll('.gb-tag')].map((t) => t.getBoundingClientRect())
+      const h = Math.round(H), mid = Math.round((Math.min(...rs.map((r) => r.bottom)) + Math.max(...rs.map((r) => r.top))) / 2 - r0.top)
+      setBraid((b) => (b && b.h === h && b.mid === mid ? b : { h, mid }))
     }
     measure()
     const ro = new ResizeObserver(measure)
@@ -418,7 +464,7 @@ export default function GetBack() {
               </li>
             ))}
             {/* phones: the rail the light falls down, from under the question's mark to the window's edge, with the same
-                Figma light as the desktop pour (the light under the question, the needle and its front, the pulses,
+                Figma light as the desktop pour (the light under the question, the braid of threads and its front, the pulses,
                 the landing bell, the motes, the dome and dust behind the window, the impact, its splash, the spill and
                 the light running along the edge) */}
             {fit.stack && (
@@ -428,7 +474,7 @@ export default function GetBack() {
                 <img className="gb-m gb-m-landing" src={A('landing.webp')} alt="" draggable="false" />
                 <img className="gb-m gb-m-motes" src={A('motes.webp')} alt="" draggable="false" />
                 <img className="gb-m gb-m-lip" src={A('lip.webp')} alt="" draggable="false" />
-                <span className="gb-m-pour"><img src={A('stream.webp')} alt="" draggable="false" /></span>
+                <span className="gb-m-pour"><span className="gb-m-haze" />{braid && <Braid h={braid.h} mid={braid.mid} />}</span>
                 <span className="gb-m-flow">
                   {[0, 1, 2].map((k) => <span className="gb-m-track" key={k} style={{ '--k': k }}><img src={A('pulse.webp')} alt="" draggable="false" /></span>)}
                 </span>

@@ -310,7 +310,7 @@ export default function Proof() {
           </header>
           <div ref={fRef} className="pf-slot" style={{ '--k': fit.kf, height: Math.round(480 * fit.kf) }}><Forecast shareRef={fShare} /></div>
           <div className="pf-checks">{CHECKS.map((c, i) => <Check key={c.value} {...c} i={i} stack />)}</div>
-          <div className="pf-slot is-hub" style={{ '--k': fit.k, height: Math.round(160 * fit.k) }}><Hub /></div>
+          {/* no hub on phones (Dec 14): the mark between the checks and the result meant nothing stacked */}
           <div ref={rRef} className="pf-slot" style={{ '--k': fit.kr, height: Math.round(560 * fit.kr) }}><Result shareRef={rShare} /></div>
         </div>
       </section>

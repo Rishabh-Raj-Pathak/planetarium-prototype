@@ -422,14 +422,21 @@
 .gb-root.is-on .gb-m-motes { opacity: 1; transform: scale(0.64); transition: opacity 900ms var(--gb-in) 1600ms, transform 1600ms var(--gb-reveal) 1600ms; }
 .gb-root.is-on .gb-m-lip { opacity: 1; transform: none; transition: opacity 160ms var(--gb-in) 160ms, transform 260ms var(--gb-in) 160ms; }
 
-/* the needle, uncovered behind its falling front: the window slides down and the picture the other way, so the light
-   stays put while it's uncovered; its soft lower 24px lands past the window's edge, under the landing */
-.gb-m-pour { position: absolute; z-index: 1; left: calc(50% - 35px); top: 0; bottom: -24px; width: 70px; overflow: hidden; opacity: 0; mix-blend-mode: plus-lighter;
+/* the braid (GetBack.jsx Braid) and its haze, uncovered behind the falling front: the window slides down and the
+   picture the other way, so the light stays put while it's uncovered; its soft lower 24px lands past the window's
+   edge, under the landing */
+.gb-m-pour { position: absolute; z-index: 1; left: calc(50% - 20px); top: 0; bottom: -24px; width: 40px; overflow: hidden; opacity: 0; mix-blend-mode: plus-lighter;
   transform: translateY(-100%); -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
   transition: opacity var(--gb-out), transform var(--gb-out); }
-.gb-m-pour img { position: absolute; left: 0; top: 0; display: block; width: 70px; height: calc(100% - 24px); max-width: none; opacity: 0.7; transform: translateY(100%); transition: transform var(--gb-out), opacity var(--gb-out); }
+.gb-m-pour > * { position: absolute; left: 0; top: 0; display: block; width: 40px; height: calc(100% - 24px); max-width: none; opacity: 0.7; transform: translateY(100%); transition: transform var(--gb-out), opacity var(--gb-out); }
+/* a faint haze under the threads, brightest on the middle line, gone at the sides */
+.gb-m-haze { background: linear-gradient(90deg, rgba(127,224,255,0), rgba(127,224,255,0.06) 30%, rgba(200,240,255,0.12) 50%, rgba(127,224,255,0.06) 70%, rgba(127,224,255,0)); }
+.gb-m-braid { overflow: visible; }
+.gb-m-spark { opacity: 0.25; }
+.gb-root.is-on .gb-m-spark { animation: gb-mspark 2600ms ease-in-out calc(1500ms + var(--d)) infinite both; }
+@keyframes gb-mspark { 0%, 100% { opacity: 0.2; } 45% { opacity: 1; } }
 .gb-root.is-on .gb-m-pour { opacity: 1; transform: none; transition: opacity 120ms linear 320ms, transform 1200ms var(--gb-mfall) 320ms; }
-.gb-root.is-on .gb-m-pour img { opacity: 1; transform: none; transition: transform 1200ms var(--gb-mfall) 320ms, opacity 600ms var(--gb-in) 1520ms; }
+.gb-root.is-on .gb-m-pour > * { opacity: 1; transform: none; transition: transform 1200ms var(--gb-mfall) 320ms, opacity 600ms var(--gb-in) 1520ms; }
 /* its front: one of the needle's pulses riding the leading edge, drawn out as it speeds up, gone into the landing */
 .gb-m-front { position: absolute; z-index: 1; left: calc(50% - 12px); top: 0; bottom: 0; width: 24px; opacity: 0; transform: translateY(-100%); transition: opacity var(--gb-out), transform var(--gb-out); }
 .gb-m-front img { position: absolute; left: 0; bottom: -18px; display: block; width: 24px; height: 48px; max-width: none; mix-blend-mode: plus-lighter; transform: scaleY(0.6); transform-origin: 12px 30px; transition: transform var(--gb-out); }
@@ -458,7 +465,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gb-m-front, .gb-m-splash { display: none; }
-  /* the needle at rest: two pulses where the desktop's needle keeps them */
+  /* the braid at rest (its sparkles stay dim): two pulses where the desktop's needle keeps them */
   .gb-m-track:nth-child(1) { opacity: 0.56; transform: translateY(-60%); }
   .gb-m-track:nth-child(2) { opacity: 1; transform: translateY(-20%); }
 }
