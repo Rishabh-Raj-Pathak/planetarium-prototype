@@ -154,4 +154,14 @@
 .is-stack .pr-start { margin-top: 48px; flex-direction: column; align-items: flex-start; gap: 24px; }
 .is-stack .pr-promises { flex-direction: column; align-items: flex-start; gap: 12px; }
 .is-stack .pr-promises li { white-space: normal; }
-@media (max-width: 680px) { .is-stack .pr-plans { grid-template-columns: 296px; justify-content: center; } .is-stack .pr-header, .is-stack .pr-start { max-width: 296px; margin-left: auto; margin-right: auto; } }
+/* phones: the plans become a row you swipe through, snapping card by card, the next one peeking in at the edge. The row
+   runs to the screen's edges (the cut lands there) and leaves room above and below for the cards' shadows and the
+   lit card's edge light, which reach 16 above and 32 below a card */
+@media (max-width: 680px) {
+  .pr-root.is-stack .pr-stage { padding: 80px 16px; }
+  .is-stack .pr-plans { display: flex; gap: 12px; margin: 24px -16px 0; padding: 16px 16px 40px; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+  .is-stack .pr-plans::-webkit-scrollbar { display: none; }
+  .is-stack .pr-slot { flex: none; scroll-snap-align: start; }
+  .is-stack .pr-start { margin-top: 8px; }
+}

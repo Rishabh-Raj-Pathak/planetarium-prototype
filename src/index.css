@@ -2,6 +2,10 @@
 
 :root { color-scheme: dark; }
 html, body, #root { height: 100%; }
+/* phones: no grey flash over a tapped control (every control has its own :active), no font inflation in landscape,
+   and taps fire at once (no double-tap-zoom wait) */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, [role="button"], [role="tab"] { touch-action: manipulation; }
 body {
   margin: 0;
   background: #0e0e0e;

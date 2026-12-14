@@ -20,6 +20,8 @@ import { startAura } from './homeAura.js'
 import { startStarSky } from './homeStars.js'
 import { startSmoothScroll } from './smoothScroll.js'
 import './home.css'
+// phones and tablets: every section's small-screen layout, kept in one place and loaded last
+import './landing-mobile.css'
 
 /* Landing page: Figma "hero exploration 6" (Planetarium - Website INTERNAL, 4niVRUV3fHhFLSLKdkE3Nt, node 77:643).
 
@@ -220,6 +222,39 @@ const artStyle = (L, { sy, top }) => ({
 
 let pileId = 4
 
+const NAV_LINKS = ['Product', 'Accuracy', 'Pricing', 'Compare', 'Partnerships', 'Resources']
+
+/* Phones: the nav's links and Sign in, in a tray that grows out of the nav pill (Family's trays: it opens from the
+   control that asked for it, on top of the page, and goes back the same way). Book a demo stays in the bar.
+   In: the tray scales up from under the menu button and its rows rise 18 ms apart (--ease-out, 320 ms). Out: one
+   quicker accelerating move (180 ms). Closes on a row, the scrim, Escape, or once the page scrolls. */
+function NavTray({ open, onClose, onSignIn, root }) {
+  const trayRef = useRef(null)
+  useEffect(() => {
+    if (!open) return
+    const el = root.current
+    const y0 = el ? el.scrollTop : 0
+    const onScroll = () => { if (Math.abs(el.scrollTop - y0) > 24) onClose() }
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    el?.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('keydown', onKey)
+    return () => { el?.removeEventListener('scroll', onScroll); window.removeEventListener('keydown', onKey) }
+  }, [open, onClose, root])
+  return (
+    <>
+      <div className={`hm-scrim ${open ? 'is-open' : ''}`} onClick={onClose} aria-hidden />
+      <div ref={trayRef} id="hm-tray" className={`hm-tray ${open ? 'is-open' : ''}`} inert={!open} aria-label="Menu">
+        <ul className="hm-tray-links">
+          {NAV_LINKS.map((l, i) => (
+            <li key={l} style={{ '--i': i }}><a href="#" onClick={(e) => { e.preventDefault(); onClose() }}>{l}</a></li>
+          ))}
+        </ul>
+        <button type="button" className="hm-tray-signin" style={{ '--i': NAV_LINKS.length }} onClick={() => { onClose(); onSignIn?.() }}>Sign in</button>
+      </div>
+    </>
+  )
+}
+
 export default function Home({ onSignIn }) {
   const wrapRef = useRef(null)
   const pageRef = useRef(null)
@@ -344,6 +379,10 @@ export default function Home({ onSignIn }) {
   const seamRef = useRef(null)
   const navRef = useRef(null)
   const sceneRef = useRef(null)
+  // phones: the nav's links and Sign in live in a tray that grows out of the nav pill (NavTray)
+  const [trayOpen, setTrayOpen] = useState(false)
+  const closeTray = useCallback(() => setTrayOpen(false), [])
+  const menuAt = useRef(0) // where the page was when the test menu opened
   // Scrolling into the next section: the hero scene sinks at half speed and the audiences section slides over it
   // (CSS scroll timeline in home.css, on the compositor). Here only the cheap discrete bits: the seam's opacity,
   // the nav stepping back once the page leaves the top, and the test menu closing so it never floats loose.
@@ -358,7 +397,9 @@ export default function Home({ onSignIn }) {
       if (op !== seam && seamRef.current) { seam = op; seamRef.current.style.opacity = op }
       const d = st > 24
       if (d !== docked) { docked = d; navRef.current?.classList.toggle('is-docked', d) }
-      if (st > 48) setMenuOpen(false)
+      // the test menu never floats loose: it closes once the page has moved 48px from where it opened (phones open it
+      // part-way down the page, so "past the top 48px" would shut it on the first nudge)
+      if (Math.abs(st - menuAt.current) > 48) setMenuOpen(false)
     }
     root.addEventListener('scroll', on, { passive: true })
     on()
@@ -622,7 +663,7 @@ export default function Home({ onSignIn }) {
           <span>Planetarium</span>
         </div>
         <div className="hm-links">
-          {['Product', 'Accuracy', 'Pricing', 'Compare', 'Partnerships', 'Resources'].map((l) => (
+          {NAV_LINKS.map((l) => (
             <a key={l} href="#" onClick={(e) => e.preventDefault()}>{l}</a>
           ))}
         </div>
@@ -630,6 +671,11 @@ export default function Home({ onSignIn }) {
       <div className="hm-nav-right">
         <button type="button" className="hm-signin" onClick={onSignIn}>Sign in</button>
         <PrimaryCta size="sm" className="hm-demo" onClick={onSignIn}>Book a demo</PrimaryCta>
+        {phone && (
+          <button type="button" className={`hm-burger ${trayOpen ? 'is-open' : ''}`} aria-label={trayOpen ? 'Close menu' : 'Menu'} aria-expanded={trayOpen} aria-controls="hm-tray" onClick={() => setTrayOpen((o) => !o)}>
+            <i /><i />
+          </button>
+        )}
       </div>
       <div className="hm-rim-catch" />
     </nav>
@@ -696,7 +742,7 @@ export default function Home({ onSignIn }) {
               }}
             />
             <div ref={typeRef} className="relative">
-              <button type="button" className={`hm-type pl-btn ${menuOpen ? 'is-open' : ''}`} onClick={() => setMenuOpen((o) => !o)}>
+              <button type="button" className={`hm-type pl-btn ${menuOpen ? 'is-open' : ''}`} onClick={() => { const r = wrapRef.current; menuAt.current = r ? (r.__smooth ? r.__smooth.y() : r.scrollTop) : 0; setMenuOpen((o) => !o) }}>
                 <span className="hm-muted">Test</span>
                 <span key={type} className="hm-swap">{type}</span>
                 <img alt="" src="/home/icons/chevron.svg" />
@@ -793,6 +839,7 @@ export default function Home({ onSignIn }) {
       {L && (
         <div className="hm-dock">
           <div className={`hm-dock-in ${phone ? 'is-flow' : ''}`} style={phone ? undefined : { transform: `translate(${L.x0}px, 0) scale(${L.s})` }}>
+            {phone && <NavTray open={trayOpen} onClose={closeTray} onSignIn={onSignIn} root={wrapRef} />}
             {nav}
           </div>
         </div>

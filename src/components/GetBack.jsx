@@ -57,6 +57,16 @@ const QUESTION = 'How likely are you to buy the Wash Away 4-Pack at $40?'
 // the beat, in ms after the light reaches the question (getback.css carries the same numbers as delays)
 const T = { stream: 240, step: 90, tag: 640, gather: 1300, fall: 1460, impact: 2060, donut: 2260 }
 const EASE = { out: bezier(0.22, 1, 0.36, 1), arrive: bezier(0.25, 0.55, 0.3, 1) }
+// Phones (stacked): the answers sit in a column under the question, so the light can't stream out sideways. It drops
+// down a rail from under the question's mark instead, lighting each answer as its falling front passes it, and lands on
+// the window's edge. The beat in ms after the question lights (getback.css .is-stack carries the same numbers): light
+// gathers 160, falls 320 for 1200 (FALL, a softer gravity than the desktop's 152px drop), lands 1520, donut 1720.
+// Each answer's moment (--at) is measured from where it sits on the rail.
+const M = { fall: 320, dur: 1200, donut: 1720 }
+const FALL = bezier(0.4, 0, 0.75, 0.3)
+const invert = (f, y) => { let lo = 0, hi = 1; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (f(m) < y) lo = m; else hi = m } return (lo + hi) / 2 }
+// the window on phones: cropped to the study panel (the sidebar is left out) so it stays big enough to read
+const CROP = { x: 234, w: 1042, under: 640 }
 export const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // Text the light lights up: a dim copy and, over it, a lit copy whose words fade in one after the other (opacity
@@ -254,8 +264,9 @@ function runCount(el, to, { delay = 0, dur = 700, ease = EASE.out, suffix = '%' 
 
 export default function GetBack() {
   const rootRef = useRef(null), fitRef = useRef(null), winRef = useRef(null), donutRef = useRef(null)
-  const countRefs = useRef([])
-  const [fit, setFit] = useState({ s: 1, stack: false })
+  const countRefs = useRef([]), railRef = useRef(null), listRef = useRef(null)
+  const [fit, setFit] = useState({ s: 1, stack: false, crop: false })
+  const [at, setAt] = useState(null) // phones: when the falling light reaches each answer (ms after the question lights)
   const [seen, setSeen] = useState(false) // the window has been looked at (it rises in once)
   const [arrived, setArrived] = useState(true) // the orbit's light has reached the question (no thread = always)
   const on = seen && arrived
@@ -267,9 +278,10 @@ export default function GetBack() {
     if (!el) return
     const mq = window.matchMedia('(max-width: 1000px)')
     const measure = () => {
-      const stack = mq.matches
-      const s = stack ? Math.min(1, el.clientWidth / 1280) : Math.min(1, el.clientWidth / W)
-      setFit((f) => (Math.abs(f.s - s) < 0.0005 && f.stack === stack ? f : { s, stack }))
+      const stack = mq.matches, cw = el.clientWidth
+      const crop = stack && cw < CROP.under
+      const s = stack ? Math.min(1, cw / (crop ? CROP.w : 1280)) : Math.min(1, cw / W)
+      setFit((f) => (Math.abs(f.s - s) < 0.0005 && f.stack === stack && f.crop === crop ? f : { s, stack, crop }))
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -277,6 +289,24 @@ export default function GetBack() {
     measure()
     return () => { ro.disconnect(); mq.removeEventListener?.('change', measure) }
   }, [])
+
+  // phones: where each answer sits on the rail decides when the falling light reaches it
+  useLayoutEffect(() => {
+    const rail = railRef.current, list = listRef.current
+    if (!fit.stack || !rail || !list) { setAt(null); return }
+    const measure = () => {
+      const r0 = rail.getBoundingClientRect(), H = r0.height || 1
+      const next = [...list.querySelectorAll('.gb-tag')].map((t) => {
+        const r = t.getBoundingClientRect()
+        return Math.round(M.fall + M.dur * invert(FALL, Math.min(1, Math.max(0, (r.top + r.height / 2 - r0.top) / H))))
+      })
+      setAt((a) => (a && a.length === next.length && a.every((v, i) => v === next[i]) ? a : next))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(list)
+    return () => ro.disconnect()
+  }, [fit.stack])
 
   // the orbit's light: orbitThread.js marks the section .is-awaiting until the light reaches the question, and says so
   // with a 'gbthread' event each time that changes (both ways)
@@ -294,8 +324,10 @@ export default function GetBack() {
     const el = rootRef.current, win = winRef.current
     if (!el || !win) return
     if (still() || !('IntersectionObserver' in window)) { setSeen(true); return }
-    const once = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setSeen(true); once.disconnect() } }, { rootMargin: '0px 0px -20% 0px' })
-    once.observe(win)
+    // phones: the light starts once the answers are on screen (the window is still below them)
+    const watch = fit.stack && listRef.current ? listRef.current : win
+    const once = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setSeen(true); once.disconnect() } }, { rootMargin: fit.stack ? '0px 0px -35% 0px' : '0px 0px -20% 0px' })
+    once.observe(watch)
     const vis = new IntersectionObserver((es) => { const v = es[es.length - 1].isIntersecting; if (v) delete el.dataset.off; else el.dataset.off = '' })
     vis.observe(el)
     return () => { once.disconnect(); vis.disconnect() }
@@ -305,10 +337,10 @@ export default function GetBack() {
   useEffect(() => {
     if (!on) return
     if (still()) return
-    const stops = ANSWERS.map((a, i) => runCount(countRefs.current[i], a.v, { delay: T.stream + i * T.step + T.tag, dur: 700, ease: EASE.arrive }))
-    stops.push(runCount(donutRef.current, 33, { delay: T.donut, dur: 900 }))
+    const stops = ANSWERS.map((a, i) => runCount(countRefs.current[i], a.v, { delay: at ? at[i] : T.stream + i * T.step + T.tag, dur: 700, ease: EASE.arrive }))
+    stops.push(runCount(donutRef.current, 33, { delay: at ? M.donut : T.donut, dur: 900 }))
     return () => stops.forEach((f) => f())
-  }, [on])
+  }, [on, at])
 
   // decode the light at idle, so the beat never waits on an image
   useEffect(() => {
@@ -326,7 +358,7 @@ export default function GetBack() {
     // is-awaiting is orbitThread.js's, mirrored here: a re-render writing className would otherwise wipe it, and the
     // heading and subhead would stay lit when the reader scrolls back above the light
     <section ref={rootRef} className={cx('gb-root', fit.stack && 'is-stack', seen && 'is-seen', on && 'is-on', !arrived && 'is-awaiting')} aria-labelledby="gb-heading">
-      <div ref={fitRef} className="gb-fit" style={fit.stack ? undefined : { height: Math.round(BOX * fit.s) }}>
+      <div ref={fitRef} className={cx('gb-fit', fit.crop && 'is-crop')} style={fit.stack ? { '--s': fit.s } : { height: Math.round(BOX * fit.s) }}>
         <div className="gb-stage" style={fit.stack ? undefined : { '--s': fit.s, top: ROOM * fit.s }}>
           {/* header 778:280 */}
           <header className="gb-header">
@@ -371,9 +403,9 @@ export default function GetBack() {
           <div className="gb-qlight" aria-hidden>{light('glint')}</div>
 
           {/* the answers 778:224 */}
-          <ul className="gb-answers">
+          <ul className="gb-answers" ref={listRef}>
             {ANSWERS.map((a, i) => (
-              <li key={a.k} className={cx('gb-tag', `is-${a.side}`)} style={{ top: a.y, '--i': i, '--c': a.rgb }}>
+              <li key={a.k} className={cx('gb-tag', `is-${a.side}`)} style={{ top: a.y, '--i': i, '--c': a.rgb, '--at': at ? `${at[i]}ms` : undefined }}>
                 <span className="gb-faces" aria-hidden>
                   {a.faces.map((f, j) => <span className="gb-face" key={f} style={{ '--j': j }}><img src={A(`face-${f}.png`)} width="16" height="16" alt="" draggable="false" /></span>)}
                 </span>
@@ -382,6 +414,28 @@ export default function GetBack() {
                 <span className="gb-tag-q">{a.quote}</span>
               </li>
             ))}
+            {/* phones: the rail the light falls down, from under the question's mark to the window's edge, with the same
+                Figma light as the desktop pour (the light under the question, the needle and its front, the pulses,
+                the landing bell, the motes, the dome and dust behind the window, the impact, its splash, the spill and
+                the light running along the edge) */}
+            {fit.stack && (
+              <li className="gb-rail" ref={railRef} aria-hidden>
+                <img className="gb-m gb-m-dome" src={A('dome.webp')} alt="" draggable="false" />
+                <img className="gb-m gb-m-dust" src={A('dust.webp')} alt="" draggable="false" />
+                <img className="gb-m gb-m-landing" src={A('landing.webp')} alt="" draggable="false" />
+                <img className="gb-m gb-m-motes" src={A('motes.webp')} alt="" draggable="false" />
+                <img className="gb-m gb-m-lip" src={A('lip.webp')} alt="" draggable="false" />
+                <span className="gb-m-pour"><img src={A('stream.webp')} alt="" draggable="false" /></span>
+                <span className="gb-m-flow">
+                  {[0, 1, 2].map((k) => <span className="gb-m-track" key={k} style={{ '--k': k }}><img src={A('pulse.webp')} alt="" draggable="false" /></span>)}
+                </span>
+                <span className="gb-m-front"><img src={A('pulse.webp')} alt="" draggable="false" /></span>
+                <span className="gb-m-run"><img src={A('edge.webp')} alt="" draggable="false" /></span>
+                <img className="gb-m gb-m-spill" src={A('spill.webp')} alt="" draggable="false" />
+                <img className="gb-m gb-m-impact" src={A('impact.webp')} alt="" draggable="false" />
+                <img className="gb-m gb-m-impact gb-m-splash" src={A('impact.webp')} alt="" draggable="false" />
+              </li>
+            )}
           </ul>
 
           {/* the product window, its top part (810:543): the window rises in once it's looked at, and fades into the

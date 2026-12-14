@@ -135,10 +135,31 @@ export default function CanTest({ onAsk }) {
   const [skyS, setSkyS] = useState(1) // the stacked sky: the frame's stars scaled to cover the section
   const activeRef = useRef(0)
 
+  const [dir, setDir] = useState(1) // stacked: the side the next glimpse comes in from (the way the tabs were walked)
   const pick = (k) => {
     if (k === activeRef.current) return
+    setDir(k > activeRef.current ? 1 : -1)
     activeRef.current = k
     setActive(k)
+  }
+  // stacked: the tab row scrolls the picked tab into view (it runs past the screen's edge on phones)
+  const tabRowRef = useRef(null)
+  useEffect(() => {
+    const row = tabRowRef.current, t = tabRefs.current[active]
+    if (!stack || !row || !t) return
+    const left = t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2
+    row.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' })
+  }, [active, stack, reduced])
+  // stacked: a sideways swipe on the glimpse walks to the next or previous tab (vertical drags stay the page's)
+  const swipe = useRef(null)
+  const onTouchStart = (e) => { const p = e.touches[0]; swipe.current = { x: p.clientX, y: p.clientY } }
+  const onTouchEnd = (e) => {
+    const a = swipe.current, p = e.changedTouches[0]
+    swipe.current = null
+    if (!a || !p) return
+    const dx = p.clientX - a.x, dy = p.clientY - a.y
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    pick(Math.max(0, Math.min(TABS.length - 1, activeRef.current + (dx < 0 ? 1 : -1))))
   }
 
   // wide or narrow: the held screen needs 1000px of width and 70% of the frame's height
@@ -296,8 +317,8 @@ export default function CanTest({ onAsk }) {
         <div key="msky" className="ct-msky" aria-hidden="true" style={{ '--sky-s': skyS }}><FrameSky className="ct-sky" stars={STARS} frameW={W} frameH={H} view=".ct-root" area=".ct-root" /></div>
         <div key="col" className="ct-col">
           {head}
-          <div className="ct-mtabs" role="tablist" aria-label="What you can test">{tabs('ct-mtab', (t) => t.short)}</div>
-          <div className="ct-mpanels" style={{ '--msw': Math.min(1, cw / 720) }}>
+          <div ref={tabRowRef} className="ct-mtabs" role="tablist" aria-label="What you can test">{tabs('ct-mtab', (t) => t.short)}</div>
+          <div className={cx('ct-mpanels', dir < 0 ? 'is-back' : 'is-fwd')} style={{ '--msw': Math.min(1, cw / 720) }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             {TABS.map((t, i) => <Panel key={t.id} i={i} place={place(i)} onAsk={onAsk} reduced={reduced} />)}
           </div>
         </div>

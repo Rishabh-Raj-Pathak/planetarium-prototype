@@ -1,0 +1,83 @@
+/* Landing page on phones and tablets (Dec 14). Every section keeps its desktop motion; this file only re-lays the
+   pieces for a narrow screen, in one place, loaded after every section's own stylesheet (Home.jsx).
+
+   One rhythm on phones: 16px page margin, section headings 32/40, 16/24 subheads, 40 from a header block to its
+   content. Touch gets an equal for every hover (tap or swipe), every control answers on press (:active), and
+   nothing animates but transform and opacity (animation.md §10). */
+
+/* ================================================================ hero + nav (Home.jsx, phone mode) */
+.hm-dock-in.is-flow { padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left)); }
+.is-phone .hm-nav { z-index: 2; padding: 0 8px 0 16px; }
+.is-phone .hm-nav-right { gap: 8px; }
+.is-phone .hm-signin { display: none; }
+.is-phone .hm-demo { display: inline-flex; }
+.hm-m-content { padding-left: 16px; padding-right: 16px; }
+
+/* the menu button: two bars that cross into a close mark (one control, two states, the same place) */
+.hm-burger { position: relative; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; flex: none; padding: 0; box-sizing: border-box; border-radius: 999px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.07); background: linear-gradient(180deg, #222226, #161618);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 4px rgba(0,0,0,0.5);
+  transition: transform 160ms var(--ease-ui); user-select: none; -webkit-user-select: none; }
+.hm-burger::after { content: ''; position: absolute; inset: -4px; } /* 44px to the finger */
+.hm-burger:active { transform: scale(0.94); }
+.hm-burger i { position: absolute; left: 11px; width: 14px; height: 1.5px; border-radius: 1px; background: #fff; transition: transform 320ms var(--ease-out); }
+.hm-burger i:first-child { transform: translateY(-3px); }
+.hm-burger i:last-child { transform: translateY(3px); }
+.hm-burger.is-open i:first-child { transform: rotate(45deg); }
+.hm-burger.is-open i:last-child { transform: rotate(-45deg); }
+
+/* the tray: it grows out of the nav, from under the menu button, and goes back the same way, quicker */
+.hm-scrim { position: fixed; inset: 0; z-index: 0; background: rgba(8,8,10,0.64); opacity: 0; visibility: hidden;
+  transition: opacity 180ms var(--ease-accel), visibility 0s linear 180ms; }
+.hm-scrim.is-open { opacity: 1; visibility: visible; transition: opacity 240ms var(--ease-out), visibility 0s; }
+.hm-tray { position: absolute; z-index: 1; top: calc(max(12px, env(safe-area-inset-top)) + 60px); left: max(16px, env(safe-area-inset-left)); right: max(16px, env(safe-area-inset-right));
+  display: flex; flex-direction: column; gap: 8px; padding: 8px; box-sizing: border-box; border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 40%), rgba(17,17,20,0.97);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 8px rgba(0,0,0,0.4), 0 24px 48px rgba(0,0,0,0.6);
+  transform-origin: calc(100% - 26px) -8px; opacity: 0; transform: translate3d(0,-8px,0) scale(0.92); visibility: hidden; pointer-events: none;
+  transition: opacity 160ms var(--ease-accel), transform 180ms var(--ease-accel), visibility 0s linear 180ms; }
+.hm-tray::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0.08) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.hm-tray.is-open { opacity: 1; transform: none; visibility: visible; pointer-events: auto;
+  transition: opacity 200ms var(--ease-out), transform 320ms var(--ease-out), visibility 0s; }
+.hm-tray-links { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.hm-tray-links a { display: flex; align-items: center; height: 48px; padding: 0 16px; border-radius: 16px; font-size: 16px; line-height: 24px; color: rgba(255,255,255,0.85); text-decoration: none;
+  transition: background-color 160ms var(--ease-ui); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.hm-tray-links a:active { background: rgba(255,255,255,0.06); }
+.hm-tray-signin { height: 48px; border-radius: 16px; cursor: pointer; font: inherit; font-size: 16px; line-height: 24px; color: #fff;
+  border: 1px solid rgba(255,255,255,0.07); background: linear-gradient(180deg, #222226, #161618); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 2px 4px rgba(0,0,0,0.5);
+  transition: transform 160ms var(--ease-ui); user-select: none; -webkit-user-select: none; }
+.hm-tray-signin:active { transform: scale(0.98); }
+/* rows rise in, 18 ms apart, after the tray has started to grow */
+.hm-tray-links li, .hm-tray-signin { opacity: 0; transform: translate3d(0,-4px,0); transition: opacity 120ms var(--ease-accel), transform 120ms var(--ease-accel); }
+.hm-tray.is-open .hm-tray-links li, .hm-tray.is-open .hm-tray-signin { opacity: 1; transform: none;
+  transition: opacity 240ms var(--ease-out) calc(60ms + var(--i) * 18ms), transform 320ms var(--ease-out) calc(60ms + var(--i) * 18ms); }
+@media (prefers-reduced-motion: reduce) {
+  .hm-tray, .hm-tray.is-open, .hm-tray-links li, .hm-tray-signin { transform: none !important; }
+  .hm-burger i { transition: none; }
+}
+/* the smallest phones: the mark alone carries the brand so the bar keeps its two actions */
+@media (max-width: 359px) { .is-phone .hm-logo span { display: none; } }
+
+/* the first-test pill: one line on a phone. The offer keeps its figure (10,000 credits); "Up to 30 visitors or" waits
+   for a wider screen */
+@media (max-width: 520px) {
+  .is-phone .hm-offer > .hm-offer-text { display: none; }
+}
+/* the audience bar: its two halves never touch */
+.is-phone .hm-audience { gap: 12px; }
+.is-phone .hm-pick { width: auto; flex: none; }
+.is-phone .hm-aud-left { min-width: 0; }
+@media (max-width: 360px) { .is-phone .hm-pick > span { display: none; } }
+
+/* ---------- one rhythm down the page on phones ----------
+   Every section's heading is 32/40 and its subhead 16/24 (the "why" and "can test" sections already are); sections
+   open 80 under the one before. The closing room keeps its bigger heading: it's the page's last moment. */
+@media (max-width: 640px) {
+  .hm-root .gb-root.is-stack .gb-heading, .hm-root .pf-root.is-stack .pf-heading, .hm-root .pr-root.is-stack .pr-heading, .hm-root .fq-root.is-stack .fq-heading {
+    font-size: 32px; line-height: 40px; letter-spacing: -1.28px; }
+  .hm-root .ct-root.is-stack { padding: 80px 16px; }
+  .hm-root .fq-root.is-stack .fq-stage { gap: 48px; padding: 80px 16px; }
+  .hm-root .rm-root.is-stack .rm-stage { padding: 80px 16px 32px; }
+}
