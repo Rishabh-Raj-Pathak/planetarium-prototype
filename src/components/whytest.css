@@ -473,22 +473,57 @@ span.wt-reason-btn { cursor: default; }
 .wt-root.is-still .wt-frame *, .wt-root.is-still .wt-frame *::before, .wt-root.is-still .wt-frame *::after, .wt-root.is-still .wt-cta {
   transition-property: opacity !important; transition-duration: 200ms !important; transition-delay: 0s !important; transition-timing-function: linear !important; animation: none !important; }
 
-/* ---- phones: the four states stack as still frames, cropped to what they show; their edges fade, never cut */
-.wt-root.is-stack { display: flex; flex-direction: column; gap: 56px; padding: 64px 16px 80px; }
-.wt-sstate { display: flex; flex-direction: column; gap: 16px; }
-.wt-sheading { font-size: 32px; line-height: 40px; letter-spacing: -0.03em; font-weight: 400; text-wrap: balance; }
-.wt-ssub { font-size: 16px; line-height: 24px; color: #9e9e9e; text-wrap: pretty; }
-.wt-ssaid { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; margin-top: 8px; }
-.wt-ssaid .wt-said-text { text-decoration: line-through; }
-/* the stills run to the screen's edges (their edges fade into it), so they are drawn as big as the phone allows */
-.wt-sview { position: relative; width: calc(100% + 32px); margin: 0 -16px; overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
-  mask-composite: intersect; }
-.wt-sview-in { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform: scale(var(--k, 0.25)); transform-origin: 0 0; }
-.wt-sview-at { position: absolute; width: 1440px; height: 900px; }
-.wt-sview:not(.is-play) .wt-frame *, .wt-sview:not(.is-play) .wt-frame *::before, .wt-sview:not(.is-play) .wt-frame *::after { transition: none !important; animation: none !important; }
-.wt-sview[data-off] *, .wt-sview[data-off] *::before, .wt-sview[data-off] *::after { animation-play-state: paused !important; }
-.wt-sview .wt-head, .wt-sview .wt-reasons { display: none; }
-.wt-scta { align-self: center; margin-top: 8px; }
+/* ---- phones and small tablets (Dec 14): the same pinned story through a camera (WhyTest.jsx). The heading sits on
+   top and the reasons at the foot; the frame fills the screen behind them and the camera keeps what's happening in the
+   window between, at a size that reads. The window fades out under the heading and over the reasons, and at both
+   sides, so the next shot's cards dissolve at the screen's edge instead of being cut (a mask, so no glow or star
+   stops on a line). */
+.wt-root.is-mob { overflow: clip; }
+.wt-mpin { isolation: isolate; }
+.wt-mview { position: absolute; inset: 0; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--wt-st, 260px) - 40px), #000 calc(var(--wt-st, 260px) + 8px), #000 calc(var(--wt-sb, 780px) + 8px), transparent calc(var(--wt-sb, 780px) + 48px)), linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent calc(var(--wt-st, 260px) - 40px), #000 calc(var(--wt-st, 260px) + 8px), #000 calc(var(--wt-sb, 780px) + 8px), transparent calc(var(--wt-sb, 780px) + 48px)), linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent); mask-composite: intersect; }
+.wt-cam { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; will-change: transform; }
+.wt-mview .wt-frame { height: 900px; }
+.wt-mview .wt-frame .wt-cta { display: none; }
+/* the prompt box at its end: 744 wide on the desktop frame, too wide to read on a phone in one shot. Here it's 456
+   (its edges 144 in on each side) and keeps the audience but not Pick audience; Sam and Leo, their traces and the
+   audience's landing spot (whyMotion.js flyX) move in with its edges */
+.wt-mview .wt-composer { left: 492px; width: 456px; }
+.wt-mview .wt-box { width: 432px; }
+.wt-mview .wt-pick { display: none; }
+.wt-mview .wt-mate.is-sam, .wt-mview .wt-trace.is-sam, .wt-mview .wt-tp.is-sam { translate: 144px 0; }
+.wt-mview .wt-mate.is-leo, .wt-mview .wt-trace.is-leo, .wt-mview .wt-tp.is-leo { translate: -144px 0; }
+
+/* the heading: the three swap in one place, as on desktop (the old fades, the new rises), sized like the page's
+   other phone headings */
+.wt-mheads { position: absolute; left: 16px; right: 16px; top: calc(80px + env(safe-area-inset-top, 0px)); display: grid; pointer-events: none; }
+.wt-mhead.wt-head { position: relative; left: auto; top: auto; width: auto; grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 12px; }
+.wt-mhead .wt-heading { max-width: 480px; font-size: 32px; line-height: 40px; letter-spacing: -1.28px; text-wrap: balance; }
+.wt-mhead .wt-sub { width: auto; max-width: 480px; font-size: 16px; line-height: 24px; text-wrap: pretty; }
+
+/* the reasons at the foot: the same lit trail, its stretches shortened to fit a phone */
+.wt-mstep { position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; }
+.wt-mreasons.wt-reasons { position: relative; left: auto; top: auto; }
+.wt-mreasons ol, .wt-mreasons .wt-reason { gap: 8px; }
+.wt-mreasons .wt-track { width: 32px; }
+.wt-mreasons .wt-track.is-k0, .wt-mreasons .wt-track.is-k3 { width: 24px; }
+.wt-mreasons .wt-track:not(.is-lit):not(.is-past) .wt-t-head { transform: translateX(-24px); }
+.wt-mreasons .wt-track.is-k0:not(.is-lit):not(.is-past) .wt-t-head { transform: translateX(-16px); }
+/* each label takes a 44px tap */
+.wt-mreasons .wt-reason-btn::before { content: ''; position: absolute; inset: -12px -4px; }
+
+/* the call to action comes in over the window's foot once the last reason has played (the camera makes room) */
+.wt-mcta-at { position: absolute; left: 16px; right: 16px; bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+.wt-mcta.wt-cta { position: relative; left: auto; top: auto; width: auto; }
+
+/* the comments wait for the camera: it holds on what they tell a survey while it's struck through, then moves over */
+.wt-root.is-mob .wt-frame.s1 .wt-topic { transition-delay: calc(var(--d) + 1300ms), calc(var(--d) + 1300ms); }
+.wt-root.is-mob .wt-frame.s1 .wt-post { transition-delay: calc(var(--d) + 1300ms), calc(var(--d) + 1300ms); }
+.wt-root.is-mob .wt-frame.is-back .wt-topic, .wt-root.is-mob .wt-frame.is-back .wt-post { transition-delay: 0s !important; }
+/* the teammates' questions, once sent down their traces, step back as the camera settles on the prompt being typed
+   (on a phone the bubbles would sit cut at the screen's edge), and their traces and pulses go with them, so no line
+   is left hanging from nothing */
+.wt-root.is-mob .wt-frame.s4:not(.is-back) :is(.wt-mate > *, .wt-trace, .wt-tp > *) { animation: wt-msent 480ms var(--ease-fade-out) 3000ms forwards; }
+.wt-root.is-mob .wt-frame.s4.is-back :is(.wt-mate > *, .wt-trace, .wt-tp > *) { opacity: 0; }
+@keyframes wt-msent { to { opacity: 0; } }

@@ -36,8 +36,8 @@ function sprite(rgb, size, stops) {
 }
 
 /* stars: [{ x, y, o, kind (0 faint, 1 mid, 2 lit), far, rgb }] in sky px; pointer: { x, y, on } in sky px */
-export function startStarSky(host, { stars, w, h, pointer, still = false, halfRate = false }) {
-  const dpr = Math.min(2, window.devicePixelRatio || 1)
+export function startStarSky(host, { stars, w, h, pointer, still = false, halfRate = false, dpr: dprIn }) {
+  const dpr = dprIn || Math.min(2, window.devicePixelRatio || 1)
   const cv = document.createElement('canvas')
   cv.className = 'hm-starsky'
   cv.width = Math.round(w * dpr)

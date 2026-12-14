@@ -65,8 +65,9 @@ const EASE = { out: bezier(0.22, 1, 0.36, 1), arrive: bezier(0.25, 0.55, 0.3, 1)
 const M = { fall: 320, dur: 1200, donut: 1720 }
 const FALL = bezier(0.4, 0, 0.75, 0.3)
 const invert = (f, y) => { let lo = 0, hi = 1; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; if (f(m) < y) lo = m; else hi = m } return (lo + hi) / 2 }
-// the window on phones: cropped to the study panel (the sidebar is left out) so it stays big enough to read
-const CROP = { x: 234, w: 1042, under: 640 }
+// phones (under 640): the window is laid out as the product lays the study out on a phone, at full size, instead of
+// the desktop window shrunk to a third (getback.css .is-mob)
+const MOB = 640
 export const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 // Text the light lights up: a dim copy and, over it, a lit copy whose words fade in one after the other (opacity
@@ -265,7 +266,7 @@ function runCount(el, to, { delay = 0, dur = 700, ease = EASE.out, suffix = '%' 
 export default function GetBack() {
   const rootRef = useRef(null), fitRef = useRef(null), winRef = useRef(null), donutRef = useRef(null)
   const countRefs = useRef([]), railRef = useRef(null), listRef = useRef(null)
-  const [fit, setFit] = useState({ s: 1, stack: false, crop: false })
+  const [fit, setFit] = useState({ s: 1, stack: false, mob: false })
   const [at, setAt] = useState(null) // phones: when the falling light reaches each answer (ms after the question lights)
   const [seen, setSeen] = useState(false) // the window has been looked at (it rises in once)
   const [arrived, setArrived] = useState(true) // the orbit's light has reached the question (no thread = always)
@@ -279,9 +280,9 @@ export default function GetBack() {
     const mq = window.matchMedia('(max-width: 1000px)')
     const measure = () => {
       const stack = mq.matches, cw = el.clientWidth
-      const crop = stack && cw < CROP.under
-      const s = stack ? Math.min(1, cw / (crop ? CROP.w : 1280)) : Math.min(1, cw / W)
-      setFit((f) => (Math.abs(f.s - s) < 0.0005 && f.stack === stack && f.crop === crop ? f : { s, stack, crop }))
+      const mob = stack && cw < MOB
+      const s = mob ? 1 : stack ? Math.min(1, cw / 1280) : Math.min(1, cw / W)
+      setFit((f) => (Math.abs(f.s - s) < 0.0005 && f.stack === stack && f.mob === mob ? f : { s, stack, mob }))
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -298,7 +299,9 @@ export default function GetBack() {
       const r0 = rail.getBoundingClientRect(), H = r0.height || 1
       const next = [...list.querySelectorAll('.gb-tag')].map((t) => {
         const r = t.getBoundingClientRect()
-        return Math.round(M.fall + M.dur * invert(FALL, Math.min(1, Math.max(0, (r.top + r.height / 2 - r0.top) / H))))
+        // the two answers of a row meet the light together; the "would not" side a beat after
+        const late = t.classList.contains('is-r') ? 70 : 0
+        return late + Math.round(M.fall + M.dur * invert(FALL, Math.min(1, Math.max(0, (r.top + r.height / 2 - r0.top) / H))))
       })
       setAt((a) => (a && a.length === next.length && a.every((v, i) => v === next[i]) ? a : next))
     }
@@ -358,7 +361,7 @@ export default function GetBack() {
     // is-awaiting is orbitThread.js's, mirrored here: a re-render writing className would otherwise wipe it, and the
     // heading and subhead would stay lit when the reader scrolls back above the light
     <section ref={rootRef} className={cx('gb-root', fit.stack && 'is-stack', seen && 'is-seen', on && 'is-on', !arrived && 'is-awaiting')} aria-labelledby="gb-heading">
-      <div ref={fitRef} className={cx('gb-fit', fit.crop && 'is-crop')} style={fit.stack ? { '--s': fit.s } : { height: Math.round(BOX * fit.s) }}>
+      <div ref={fitRef} className={cx('gb-fit', fit.mob && 'is-mob')} style={fit.stack ? { '--s': fit.s } : { height: Math.round(BOX * fit.s) }}>
         <div className="gb-stage" style={fit.stack ? undefined : { '--s': fit.s, top: ROOM * fit.s }}>
           {/* header 778:280 */}
           <header className="gb-header">
@@ -409,7 +412,7 @@ export default function GetBack() {
                 <span className="gb-faces" aria-hidden>
                   {a.faces.map((f, j) => <span className="gb-face" key={f} style={{ '--j': j }}><img src={A(`face-${f}.png`)} width="16" height="16" alt="" draggable="false" /></span>)}
                 </span>
-                <span className="gb-sr">{a.label}:</span>
+                <span className="gb-sr">{a.label}<span className="gb-colon">:</span></span>
                 <Count to={a.v} className="gb-tag-v" cRef={(n) => { countRefs.current[i] = n }} />
                 <span className="gb-tag-q">{a.quote}</span>
               </li>

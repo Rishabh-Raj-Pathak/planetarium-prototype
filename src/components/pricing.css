@@ -164,4 +164,20 @@
   .is-stack .pr-plans::-webkit-scrollbar { display: none; }
   .is-stack .pr-slot { flex: none; scroll-snap-align: start; }
   .is-stack .pr-start { margin-top: 8px; }
+  /* Dec 14 (Rishabh: the cards were too big, and nothing said more plans were there): each card is drawn at 0.88
+     and 404 tall instead of 448 (the gaps inside close up, nothing is cut), so the next card shows a third of itself;
+     the row fades out at the screen's right edge, as the nav's overflowing rows do, so it reads as going on */
+  .is-stack .pr-plans { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 56px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 56px), transparent); }
+  .is-stack .pr-plans::after { content: ''; flex: none; width: 4px; }
+  .is-stack .pr-slot { zoom: 0.88; height: 404px; }
+  .is-stack .pr-card { height: 404px; padding: 24px; }
+  .is-stack .pr-plan { gap: 24px; }
+  .is-stack .pr-get { gap: 20px; }
+  /* Growth's light keeps to its shorter card: the rim and the glow rise from its new bottom centre */
+  .is-stack .pr-card.is-lit { background: radial-gradient(189.74px 160px at 148px 404px, rgba(127,224,255,0.16) 0%, rgba(46,200,255,0.045) 50%, rgba(46,200,255,0) 100%),
+    linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, rgba(18,18,18,0.94) 0%, rgba(18,18,18,0.92) 62%, rgba(18,18,18,0.74) 100%); }
+  .is-stack .pr-g-light { --st: radial-gradient(284.6px 300px at 148px 404px, rgba(232,250,255,0.9) 0%, rgba(127,224,255,0.6) 25%, rgba(46,200,255,0.2) 55%, rgba(46,200,255,0.05) 80%, rgba(46,200,255,0) 100%); }
+  .is-stack .pr-edge { top: -4px; }
 }

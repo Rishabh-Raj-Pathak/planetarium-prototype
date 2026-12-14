@@ -30,7 +30,7 @@ import { bezier, clamp } from './tripEase.js'
 
 export const PIN = 460 // vh of scroll the section holds the screen for
 // where each journey runs: vh of the section's top above the screen's top
-const SEG = { pour: [45, 120], slide: [170, 220], lift: [330, 380] }
+export const SEG = { pour: [45, 120], slide: [170, 220], lift: [330, 380] }
 export const GO = [10, 230, 400] // where a reason's label glides to (Behavior, Instant, Everyone)
 const S1_AT = -35 // state 1 starts once the section is this far up the screen, after the scroll rests for DWELL
 const DWELL = 140
@@ -113,7 +113,7 @@ function buildDots() {
   return { pal, list, from }
 }
 
-export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
+export function startWhyMotion({ root, frame, sc, geo, onFlags, flyX = -308 }) {
   const q = (sel) => frame.querySelector(sel)
   const el = {
     canvas: q('.wt-dots'), sky: q('.wt-sky'), light: q('.wt-ride.is-light'), ride: q('.wt-ride.is-node'), rider: q('.wt-rider'),
@@ -277,7 +277,7 @@ export function startWhyMotion({ root, frame, sc, geo, onFlags }) {
     set(el.sky, 'transform', `translate3d(${(-40 * (es + el2)).toFixed(2)}px,0,0)`)
     // into the prompt box: the box rises in first, the audience lifts off just after and lands in its bar
     const fl = E.flight(clamp((lift.x - 0.1) / 0.9))
-    set(el.fly, 'transform', fl > 0 ? `translate(${(-308 * fl).toFixed(2)}px,${(-170 * fl).toFixed(2)}px) scale(${(1 - 0.625 * fl).toFixed(4)})` : 'none')
+    set(el.fly, 'transform', fl > 0 ? `translate(${(flyX * fl).toFixed(2)}px,${(-170 * fl).toFixed(2)}px) scale(${(1 - 0.625 * fl).toFixed(4)})` : 'none')
     const co = smooth(0, 0.5, lift.x)
     set(el.composer, 'opacity', co.toFixed(3))
     set(el.composer, 'transform', co > 0 ? `translateY(${(24 * (1 - E.out(clamp(lift.x / 0.7)))).toFixed(2)}px)` : 'translateY(24px)')

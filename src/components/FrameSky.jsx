@@ -15,7 +15,8 @@ import { startStarSky } from './homeStars.js'
 const tint = (x, w) => (x < w / 2 ? '214,240,255' : '230,224,255')
 const still = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-export default function FrameSky({ stars, frameW, frameH, view, area, travel = 0, className }) {
+// dpr / halfRate (optional): a lighter sky where the frame is drawn small (Why teams test on phones covers its whole frame)
+export default function FrameSky({ stars, frameW, frameH, view, area, travel = 0, className, dpr, halfRate = false }) {
   const hostRef = useRef(null)
   useEffect(() => {
     const host = hostRef.current
@@ -49,7 +50,7 @@ export default function FrameSky({ stars, frameW, frameH, view, area, travel = 0
       }
       Object.assign(host.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` })
       sky?.stop()
-      sky = startStarSky(host, { stars: list, w, h, pointer, still: still() })
+      sky = startStarSky(host, { stars: list, w, h, pointer, still: still(), dpr, halfRate })
       sky.pause(!shown)
     }
     const soon = () => { clearTimeout(timer); timer = setTimeout(build, sky ? 200 : 0) }
@@ -79,6 +80,6 @@ export default function FrameSky({ stars, frameW, frameH, view, area, travel = 0
       zone.removeEventListener('pointerleave', leave)
       sky?.stop()
     }
-  }, [stars, frameW, frameH, view, area, travel])
+  }, [stars, frameW, frameH, view, area, travel, dpr, halfRate])
   return <div ref={hostRef} className={className} aria-hidden />
 }

@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './whytest.css'
 import { AskCta } from './AudiencesRoom.jsx'
 import { bezier } from './tripEase.js'
-import { startWhyMotion, PIN, GO } from './whyMotion.js'
+import { startWhyMotion, PIN, GO, SEG } from './whyMotion.js'
 import FrameSky from './FrameSky.jsx'
 
 /* "Why teams test", the landing page's fourth section (Figma website file: state 1 is 909:689 in Desktop - 1, states
@@ -18,8 +18,11 @@ import FrameSky from './FrameSky.jsx'
    The section pins for 4.6 screens of scroll. The journeys between the states (the comments pouring into one
    audience, its slide along the edge, its lift into the prompt box) follow the scroll on whyMotion.js's frame loop;
    whytest.css plays each state's beats once it's reached (transform and opacity only); this file adds the figures
-   that count and the prompt that types itself. Under 760 wide the states stack as still frames; reduced motion keeps
-   the pin and crossfades between end frames. */
+   that count and the prompt that types itself. Reduced motion keeps the pin and crossfades between end frames.
+   Phones and small tablets (Dec 14) keep the same pinned story and the same frame, seen through a camera: the
+   heading on top, the reasons at the bottom, and between them a window that follows what is happening (the answers
+   being struck through, the comments gathering, the audience landing and sliding, each try in turn, the prompt box),
+   close enough to read. */
 
 const A = (f) => `/home/why/${f}`
 const cx = (...c) => c.filter(Boolean).join(' ')
@@ -61,10 +64,45 @@ const TEAM = [
   { k: 'leo', name: 'Leo', role: 'Design', x: 936, y: 248, asked: 'Does the new logo feel premium?' },
 ]
 const PROMPT = 'Which subject line gets the email opened?'
+function Reasons({ cur, live, onStep, className }) {
+  return (
+    <div className={cx('wt-reasons', className)}>
+      <ol>
+        {REASONS.map((r, i) => (
+          <li key={r} className="wt-reason">
+            <Track k={i} cur={cur} />
+            {live
+              ? <button type="button" className={cx('wt-reason-btn', i < cur && 'is-past', i === cur && 'is-on', i > cur && 'is-next')} data-l={r} aria-current={i === cur ? 'step' : undefined} onClick={() => onStep?.(i)}><span className="wt-rl">{r}</span></button>
+              : <span className={cx('wt-reason-btn', i < cur && 'is-past', i === cur && 'is-on', i > cur && 'is-next')} data-l={r}><span className="wt-rl">{r}</span></span>}
+            {i === REASONS.length - 1 && <Track k={i + 1} cur={cur} />}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
 // the frame's stars (909:690): x, y, alpha. The sky travels 40px left per reason (states 3 and 4).
 const STARS = [[45,316,.2],[785,450,.12],[155,658,.32],[621,776,.5],[196,760,.12],[293,554,.12],[1150,612,.32],[1118,618,.2],[668,370,.12],[99,630,.12],[1310,608,.12],[169,840,.32],[1116,534,.32],[853,662,.2],[1375,690,.32],[515,460,.12],[896,872,.2],[482,454,.5],[302,676,.5],[576,768,.32],[1226,496,.32],[533,372,.12],[1123,704,.32],[1172,518,.12],[295,696,.32],[250,600,.32],[99,814,.2],[1172,862,.2],[1305,698,.5],[106,344,.5],[308,622,.2],[1073,652,.12],[767,388,.2],[1071,470,.2],[1359,424,.5],[540,692,.5],[637,880,.12],[470,342,.32],[880,492,.32],[745,394,.2],[585,878,.2],[952,806,.5],[817,866,.5],[594,658,.2],[398,876,.5],[365,690,.12],[1258,646,.2],[497,830,.5],[448,574,.32],[1339,854,.32],[927,730,.5],[405,760,.2],[68,516,.12],[1031,668,.2],[1152,364,.12],[682,324,.2],[862,548,.5],[1328,666,.5],[1062,764,.5],[905,770,.5],[565,666,.5],[792,364,.5],[1188,390,.32],[1330,636,.32],[531,784,.2],[752,454,.12],[209,756,.5],[383,338,.2],[556,346,.32],[376,508,.32]]
-// phones: each state as a still, cropped to what it shows (frame px: x, y, w, h)
-const CROPS = { 1: [580, 230, 780, 470], 2: [360, 240, 720, 580], 3: [130, 300, 1110, 520], 4: [200, 220, 1040, 360] }
+// phones: what the camera frames (frame px of the 900 composition: centre x, centre y, and the width and height that
+// must show). Scale = the screen's width over the shot's width, never over 1, so small text stays readable
+const SHOT = {
+  said: [196, 468, 400, 240], // what they tell a survey, the horizon under it
+  topics: [990, 470, 720, 440], // the comments gathering by topic
+  aud: [816, 704, 460, 220], // the audience landing on the edge, with its card
+  arrive: [470, 596, 660, 330], // the audience at the end of its slide, the route up to the first try
+  run1: [560, 536, 400, 248],
+  run2: [1040, 536, 400, 248],
+  team: [720, 448, 800, 260], // the prompt box rising in as the audience lifts into it
+  sam: [474, 404, 580, 300], // Sam's question coming in from the left, down its trace into the box
+  leo: [936, 404, 580, 300], // Leo's from the right
+  prompt: [720, 444, 480, 236], // the prompt, typed (the box is 456 wide on phones, whytest.css)
+}
+// each state's shots in turn (ms after the state starts); going back or reduced motion shows the last
+const SHOTS = { 0: [[0, 'said']], 1: [[0, 'said'], [2300, 'topics']], 2: [[0, 'aud']], 3: [[0, 'arrive'], [340, 'run1'], [1260, 'run2']], 4: [[0, 'sam'], [1700, 'leo'], [2900, 'prompt']] }
+const seg = (P, [a, b]) => Math.min(1, Math.max(0, (P - a) / (b - a)))
+const sstep = (t) => t * t * (3 - 2 * t)
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
 
 const fmt = (n) => n.toLocaleString('en-US')
 
@@ -112,7 +150,7 @@ function Track({ k, cur }) {
 /* One composition (1440 x 900) showing state `st` (0 = before the first reason plays). `go` is the journey begun
    towards the next state (the old state's things leave as it begins; a still has go = st). `live` hands the figures
    and the typed prompt to the motion; a still shows their end values. `scrub` hands the journeys to whyMotion.js. */
-function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
+function Frame({ st, go = st, live, scrub, back, refs, onStep, mob }) {
   const n = (k) => (live ? (el) => { refs.current[k] = el } : undefined)
   const head = go >= 4 ? 2 : go >= 3 ? 1 : 0
   const cur = head
@@ -122,10 +160,11 @@ function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
       go >= 2 && 'g2', go >= 3 && 'g3', go >= 4 && 'g4', scrub && 'is-scrub', back && 'is-back')}>
       {/* the sky (909:690), live like the hero's (FrameSky.jsx): it runs on past the frame on wide screens and travels
           80px left over the story */}
-      <FrameSky className="wt-sky" stars={STARS} frameW={1440} frameH={900} view={live ? '.wt-pin' : '.wt-sview'} area=".wt-root" travel={80} />
+      {/* phones: the camera moves over the whole frame, so the sky covers all of it, drawn lighter */}
+      <FrameSky className="wt-sky" stars={STARS} frameW={1440} frameH={900} view={mob ? '.wt-frame' : '.wt-pin'} area=".wt-root" travel={80} dpr={mob ? 1 : undefined} halfRate={mob} />
 
       {/* the header (909:823 and the two that follow it): the old fades out, the new rises in */}
-      {HEADS.map((h, i) => (
+      {!mob && HEADS.map((h, i) => (
         <div key={h.h} className={cx('wt-head', i === head && 'is-on')}>
           <h3 className="wt-heading" style={{ width: h.w }}>{h.h}</h3>
           <p className="wt-sub">{h.sub}</p>
@@ -282,20 +321,9 @@ function Frame({ st, go = st, live, scrub, back, refs, onStep }) {
         </div>
       ))}
 
-      {/* the reasons (909:827): where you are on the trip. A lit trail runs up to the current one (goal gradient) */}
-      <div className="wt-reasons">
-        <ol>
-          {REASONS.map((r, i) => (
-            <li key={r} className="wt-reason">
-              <Track k={i} cur={cur} />
-              {live
-                ? <button type="button" className={cx('wt-reason-btn', i < cur && 'is-past', i === cur && 'is-on', i > cur && 'is-next')} data-l={r} aria-current={i === cur ? 'step' : undefined} onClick={() => onStep?.(i)}><span className="wt-rl">{r}</span></button>
-                : <span className={cx('wt-reason-btn', i < cur && 'is-past', i === cur && 'is-on', i > cur && 'is-next')} data-l={r}><span className="wt-rl">{r}</span></span>}
-              {i === REASONS.length - 1 && <Track k={i + 1} cur={cur} />}
-            </li>
-          ))}
-        </ol>
-      </div>
+      {/* the reasons (909:827): where you are on the trip. A lit trail runs up to the current one (goal gradient).
+          Phones draw their own under the window (WhyTest) */}
+      {!mob && <Reasons cur={cur} live={live} onStep={onStep} />}
 
     </div>
   )
@@ -333,45 +361,6 @@ function runType(el, text, delay) {
 // when each figure starts, in ms after its state starts (whytest.css carries the same beats)
 const BEAT = { people: 760, secs1: 420, share1: 520, secs2: 1480, share2: 1600, type: 860 }
 
-// what each still shows, for screen readers (the stills themselves are pictures)
-const STILL_LABEL = {
-  1: 'Public comments gathering by topic: recipe requests, cooking techniques, dish reactions and ingredient substitutions.',
-  2: `They pour into one audience: ${AUDIENCE.name}, ${fmt(AUDIENCE.people)} people ${AUDIENCE.who}.`,
-  3: `First try: ${RUNS[0].asked} Back in ${RUNS[0].secs} s, ${RUNS[0].share}% ${RUNS[0].means}. Second try: ${RUNS[1].asked} Back in ${RUNS[1].secs} s, ${RUNS[1].share}% ${RUNS[1].means}.`,
-  4: `Sam’s and Leo’s questions run into the prompt box while Priya types: ${PROMPT} The audience is ${AUDIENCE.name}.`,
-}
-
-function StackView({ s }) {
-  const ref = useRef(null)
-  const [x, y, w, h] = CROPS[s]
-  // phones: each state plays its own beats once it's looked at (a third of the way up the screen), from the state
-  // before it, so the stills move as the pinned story does; reduced motion shows the end frame
-  const [play, setPlay] = useState(still)
-  useLayoutEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const ro = new ResizeObserver(() => el.style.setProperty('--k', String(el.clientWidth / w)))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [w])
-  useEffect(() => {
-    const el = ref.current
-    if (!el || !('IntersectionObserver' in window)) { setPlay(true); return }
-    const once = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setPlay(true); once.disconnect() } }, { rootMargin: '0px 0px -30% 0px' })
-    once.observe(el)
-    // loops rest while the still is off screen
-    const vis = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) delete el.dataset.off; else el.dataset.off = '' })
-    vis.observe(el)
-    return () => { once.disconnect(); vis.disconnect() }
-  }, [])
-  const at = play ? s : s - 1
-  return (
-    <div ref={ref} className={cx('wt-sview', play && 'is-play')} style={{ aspectRatio: `${w} / ${h}` }} role="img" aria-label={STILL_LABEL[s]}>
-      <div className="wt-sview-in" aria-hidden><div className="wt-sview-at" style={{ left: -x, top: -y }}><Frame st={at} go={at} live={false} /></div></div>
-    </div>
-  )
-}
-
 export default function WhyTest({ onAsk }) {
   const rootRef = useRef(null), pinRef = useRef(null), stageRef = useRef(null), roomRef = useRef(null), afterRef = useRef(null)
   const refs = useRef({})
@@ -382,8 +371,12 @@ export default function WhyTest({ onAsk }) {
   const geo = useRef({ top: 0, V: 900 })
   const scroller = useRef(null)
   const motion = useRef(null)
+  // phones: the window between the heading and the reasons (pin px), and the flags and when the state began, for the camera
+  const headsRef = useRef(null), stepRef = useRef(null), ctaRef = useRef(null)
+  const safe = useRef({ W: 390, top: 260, bottom: 780, cta: 700 })
+  const flagRef = useRef({ st: 0, back: false, at: 0 })
 
-  // phones (under 760) get the stills, and so does any screen that would draw the frame under 0.7 of its size: past
+  // phones (under 760) get the camera, and so does any screen that would draw the frame under 0.7 of its size: past
   // that the text gets too small, and browser zoom (which shrinks the screen in CSS px) would do nothing
   useLayoutEffect(() => {
     const el = rootRef.current
@@ -401,6 +394,100 @@ export default function WhyTest({ onAsk }) {
     window.addEventListener('resize', measure)
     return () => { ro.disconnect(); window.removeEventListener('resize', measure) }
   }, [])
+
+  // phones: the same pin; the heading and the reasons are laid out by CSS, the camera (below) places the frame
+  useLayoutEffect(() => {
+    if (!stack) return
+    const root = rootRef.current, pin = pinRef.current
+    if (!root || !pin) return
+    scroller.current = root.closest('.hm-root') || document.scrollingElement
+    const sc = scroller.current
+    const measure = () => {
+      const r = root.getBoundingClientRect(), sr = sc.getBoundingClientRect?.() || { top: 0 }
+      geo.current.top = r.top - sr.top + sc.scrollTop
+    }
+    const layout = () => {
+      const V = sc === document.scrollingElement ? window.innerHeight : sc.clientHeight
+      root.style.setProperty('--wt-v', `${V}px`)
+      root.style.height = `${Math.round(V * (1 + PIN / 100))}px`
+      geo.current.V = V
+      const h = headsRef.current, st = stepRef.current, c = ctaRef.current
+      const top = h ? h.offsetTop + h.offsetHeight + 16 : 260
+      const bottom = st ? st.offsetTop - 16 : V - 60
+      safe.current = { W: pin.clientWidth, top, bottom, cta: c ? c.offsetTop - 16 : bottom }
+      pin.style.setProperty('--wt-st', `${top}px`)
+      pin.style.setProperty('--wt-sb', `${bottom}px`)
+      measure()
+    }
+    const ro = new ResizeObserver(layout)
+    ro.observe(pin)
+    if (headsRef.current) ro.observe(headsRef.current)
+    ro.observe(sc === document.scrollingElement ? document.documentElement : sc)
+    // where the section starts moves whenever a section above it settles (fonts, pictures, their own phone layouts):
+    // the page column is the scroller here, whose own box never changes, so each section above is watched
+    const ro2 = new ResizeObserver(measure)
+    for (let el = root.previousElementSibling; el; el = el.previousElementSibling) ro2.observe(el)
+    layout()
+    return () => { ro.disconnect(); ro2.disconnect(); root.style.height = '' }
+  }, [stack])
+
+  // phones: the camera. Each frame it works out the shot (the state's shots in turn; during a journey, the way from
+  // one state's shot to the next as far as the scroll has gone) and eases towards it (about a quarter second behind),
+  // so it flies between shots instead of cutting. The frame is scaled to the shot's width, never over 1
+  useEffect(() => {
+    if (!stack) return
+    const sc = scroller.current, stage = stageRef.current, root = rootRef.current
+    if (!sc || !stage || !root) return
+    const cam = SHOT.said.slice()
+    let raf = 0, last = 0, on = false, init = false, rs = 0, wrote = '', reserve = 0
+    const shotOf = (now) => {
+      const y = sc.__smooth?.at ? sc.__smooth.at(now) : sc.scrollTop
+      const P = ((y - geo.current.top) / geo.current.V) * 100
+      const { st, back, at } = flagRef.current
+      const list = SHOTS[st] || SHOTS[0]
+      const t = back || reduced ? Infinity : now - at
+      let name = list[0][1]
+      for (const [ms, n] of list) if (t >= ms) name = n
+      if (reduced) return SHOT[name]
+      const lift = seg(P, SEG.lift), slide = seg(P, SEG.slide), pour = seg(P, SEG.pour)
+      if (st < 4 && lift > 0) return mix(SHOT.run2, SHOT.team, sstep(lift))
+      if (st === 2 && slide > 0) return mix(SHOT.aud, SHOT.arrive, sstep(slide))
+      if (st === 1 && pour > 0) return mix(SHOT.topics, SHOT.aud, sstep(Math.min(1, pour / 0.6)))
+      return SHOT[name]
+    }
+    const tick = (now) => {
+      raf = 0
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0
+      last = now
+      const T = shotOf(now)
+      const k = !init || reduced ? 1 : 1 - Math.exp(-dt / 0.24)
+      init = true
+      for (let i = 0; i < 4; i++) cam[i] += (T[i] - cam[i]) * k
+      // the call to action takes the window's foot once the last reason has played
+      const { W, top, bottom, cta } = safe.current
+      const rT = flagRef.current.st >= 4 ? bottom - cta : 0
+      reserve += (rT - reserve) * k
+      const sb = bottom - reserve
+      const s = Math.min(1, W / cam[2], Math.max(80, sb - top) / cam[3])
+      const tx = W / 2 - s * cam[0], ty = (top + sb) / 2 - s * cam[1]
+      const v = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${s.toFixed(4)})`
+      if (v !== wrote) { stage.style.transform = v; wrote = v }
+      // the dots' canvas is drawn for the scale it's seen at once the camera settles there
+      const still = Math.abs(T[2] - cam[2]) < 1
+      if (still && Math.abs(s - rs) > rs * 0.12) { rs = s; motion.current?.resize() }
+      if (on) raf = requestAnimationFrame(tick)
+    }
+    const io = new IntersectionObserver((es) => {
+      on = es[es.length - 1].isIntersecting
+      if (on && !raf) { last = 0; raf = requestAnimationFrame(tick) }
+    })
+    io.observe(root)
+    tick(performance.now())
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [stack, reduced])
+
+  // the camera's clock: when the state began, and whether the change went backwards
+  useEffect(() => { flagRef.current = { st, back, at: performance.now() } }, [st, back])
 
   // the pin: the section is PIN vh taller than the screen; the frame is scaled to fit the screen (never up) and
   // centred in it
@@ -443,16 +530,17 @@ export default function WhyTest({ onAsk }) {
 
   // the scroll story: the journeys follow the scroll, the states start as each journey lands (whyMotion.js)
   useEffect(() => {
-    if (stack || reduced) return
+    if (reduced) return
     const sc = scroller.current, frame = stageRef.current?.querySelector('.wt-frame')
     if (!sc || !frame) return
-    motion.current = startWhyMotion({ root: rootRef.current, frame, sc, geo: geo.current, onFlags: setFlags })
+    // phones narrow the prompt box (whytest.css), so the audience lands 144px further right in its bar
+    motion.current = startWhyMotion({ root: rootRef.current, frame, sc, geo: geo.current, onFlags: setFlags, flyX: stack ? -164 : -308 })
     return () => { motion.current?.stop(); motion.current = null }
   }, [stack, reduced])
 
   // reduced motion: the scroll picks the state, once it has rested on it for 140 ms, and the frames crossfade
   useEffect(() => {
-    if (stack || !reduced) return
+    if (!reduced) return
     const sc = scroller.current
     if (!sc) return
     let want = -1, have = 0, timer = 0, raf = 0
@@ -476,7 +564,7 @@ export default function WhyTest({ onAsk }) {
   // loops rest while the section is off screen
   useEffect(() => {
     const el = rootRef.current
-    if (!el || stack) return
+    if (!el) return
     const io = new IntersectionObserver((es) => { if (es[es.length - 1].isIntersecting) delete el.dataset.off; else el.dataset.off = '' })
     io.observe(el)
     return () => io.disconnect()
@@ -484,7 +572,7 @@ export default function WhyTest({ onAsk }) {
 
   // the figures and the typed prompt, as their state starts (going back shows them done)
   useEffect(() => {
-    if (stack || reduced || back) return
+    if (reduced || back) return
     const r = refs.current
     const stops = []
     // the prompt box rises in empty while the audience lifts into it; Priya starts typing once it has landed
@@ -511,25 +599,28 @@ export default function WhyTest({ onAsk }) {
   }
 
   if (stack) {
+    const head = go >= 4 ? 2 : go >= 3 ? 1 : 0
     return (
-      <section ref={rootRef} className="wt-root is-stack" aria-labelledby="wt-title">
+      <section ref={rootRef} className={cx('wt-root', 'is-mob', reduced && 'is-still')} aria-labelledby="wt-title">
         <h2 id="wt-title" className="wt-sr">Why teams test with Planetarium</h2>
-        {[1, 2, 3, 4].map((s) => {
-          const h = HEADS[s >= 4 ? 2 : s === 3 ? 1 : 0]
-          return (
-            <div key={s} className="wt-sstate">
-              {s !== 2 && <><h3 className="wt-sheading">{h.h}</h3><p className="wt-ssub">{h.sub}</p></>}
-              {s === 1 && (
-                <div className="wt-ssaid">
-                  <span className="wt-said-label">{SAID_LABEL}</span>
-                  <ul className="wt-said-list">{SAID.map((t) => <li key={t} className="wt-said-item"><s className="wt-said-text">{t}</s></li>)}</ul>
-                </div>
-              )}
-              <StackView s={s} />
-              {s === 4 && <AskCta className="wt-scta" onAsk={onAsk} links={false} />}
+        <div ref={pinRef} className="wt-pin wt-mpin">
+          {/* the window: the frame, seen through the camera; it fades out under the heading and over the reasons */}
+          <div className="wt-mview">
+            <div ref={stageRef} className="wt-cam">
+              <Frame st={st} go={go} live scrub={!reduced} back={back} refs={refs} onStep={goTo} mob />
             </div>
-          )
-        })}
+          </div>
+          <div ref={headsRef} className="wt-mheads">
+            {HEADS.map((h, i) => (
+              <div key={h.h} className={cx('wt-head', 'wt-mhead', i === head && 'is-on')} aria-hidden={i !== head || undefined}>
+                <h3 className="wt-heading">{h.h}</h3>
+                <p className="wt-sub">{h.sub}</p>
+              </div>
+            ))}
+          </div>
+          <div ref={ctaRef} className="wt-mcta-at" inert={st < 4}><AskCta className={cx('wt-cta', 'wt-mcta', st >= 4 && 'is-on')} onAsk={onAsk} links={false} /></div>
+          <div ref={stepRef} className="wt-mstep"><Reasons cur={head} live onStep={goTo} className="wt-mreasons" /></div>
+        </div>
       </section>
     )
   }

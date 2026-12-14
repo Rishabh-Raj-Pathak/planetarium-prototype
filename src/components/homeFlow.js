@@ -806,7 +806,10 @@ function startStrands(host, g, map, frozen, pointer, drop = null) {
   const ayc = g.ay - top, fanH = Math.max(1, pageH - g.ay)
   const persp = (y) => 0.55 + 0.75 * clamp((y - ayc) / fanH, 0, 1) // 0.55 at the box, 1.3 at the bottom edge
   const draw = () => {
-    ctx.clearRect(0, cTop, W, cH)
+    // (Dec 14) the light canvas is in sky px only while it gathers (its transform carries -cTop); otherwise (phones) it
+    // starts at 0. Clearing at cTop there left the band under the box uncleared, and the lights piled up into a white
+    // wall on phones
+    ctx.clearRect(0, gathers ? cTop : 0, W, cH)
     if (lightOp === 0) return // the column has gone: nothing to draw until the page scrolls back
     ctx.globalCompositeOperation = 'lighter'
     ctx.lineCap = 'round'

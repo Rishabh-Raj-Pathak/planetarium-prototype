@@ -238,14 +238,15 @@ function Hub() {
 export default function Proof() {
   const rootRef = useRef(null), fitRef = useRef(null), fRef = useRef(null), rRef = useRef(null)
   const fShare = useRef(null), rShare = useRef(null)
-  const [fit, setFit] = useState({ s: 1, k: 1, stack: false })
+  const [fit, setFit] = useState({ s: 1, k: 1, kf: 1, kr: 1, stack: false })
   const [isStill] = useState(still) // reduced motion: the end frame from the start
   const [seenF, setSeenF] = useState(isStill) // the forecast planet has been looked at
   const [seenR, setSeenR] = useState(isStill) // the result planet has been looked at
 
   // the frame is a fixed 1440 x 1440 composition: scaled down to the column under 1440, never up. Narrow windows
   // (<= 1000) stack it; there each planet is scaled to the column, never under 0.8 (a bigger planet runs off the
-  // screen's edges rather than shrinking its text)
+  // screen's edges rather than shrinking its text). A planet that would end within 12px of the screen's edges, or just
+  // past them, grows to run 20px past each side instead (Dec 14: the forecast was 4px off a 375 screen)
   useLayoutEffect(() => {
     const el = fitRef.current
     if (!el) return
@@ -255,7 +256,10 @@ export default function Proof() {
       const w = el.clientWidth
       const s = stack ? 1 : Math.min(1, w / W)
       const k = stack ? Math.max(0.8, Math.min(1, w / 520)) : 1
-      setFit((f) => (Math.abs(f.s - s) < 0.0005 && Math.abs(f.k - k) < 0.0005 && f.stack === stack ? f : { s, k, stack }))
+      const vw = rootRef.current?.clientWidth || w + 32
+      const clear = (size) => (stack && size * k > vw - 24 ? Math.min(1, Math.max(k, (vw + 40) / size)) : k)
+      const kf = clear(480), kr = clear(560)
+      setFit((f) => (Math.abs(f.s - s) < 0.0005 && Math.abs(f.k - k) < 0.0005 && Math.abs(f.kf - kf) < 0.0005 && Math.abs(f.kr - kr) < 0.0005 && f.stack === stack ? f : { s, k, kf, kr, stack }))
     }
     const ro = new ResizeObserver(measure)
     ro.observe(el)
@@ -304,10 +308,10 @@ export default function Proof() {
             <h2 id="pf-heading" className="pf-heading">Amazon shoppers did what we said they would.</h2>
             <p className="pf-subhead">We locked our forecast the week before Prime Big Deal Days. When Numerator reported what real shoppers did, all six answers landed within three points.</p>
           </header>
-          <div ref={fRef} className="pf-slot" style={{ '--k': fit.k, height: Math.round(480 * fit.k) }}><Forecast shareRef={fShare} /></div>
+          <div ref={fRef} className="pf-slot" style={{ '--k': fit.kf, height: Math.round(480 * fit.kf) }}><Forecast shareRef={fShare} /></div>
           <div className="pf-checks">{CHECKS.map((c, i) => <Check key={c.value} {...c} i={i} stack />)}</div>
           <div className="pf-slot is-hub" style={{ '--k': fit.k, height: Math.round(160 * fit.k) }}><Hub /></div>
-          <div ref={rRef} className="pf-slot" style={{ '--k': fit.k, height: Math.round(560 * fit.k) }}><Result shareRef={rShare} /></div>
+          <div ref={rRef} className="pf-slot" style={{ '--k': fit.kr, height: Math.round(560 * fit.kr) }}><Result shareRef={rShare} /></div>
         </div>
       </section>
     )

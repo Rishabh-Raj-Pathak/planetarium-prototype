@@ -25,6 +25,9 @@ export const placeOf = (k) => (k === 0 ? 14 : k === 4 ? 304 : HOLD0 + SEG * k)
 export const C = [-180, 700] // the planet's centre; radius 480
 const R = 480
 export const STEP = 8 // degrees between names
+// phones (CanTest.jsx): the dial is turned on its side, the planet on top and the names along its lower rim; they
+// sit 20 degrees apart there so each name has room, while the planet's surface still turns 8 degrees a tab
+export const MSTEP = 20
 const smooth = (x) => { const u = clamp(x); return u * u * (3 - 2 * u) }
 
 // meridians (1031:747 "planet: meridians"): ellipses rx = R sin(longitude), ry = R, 15 degrees apart. They move 8
@@ -58,10 +61,10 @@ export function speck(s, t) {
 // the names' ticks (1031:747 "ticks: names"): a 20px stroke on the rim beside each name (r 486-506), white, its
 // alpha from a vertical gradient that peaks at the needle (0.6 at y 700, 0.24 200px away, 0 at 400). The one at the
 // needle hides: the needle stands there.
-export function nameTick(k, t) {
-  const th = (STEP * (k - t) * Math.PI) / 180, c = Math.cos(th), s = Math.sin(th)
+export function nameTick(k, t, step = STEP) {
+  const th = (step * (k - t) * Math.PI) / 180, c = Math.cos(th), s = Math.sin(th)
   const y = C[1] + 496 * s, d = Math.min(1, Math.abs(y - C[1]) / 400)
-  const a = (d < 0.5 ? 0.6 - 0.72 * d : 0.24 - 0.48 * (d - 0.5)) * smooth(Math.abs(STEP * (k - t)) / STEP)
+  const a = (d < 0.5 ? 0.6 - 0.72 * d : 0.24 - 0.48 * (d - 0.5)) * smooth(Math.abs(step * (k - t)) / step)
   return { x1: C[0] + 486.3 * c, y1: C[1] + 486.3 * s, x2: C[0] + 506.3 * c, y2: C[1] + 506.3 * s, a }
 }
 
@@ -69,20 +72,23 @@ export function nameTick(k, t) {
 export const align = (t, k) => 1 - smooth((Math.abs(t - k) - 0.06) / 0.22)
 
 // One frame of the dial: names, meridians, specks and ticks, written straight to the elements.
-export function drawDial(el, t) {
-  el.arms.forEach((a, k) => { a.style.transform = `rotate(${(STEP * (k - t)).toFixed(3)}deg)` })
+export function drawDial(el, t, step = STEP) {
+  el.arms.forEach((a, k) => { if (a) a.style.transform = `rotate(${(step * (k - t)).toFixed(3)}deg)` })
   el.meridians.forEach((m, j) => {
+    if (!m) return
     const { rx, a } = meridian(j, t)
     m.setAttribute('rx', rx.toFixed(2))
     m.setAttribute('stroke-opacity', a.toFixed(3))
   })
   el.specks.forEach((d, i) => {
+    if (!d) return
     const p = speck(SPECK_LIST[i], t)
     d.style.transform = `translate(${p.x.toFixed(2)}px, ${p.y.toFixed(2)}px)`
     d.style.opacity = p.a.toFixed(3)
   })
   el.ticks.forEach((l, k) => {
-    const p = nameTick(k, t)
+    if (!l) return
+    const p = nameTick(k, t, step)
     l.setAttribute('x1', p.x1.toFixed(2)); l.setAttribute('y1', p.y1.toFixed(2))
     l.setAttribute('x2', p.x2.toFixed(2)); l.setAttribute('y2', p.y2.toFixed(2))
     l.setAttribute('stroke-opacity', Math.max(0, p.a).toFixed(3))

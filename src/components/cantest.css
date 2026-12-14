@@ -353,7 +353,7 @@
 .is-still .ct-run *, .is-still .ct-fp-film, .is-still .ct-fp-photo, .is-still .ct-skel::after { animation: none !important; }
 .is-still .ct-name { transition: none; }
 
-/* ================================================================ narrow screens: names as tabs over one glimpse */
+/* ================================================================ narrow screens: the dial on its side over one glimpse */
 .ct-root.is-stack { overflow: hidden; padding: 96px 16px; }
 .ct-msky { position: absolute; left: 0; top: 0; width: 1440px; height: 1160px; transform-origin: 0 0; transform: scale(var(--sky-s, 1)); pointer-events: none; }
 .ct-msky > .ct-sky { position: absolute; }
@@ -361,23 +361,45 @@
 .is-stack .ct-head { position: relative; left: auto; top: auto; width: auto; height: auto; display: flex; flex-direction: column; gap: 12px; }
 .is-stack .ct-h { position: static; width: auto; max-width: 512px; font-size: 32px; line-height: 40px; letter-spacing: -1.28px; text-wrap: balance; }
 .is-stack .ct-sub { position: static; width: auto; max-width: 480px; font-size: 16px; line-height: 24px; text-wrap: pretty; }
-.ct-mtabs { display: flex; flex-wrap: wrap; gap: 8px; }
-/* phones: one row that runs past the screen's edge and scrolls under the thumb (the picked tab scrolls into view) */
-@media (max-width: 640px) {
-  .ct-mtabs { flex-wrap: nowrap; margin: 0 -16px; padding: 2px 16px; overflow-x: auto; scroll-padding: 0 16px; scrollbar-width: none; overscroll-behavior-x: contain;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 24px), transparent); }
-  .ct-mtabs::-webkit-scrollbar { display: none; }
-  .ct-mtab { height: 36px; padding: 0 14px; border-radius: 18px; }
-}
-.ct-mtab:active { transform: scale(0.97); }
-.ct-mtab { transition: color 180ms var(--ease-ui), transform 180ms var(--ease-ui); }
-/* the glimpse comes in from the side the tabs were walked to (and a swipe goes the same way); vertical drags stay the page's */
+/* the dial on its side (Dec 14): the planet hangs from the top of the box with the names along its lower rim, the lit
+   one under the needle. The box fades into the page at its top and at both sides, so the names past the screen's
+   edge read as waiting there. A sideways slide turns it (CanTest.jsx); vertical drags stay the page's */
+.ct-mdialbox { position: relative; z-index: 2; margin: 0 -16px -32px; height: 246px; touch-action: pan-y; user-select: none; -webkit-user-select: none; --ds: 0.85; }
+.ct-mdialclip { position: absolute; inset: 0; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 40%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, transparent, #000 40%), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask-composite: intersect; }
+.ct-mdial { transform-origin: 0 0; }
+.ct-mdial .ct-corner-fade { display: none; }
+/* each name undoes the dial's turn on its side, so it reads level and follows the rim's curve */
+.ct-mdial .ct-name { left: 520px; translate: -50% 0; transform: matrix(0, 1, 1, 0, 0, 0) scale(var(--k)); transform-origin: 50% 50%; -webkit-touch-callout: none; }
+.ct-mdial .ct-name::before { content: ''; position: absolute; inset: -8px -6px; }
+.ct-mdial .ct-name:active { color: rgba(255,255,255,0.8); }
+
+/* the lit name's light: a ray down from the name (the desktop trace, 600 ms, --ease-travel), a flare where it lands,
+   then the glimpse's top edge lit outwards from the middle */
+.ct-mray { position: absolute; inset: 0; pointer-events: none; }
+.ct-mray > span { position: absolute; display: block; mix-blend-mode: plus-lighter; }
+.ct-mray-line { left: calc(50% - 0.5px); width: 1px; top: calc(236px * var(--ds)); bottom: 0; transform-origin: 50% 0; animation: ct-mrun 600ms var(--ease-travel) both;
+  background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,0.16) 12%, rgba(255,255,255,0.1) 60%, rgba(128,224,255,0.34) 88%, rgba(128,224,255,0.85)); }
+.ct-mray-glow { left: calc(50% - 2px); width: 4px; bottom: 0; height: 40px; animation: ct-fade 240ms var(--ease-out) 420ms both;
+  background: linear-gradient(180deg, rgba(46,199,255,0), rgba(46,199,255,0.35) 60%, rgba(128,224,255,0.9));
+  -webkit-mask: linear-gradient(90deg, transparent, #000 50%, transparent); mask: linear-gradient(90deg, transparent, #000 50%, transparent); }
+.ct-mray-land { left: calc(50% - 24px); width: 48px; bottom: -6px; height: 12px; animation: ct-pop 360ms var(--ease-out) 500ms both;
+  background: radial-gradient(closest-side, rgba(220,246,255,0.9), rgba(46,199,255,0.42) 48%, rgba(46,199,255,0)); }
+.ct-mray-edge { left: 16px; right: 16px; bottom: -0.5px; height: 1px; transform-origin: 50% 50%; animation: ct-medge 900ms var(--ease-out) 520ms both;
+  background: linear-gradient(90deg, rgba(46,199,255,0), rgba(128,224,255,0.4) 28%, rgba(232,250,255,0.9) 50%, rgba(128,224,255,0.4) 72%, rgba(46,199,255,0)); }
+/* the Ad tab: the light lands on Priya's phone (as on desktop), centred under the needle, and lights only its top */
+.ct-mray.is-ad .ct-mray-edge { left: calc(50% - 64px); right: auto; width: 128px; }
+.is-stack .ct-mpanels .ct-p-ad .ct-show { transform: scale(var(--s)) translateX(calc(-1 * var(--sx) + 172px)); }
+@keyframes ct-mrun { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes ct-medge { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: none; } }
+.is-still .ct-mray > span { animation: none !important; }
+
+/* the glimpse comes in from the side the dial was turned to (and a swipe on it goes the same way) */
 .ct-mpanels { touch-action: pan-y; }
-.ct-mtab { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 16px; cursor: pointer; font: 400 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif;
-  color: rgba(255,255,255,0.6); background: rgba(255,255,255,0.04); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
-  transition: color 180ms var(--ease-ui); }
-.ct-mtab.is-on { color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.32); }
-.ct-mtab:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 2px; }
+/* the glimpse first, where the light lands; its title and line under it */
+.is-stack .ct-mpanels .ct-showbox { order: -1; margin-top: 0; }
+.is-stack .ct-mpanels .ct-title { margin-top: 12px; }
 .is-stack .ct-panel { display: none; flex-direction: column; gap: 12px; }
 .is-stack .ct-panel.is-on { display: flex; animation: ct-fade 320ms var(--ease-out) both; }
 .is-stack .ct-mpanels.is-fwd .ct-panel.is-on { animation: ct-in-r 360ms var(--ease-out) both; }

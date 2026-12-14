@@ -353,20 +353,59 @@
 .gb-root.is-stack .gb-pw { left: 0; top: 0; transform-origin: 0 0; scale: var(--s, 1); }
 .gb-root.is-stack .gb-arch { left: 0; top: auto; bottom: 0; width: 100%; height: 40%; background: linear-gradient(180deg, rgba(14,14,14,0), #0e0e0e); }
 
-/* ---------- phones and tablets (stacked): the window, and the light falling down a rail ----------
-   The answers stand in a column, indented off the rail that runs from under the question's mark (26px in: the pill's
-   16px padding + half the 20px mark) down to the window's edge. Each answer slides in off the rail as the falling
-   front passes it (--at, measured in GetBack.jsx), so the stream lights them in order and lands on the window. */
-.gb-root.is-stack .gb-answers { position: relative; z-index: auto; width: 100%; box-sizing: border-box; padding-left: 40px; }
-.gb-root.is-stack .gb-tag, .gb-root.is-stack .gb-tag.is-r { z-index: 2; --dir: 270deg; transform: translate3d(-12px, 0, 0) scale(0.96); transform-origin: 0 50%; }
+/* ---------- phones and tablets (stacked): the answers two by two, the light falling between them ----------
+   As on desktop: the question on top, the "would buy" answers on the left and the "would not" on the right, and the
+   light falls down the middle from under the question onto the middle of the window's edge. Each pair slides in from
+   the middle as the falling front passes it (--at, measured in GetBack.jsx), then the light lands and runs out along
+   the edge both ways. */
+.gb-root.is-stack .gb-q { width: 100%; max-width: 560px; align-self: center; }
+.gb-root.is-stack .gb-answers { position: relative; z-index: auto; width: 100%; max-width: 640px; align-self: center; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; row-gap: 12px; padding: 0; }
+.gb-root.is-stack .gb-tag { z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "v faces" "label label" "quote quote";
+  align-items: center; column-gap: 8px; row-gap: 0; max-width: none; min-height: 0; height: auto; padding: 12px; border-radius: 16px; white-space: normal; }
+.gb-root.is-stack .gb-tag-v { grid-area: v; font-size: 20px; line-height: 24px; letter-spacing: -0.4px; }
+.gb-root.is-stack .gb-faces { grid-area: faces; }
+.gb-root.is-stack .gb-sr { grid-area: label; margin-top: 2px; font-size: 12px; line-height: 16px; color: rgba(255,255,255,0.6); }
+.gb-root.is-stack .gb-colon { display: none; }
+.gb-root.is-stack .gb-tag-q { grid-area: quote; margin-top: 8px; overflow: visible; font-size: 13px; line-height: 18px; color: rgba(255,255,255,0.85); text-wrap: pretty; }
 .gb-root.is-stack.is-on .gb-tag { transform: none;
   transition: opacity 320ms var(--gb-in) var(--at, 880ms), transform 420ms var(--gb-arrive) var(--at, 880ms); }
 .gb-root.is-stack.is-on .gb-face {
   transition: opacity 200ms var(--gb-in) calc(var(--at, 880ms) + 120ms + var(--j) * 60ms), transform 300ms var(--gb-pop) calc(var(--at, 880ms) + 120ms + var(--j) * 60ms); }
 .gb-root.is-stack .gb-lower { position: relative; z-index: 2; }
-/* phones: the study panel only (the sidebar is cropped off at the column's edge) */
-.gb-fit.is-crop .gb-pw { left: calc(-234px * var(--s, 1)); }
-.gb-fit.is-crop .gb-lower { border-radius: 12px; }
+
+/* phones: the study as the product lays it out on a phone, at full size: no sidebar, the report in one column, the
+   window fading into the page under its first card ("Do this first", the study's answer, stays in view) */
+.gb-fit.is-mob .gb-lower { height: 740px; border-radius: 16px; }
+.gb-fit.is-mob .gb-pw { position: relative; width: 100%; height: auto; scale: none; }
+.gb-fit.is-mob .pw-app { position: relative; width: 100%; height: auto; display: block; }
+.gb-fit.is-mob .pw-side { display: none; }
+.gb-fit.is-mob .pw-content { padding: 0; }
+.gb-fit.is-mob .pw-panel { width: 100%; border-radius: 0; }
+.gb-fit.is-mob .pw-top { height: 48px; padding: 0 12px 0 16px; gap: 12px; }
+.gb-fit.is-mob .pw-crumbs { flex: 1 1 auto; min-width: 0; }
+.gb-fit.is-mob .pw-crumbs > span:first-child, .gb-fit.is-mob .pw-crumbs > i, .gb-fit.is-mob .pw-crumbs > b { display: none; }
+.gb-fit.is-mob .pw-crumb-test { max-width: none; color: #fff; font-weight: 500; }
+.gb-fit.is-mob .pw-actions { gap: 8px; }
+.gb-fit.is-mob .pw-actions-group:first-child, .gb-fit.is-mob .pw-actions > img { display: none; }
+.gb-fit.is-mob .pw-tabs-row { flex-direction: column; }
+.gb-fit.is-mob .pw-tabs { flex: none; gap: 20px; padding: 0 16px; }
+.gb-fit.is-mob .pw-chips { padding: 10px 16px; overflow: hidden; }
+.gb-fit.is-mob .pw-hero { flex-direction: column; }
+.gb-fit.is-mob .pw-hero-main { gap: 12px; padding: 20px 16px; }
+.gb-fit.is-mob .pw-hero-main { align-items: stretch; }
+.gb-fit.is-mob .pw-hero-text { min-width: 0; }
+.gb-fit.is-mob .pw-idea, .gb-fit.is-mob .pw-title, .gb-fit.is-mob .pw-para { width: auto; min-width: 0; }
+.gb-fit.is-mob .pw-title { font-size: 22px; line-height: 28px; letter-spacing: -1.1px; }
+.gb-fit.is-mob .pw-para { font-size: 14px; line-height: 20px; }
+.gb-fit.is-mob .pw-asked { align-items: flex-start; }
+.gb-fit.is-mob .pw-asked-tag { flex: none; }
+.gb-fit.is-mob .pw-asked-q { flex: 1 1 auto; width: auto; }
+.gb-fit.is-mob .pw-trust { justify-content: space-between; gap: 16px; padding: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.06); }
+.gb-fit.is-mob .pw-legend { gap: 8px; }
+.gb-fit.is-mob .pw-donut { zoom: 0.66; }
+.gb-fit.is-mob .pw-cards { flex-direction: column; gap: 12px; padding: 16px; }
+.gb-fit.is-mob .pw-card { width: auto; height: auto; min-height: 168px; padding-right: 96px; }
 
 .gb-rail { position: absolute; left: 0; right: 0; top: -32px; bottom: -32px; pointer-events: none; list-style: none;
   --gb-mfall: cubic-bezier(0.4, 0, 0.75, 0.3); }
@@ -374,51 +413,52 @@
 /* behind the window: the dome and its dust, the landing bell, the motes round the beam */
 .gb-m-dome { z-index: 1; left: -16px; width: calc(100% + 32px); height: auto; bottom: 0; translate: 0 5%; transform: translate3d(0, 12px, 0) scale(0.96); transform-origin: 50% 95%; }
 .gb-m-dust { z-index: 1; left: -8px; width: calc(100% + 16px); height: auto; bottom: 0; translate: 0 2%; }
-.gb-m-landing { z-index: 1; left: -101px; bottom: -15px; width: 254px; height: 142px; transform: scale(0.14, 0.07); transform-origin: 127px 127px; }
-.gb-m-motes { z-index: 1; left: -26px; bottom: 0; width: 104px; height: 145px; transform: translate3d(0, 8px, 0) scale(0.72); transform-origin: 52px 100%; }
-.gb-m-lip { z-index: 1; left: 12px; top: -6px; width: 28px; height: 16px; transform: scale(0.3, 0.2); transform-origin: 14px 6px; }
-.gb-root.is-on .gb-m-dome { opacity: 1; transform: none; transition: opacity 1100ms var(--gb-in) 1520ms, transform 1100ms var(--gb-reveal) 1520ms; }
+.gb-m-landing { z-index: 1; left: calc(50% - 127px); bottom: -15px; width: 254px; height: 142px; transform: scale(0.12, 0.06); transform-origin: 127px 127px; }
+.gb-m-motes { z-index: 1; left: calc(50% - 52px); bottom: 0; width: 104px; height: 145px; transform: translate3d(0, 8px, 0) scale(0.64); transform-origin: 52px 100%; }
+.gb-m-lip { z-index: 1; left: calc(50% - 14px); top: -6px; width: 28px; height: 16px; transform: scale(0.3, 0.2); transform-origin: 14px 6px; }
+.gb-root.is-on .gb-m-dome { opacity: 0.8; transform: none; transition: opacity 1100ms var(--gb-in) 1520ms, transform 1100ms var(--gb-reveal) 1520ms; }
 .gb-root.is-on .gb-m-dust { opacity: 1; transition: opacity 1600ms var(--gb-in) 1760ms; }
-.gb-root.is-on .gb-m-landing { opacity: 1; transform: scale(0.72); transition: opacity 140ms var(--gb-in) 1500ms, transform 700ms var(--gb-reveal) 1500ms; }
-.gb-root.is-on .gb-m-motes { opacity: 1; transform: scale(0.72); transition: opacity 900ms var(--gb-in) 1600ms, transform 1600ms var(--gb-reveal) 1600ms; }
+.gb-root.is-on .gb-m-landing { opacity: 0.85; transform: scale(0.6); transition: opacity 140ms var(--gb-in) 1500ms, transform 700ms var(--gb-reveal) 1500ms; }
+.gb-root.is-on .gb-m-motes { opacity: 1; transform: scale(0.64); transition: opacity 900ms var(--gb-in) 1600ms, transform 1600ms var(--gb-reveal) 1600ms; }
 .gb-root.is-on .gb-m-lip { opacity: 1; transform: none; transition: opacity 160ms var(--gb-in) 160ms, transform 260ms var(--gb-in) 160ms; }
 
 /* the needle, uncovered behind its falling front: the window slides down and the picture the other way, so the light
    stays put while it's uncovered; its soft lower 24px lands past the window's edge, under the landing */
-.gb-m-pour { position: absolute; z-index: 1; left: -9px; top: 0; bottom: -24px; width: 70px; overflow: hidden; opacity: 0; mix-blend-mode: plus-lighter;
+.gb-m-pour { position: absolute; z-index: 1; left: calc(50% - 35px); top: 0; bottom: -24px; width: 70px; overflow: hidden; opacity: 0; mix-blend-mode: plus-lighter;
   transform: translateY(-100%); -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 24px), transparent);
   transition: opacity var(--gb-out), transform var(--gb-out); }
 .gb-m-pour img { position: absolute; left: 0; top: 0; display: block; width: 70px; height: calc(100% - 24px); max-width: none; opacity: 0.7; transform: translateY(100%); transition: transform var(--gb-out), opacity var(--gb-out); }
 .gb-root.is-on .gb-m-pour { opacity: 1; transform: none; transition: opacity 120ms linear 320ms, transform 1200ms var(--gb-mfall) 320ms; }
 .gb-root.is-on .gb-m-pour img { opacity: 1; transform: none; transition: transform 1200ms var(--gb-mfall) 320ms, opacity 600ms var(--gb-in) 1520ms; }
 /* its front: one of the needle's pulses riding the leading edge, drawn out as it speeds up, gone into the landing */
-.gb-m-front { position: absolute; z-index: 1; left: 14px; top: 0; bottom: 0; width: 24px; opacity: 0; transform: translateY(-100%); transition: opacity var(--gb-out), transform var(--gb-out); }
+.gb-m-front { position: absolute; z-index: 1; left: calc(50% - 12px); top: 0; bottom: 0; width: 24px; opacity: 0; transform: translateY(-100%); transition: opacity var(--gb-out), transform var(--gb-out); }
 .gb-m-front img { position: absolute; left: 0; bottom: -18px; display: block; width: 24px; height: 48px; max-width: none; mix-blend-mode: plus-lighter; transform: scaleY(0.6); transform-origin: 12px 30px; transition: transform var(--gb-out); }
 .gb-root.is-on .gb-m-front { transform: none; transition: transform 1200ms var(--gb-mfall) 320ms; animation: gb-mfront 1300ms linear 280ms both; }
 .gb-root.is-on .gb-m-front img { transform: scaleY(2); transition: transform 1200ms var(--gb-mfall) 320ms; }
 @keyframes gb-mfront { 0% { opacity: 0; } 6% { opacity: 1; } 94% { opacity: 1; } 100% { opacity: 0; } }
-/* the pulses that keep running down the rail once it has landed: each rides a rail-tall track from the top to the edge */
-.gb-m-flow { position: absolute; z-index: 1; left: 14px; top: 0; bottom: 0; width: 24px; opacity: 0; transition: opacity var(--gb-out); }
+/* the pulses that keep running down the needle once it has landed: each rides a rail-tall track from the top to the edge */
+.gb-m-flow { position: absolute; z-index: 1; left: calc(50% - 12px); top: 0; bottom: 0; width: 24px; opacity: 0; transition: opacity var(--gb-out); }
 .gb-m-track { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transform: translateY(-100%); }
 .gb-m-track img { position: absolute; left: 0; bottom: -18px; display: block; width: 24px; height: 48px; max-width: none; mix-blend-mode: plus-lighter; }
 .gb-root.is-on .gb-m-flow { opacity: 1; transition: opacity 600ms var(--gb-in) 1700ms; }
 .gb-root.is-on .gb-m-track { animation: gb-mpulse 2200ms cubic-bezier(0.4, 0, 0.8, 0.45) calc(1700ms + var(--k) * 730ms) infinite both; }
 @keyframes gb-mpulse { 0% { transform: translateY(-100%); opacity: 0; } 18% { opacity: 0.5; } 74% { opacity: 1; } 100% { transform: translateY(0); opacity: 0; } }
 
-/* in front of the window: the light running along its edge from where it landed, the spill over its top, the impact */
-.gb-m-run { position: absolute; z-index: 3; left: -8px; right: -8px; bottom: -16px; height: 24px; opacity: 0; transform: scaleX(0); transform-origin: 34px 50%; transition: opacity var(--gb-out), transform var(--gb-out); }
+/* in front of the window: the light running out along its edge both ways from the middle, the spill over its top, the
+   impact where it lands (with a brief splash) */
+.gb-m-run { position: absolute; z-index: 3; left: -8px; right: -8px; bottom: -16px; height: 24px; opacity: 0; transform: scaleX(0); transform-origin: 50% 50%; transition: opacity var(--gb-out), transform var(--gb-out); }
 .gb-m-run img { display: block; width: 100%; height: 100%; max-width: none; mix-blend-mode: plus-lighter; }
-.gb-root.is-on .gb-m-run { opacity: 1; transform: none; transition: opacity 200ms var(--gb-in) 1520ms, transform 1300ms var(--gb-reveal) 1520ms; }
-.gb-m-spill { z-index: 3; left: -8px; width: calc(100% + 16px); height: auto; bottom: 0; translate: 0 51%; transform: scaleX(0.5); transform-origin: 34px 49%; }
-.gb-root.is-on .gb-m-spill { opacity: 1; transform: none; transition: opacity 900ms var(--gb-in) 1520ms, transform 1300ms var(--gb-reveal) 1520ms; }
-.gb-m-impact { z-index: 3; left: -114px; bottom: -33px; width: 280px; height: 68px; transform: scale(0.22, 0.36); transform-origin: 140px 35px; }
-.gb-root.is-on .gb-m-impact { opacity: 1; transform: scale(0.72); transition: opacity 160ms var(--gb-in) 1510ms, transform 700ms var(--gb-reveal) 1510ms; }
+.gb-root.is-on .gb-m-run { opacity: 0.9; transform: none; transition: opacity 200ms var(--gb-in) 1520ms, transform 1300ms var(--gb-reveal) 1520ms; }
+.gb-m-spill { z-index: 3; left: -8px; width: calc(100% + 16px); height: auto; bottom: 0; translate: 0 51%; transform: scaleX(0.5); transform-origin: 50% 49%; }
+.gb-root.is-on .gb-m-spill { opacity: 0.8; transform: none; transition: opacity 900ms var(--gb-in) 1520ms, transform 1300ms var(--gb-reveal) 1520ms; }
+.gb-m-impact { z-index: 3; left: calc(50% - 140px); bottom: -33px; width: 280px; height: 68px; transform: scale(0.2, 0.32); transform-origin: 140px 35px; }
+.gb-root.is-on .gb-m-impact { opacity: 0.9; transform: scale(0.6); transition: opacity 160ms var(--gb-in) 1510ms, transform 700ms var(--gb-reveal) 1510ms; }
 .gb-root.is-on .gb-m-impact.gb-m-splash { opacity: 0; transform: none; transition: none; animation: gb-msplash 900ms var(--gb-in) 1510ms both; }
-@keyframes gb-msplash { 0% { opacity: 0; transform: scale(0.29, 0.43); } 16% { opacity: 1; } 100% { opacity: 0; transform: scale(1.15, 0.94); } }
+@keyframes gb-msplash { 0% { opacity: 0; transform: scale(0.24, 0.36); } 16% { opacity: 0.8; } 100% { opacity: 0; transform: scale(0.96, 0.78); } }
 
 @media (prefers-reduced-motion: reduce) {
   .gb-m-front, .gb-m-splash { display: none; }
-  /* the rail at rest: two pulses where the desktop's needle keeps them */
+  /* the needle at rest: two pulses where the desktop's needle keeps them */
   .gb-m-track:nth-child(1) { opacity: 0.56; transform: translateY(-60%); }
   .gb-m-track:nth-child(2) { opacity: 1; transform: translateY(-20%); }
 }

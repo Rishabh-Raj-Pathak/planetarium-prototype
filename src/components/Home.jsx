@@ -354,7 +354,10 @@ export default function Home({ onSignIn }) {
         const pageH = Math.max(h, ay + 320)
         setL({
           mode: 'phone', w, h, pageH, s: size, size, x0: 0, y0: 0,
-          ax: w / 2, ay, sx: Math.max(w / 760, size), sy: Math.max(size, (pageH - ay) / 352), yTop: 0, kTop: ay / 548,
+          // Dec 14 (Rishabh: the light under the box was a blown-out white wall on phones): the fan is drawn wider than
+          // the screen (1040 of its 1440 across the phone), so its threads spread out with dark between them, as on
+          // desktop, instead of the bright centre squeezed into 390px
+          ax: w / 2, ay, sx: Math.max(w / 1040, 0.34), sy: Math.max(size, (pageH - ay) / 352), yTop: 0, kTop: ay / 548,
           left: 0, right: W,
         })
       }

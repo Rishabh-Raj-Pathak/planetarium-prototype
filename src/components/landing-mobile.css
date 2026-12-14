@@ -81,3 +81,9 @@
   .hm-root .fq-root.is-stack .fq-stage { gap: 48px; padding: 80px 16px; }
   .hm-root .rm-root.is-stack .rm-stage { padding: 80px 16px 32px; }
 }
+
+/* ---------- the hero's light on phones ----------
+   The painted fan fades out over the bottom of the first screen, so it hands over to the audiences section instead of
+   ending in a bright edge at the fold (each layer fades on its own: a faded group would flatten the added light) */
+.is-phone .hm-streams-art { -webkit-mask-image: linear-gradient(180deg, #000 74%, transparent 98%); mask-image: linear-gradient(180deg, #000 74%, transparent 98%); }
+.is-phone .hm-strands { -webkit-mask-image: linear-gradient(180deg, #000 40%, transparent 96%); mask-image: linear-gradient(180deg, #000 40%, transparent 96%); }

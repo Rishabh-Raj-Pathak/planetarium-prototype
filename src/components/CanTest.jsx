@@ -3,7 +3,8 @@ import './cantest.css'
 import FrameSky from './FrameSky.jsx'
 import PrimaryCta from './PrimaryCta.jsx'
 import { SHOWS } from './CanTestWindows.jsx'
-import { C, PIN, SPECK_LIST, align, drawDial, placeOf, tAt } from './canTestMotion.js'
+import { C, MSTEP, PIN, SPECK_LIST, align, drawDial, placeOf, tAt } from './canTestMotion.js'
+import { bezier } from './tripEase.js'
 
 /* "What you can test", the landing page's sixth section (Figma website file: state 1 is 1031:696, states 2-5 and the
    notes are in 1033:2159). After the proof the visitor asks: what can I bring? Five kinds of test sit on the rim of a
@@ -20,7 +21,9 @@ import { C, PIN, SPECK_LIST, align, drawDial, placeOf, tAt } from './canTestMoti
    - the names are a real tablist; a click scrolls the page to that tab's place.
    - reduced motion: no turn, the scroll picks the tab and the panels crossfade in 200 ms.
    Laws: Hick (one test at a time), Jakob (tabs), serial position (Website first, Pricing last), Von Restorff (one lit
-   name). Narrow screens (<= 1000) stack: the names become a row of tabs over the active glimpse. */
+   name). Narrow screens (<= 1000) stack (Dec 14): the same dial turned on its side, the planet on top and the names
+   along its lower rim. Slide it (it follows the finger and settles on the nearest name) or tap a name; the lit one
+   sends its light down onto the glimpse, and the title and line follow the glimpse. */
 
 const cx = (...c) => c.filter(Boolean).join(' ')
 const W = 1440, H = 1160
@@ -29,6 +32,10 @@ const W = 1440, H = 1160
 // takes hold, so the turn always has the whole screen at full size on a 900px-tall window.
 const NAV = 80, BAND = [300, 1062], ROOM = 32
 const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+// phones: the dial on its side. The box shows the frame from x 130 (the planet's lower cap) to the light's foot; the
+// names sit 520 out, MSTEP apart; PXT is how far a finger moves for one name
+const MX0 = 130, MX1 = 420, PXT = 150
+const easeOut = bezier(0.22, 1, 0.36, 1)
 
 // the frame's stars (1031:697): x, y, alpha
 const STARS = [[860,78,.2],[1230,308,.28],[866,124,.36],[388,660,.28],[744,36,.2],[172,96,.2],[564,1014,.36],[868,976,.28],[830,936,.2],[1398,232,.28],[876,1096,.2],[362,880,.2],[360,384,.2],[48,130,.2],[874,318,.28],[548,522,.36],[490,774,.2],[550,414,.2],[446,608,.28],[992,102,.36],[1344,942,.28],[204,306,.2],[816,304,.2],[516,1070,.36],[474,848,.2],[486,302,.28],[934,158,.2],[1384,406,.2],[1118,92,.36],[1030,22,.2],[416,590,.28],[722,972,.2],[298,330,.28],[418,346,.36],[1096,1052,.2],[676,1152,.2],[252,1132,.36],[656,1048,.2],[394,108,.2],[500,1070,.28],[1130,1064,.36],[1414,998,.2],[466,854,.36],[624,972,.36],[1296,146,.2],[502,452,.28]]
@@ -142,14 +149,6 @@ export default function CanTest({ onAsk }) {
     activeRef.current = k
     setActive(k)
   }
-  // stacked: the tab row scrolls the picked tab into view (it runs past the screen's edge on phones)
-  const tabRowRef = useRef(null)
-  useEffect(() => {
-    const row = tabRowRef.current, t = tabRefs.current[active]
-    if (!stack || !row || !t) return
-    const left = t.offsetLeft - (row.clientWidth - t.offsetWidth) / 2
-    row.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' })
-  }, [active, stack, reduced])
   // stacked: a sideways swipe on the glimpse walks to the next or previous tab (vertical drags stay the page's)
   const swipe = useRef(null)
   const onTouchStart = (e) => { const p = e.touches[0]; swipe.current = { x: p.clientX, y: p.clientY } }
@@ -161,6 +160,74 @@ export default function CanTest({ onAsk }) {
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return
     pick(Math.max(0, Math.min(TABS.length - 1, activeRef.current + (dx < 0 ? 1 : -1))))
   }
+
+  // stacked: the dial turns to the lit name (eased out), or follows the finger while it's slid; a tap on a name picks it
+  const mdialRef = useRef(null), mboxRef = useRef(null)
+  const md = useRef({ t: 0, raf: 0, drag: null, dragged: 0 }).current
+  const drawM = (t) => drawDial(dial, t, MSTEP)
+  const tweenTo = (k) => {
+    cancelAnimationFrame(md.raf)
+    if (reduced) { md.t = k; drawM(k); return }
+    const from = md.t, t0 = performance.now(), dur = Math.min(900, 420 + 200 * Math.abs(k - from))
+    const step = (now) => {
+      const u = Math.min(1, (now - t0) / dur)
+      md.t = from + (k - from) * easeOut(u)
+      drawM(md.t)
+      md.raf = u < 1 ? requestAnimationFrame(step) : 0
+    }
+    md.raf = requestAnimationFrame(step)
+  }
+  useEffect(() => { if (stack && !md.drag) tweenTo(active) }, [active, stack]) // eslint-disable-line react-hooks/exhaustive-deps
+  const band = (x) => x / (1 + x * 2.5) // past the first or last name the dial gives, then stops
+  const onDialDown = (e) => {
+    if (e.button > 0) return
+    cancelAnimationFrame(md.raf)
+    md.drag = { x: e.clientX, t0: md.t, moved: false, id: e.pointerId, trail: [[e.clientX, e.timeStamp]] }
+  }
+  const onDialMove = (e) => {
+    const d = md.drag
+    if (!d || e.pointerId !== d.id) return
+    const dx = e.clientX - d.x
+    if (!d.moved) { if (Math.abs(dx) < 6) return; d.moved = true; e.currentTarget.setPointerCapture?.(e.pointerId) }
+    let t = d.t0 - dx / PXT
+    if (t < 0) t = -band(-t); else if (t > 4) t = 4 + band(t - 4)
+    md.t = t
+    drawM(t)
+    d.trail.push([e.clientX, e.timeStamp]); if (d.trail.length > 6) d.trail.shift()
+    const k = Math.max(0, Math.min(4, Math.round(t)))
+    if (k !== activeRef.current) pick(k)
+  }
+  const onDialUp = (e) => {
+    const d = md.drag
+    if (!d || e.pointerId !== d.id) return
+    md.drag = null
+    if (!d.moved) return
+    md.dragged = e.timeStamp
+    // a flick carries on: the finger's last speed, projected about 140 ms ahead
+    const [ax, at] = d.trail[0], [bx, bt] = d.trail[d.trail.length - 1]
+    const v = (bx - ax) / Math.max(16, bt - at)
+    const k = Math.max(0, Math.min(4, Math.round(md.t - (v * 140) / PXT)))
+    pick(k)
+    tweenTo(k)
+  }
+  // the dial's place: the planet centred, its cap at the top of the box (frame x -> screen y, frame y -> screen x)
+  useLayoutEffect(() => {
+    if (!stack) return
+    const box = mboxRef.current, dl = mdialRef.current
+    if (!box || !dl) return
+    const place = () => {
+      const w = box.clientWidth, ds = Math.min(1, Math.max(0.78, w / 460))
+      dl.style.transform = `matrix(0, ${ds}, ${ds}, 0, ${(w / 2 - 700 * ds).toFixed(2)}, ${(-MX0 * ds).toFixed(2)})`
+      box.style.setProperty('--ds', ds)
+      box.style.height = `${Math.round((MX1 - MX0) * ds)}px`
+    }
+    const ro = new ResizeObserver(place)
+    ro.observe(box)
+    place()
+    md.t = activeRef.current
+    drawM(md.t)
+    return () => { ro.disconnect(); cancelAnimationFrame(md.raf) }
+  }, [stack]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // wide or narrow: the held screen needs 1000px of width and 70% of the frame's height
   useLayoutEffect(() => {
@@ -283,6 +350,7 @@ export default function CanTest({ onAsk }) {
 
   // a name: on the held screen it scrolls the page to that tab's place; stacked, it switches
   const choose = (k) => {
+    if (stack && performance.now() - md.dragged < 400) return // the end of a slide, not a tap
     if (stack || !scroller.current) { pick(k); return }
     const sc = scroller.current, y = geo.top + (placeOf(k) / 100) * geo.V
     if (sc.__smooth?.to) sc.__smooth.to(y)
@@ -309,6 +377,42 @@ export default function CanTest({ onAsk }) {
       aria-selected={k === active} tabIndex={k === active ? 0 : -1} className={cx(className, `is-d${Math.abs(k - active)}`, k === active && 'is-on')}
       onClick={() => choose(k)} onKeyDown={onKey}>{label(t)}</button>
   ))
+  // the dial: planet, meridians, specks, ticks, needle and names (`side`: phones, where it lies on its side)
+  const dialParts = (side) => (
+    <>
+      <img className="ct-body" src={T('planet-body.webp')} alt="" draggable="false" decoding="async" />
+      <svg className="ct-meridians" width="960" height="960" viewBox="0 0 960 960" aria-hidden="true">
+        <defs>
+          <linearGradient id="ct-mer" x1="480" y1="0" x2="480" y2="960" gradientUnits="userSpaceOnUse">
+            <stop stopColor="#7FE0FF" stopOpacity="0.26" />
+            <stop offset="0.07" stopColor="#7FE0FF" stopOpacity="0.16" />
+            <stop offset="0.17" stopColor="#7FE0FF" stopOpacity="0.05" />
+            <stop offset="0.3" stopColor="#7FE0FF" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {Array.from({ length: 6 }, (_, j) => (
+          <ellipse key={j} ref={(el) => { dial.meridians[j] = el }} cx="480" cy="480" rx="0" ry="480" transform="rotate(55 480 480)" stroke="url(#ct-mer)" fill="none" />
+        ))}
+      </svg>
+      {SPECK_LIST.map((_, i) => <span key={i} ref={(el) => { dial.specks[i] = el }} className="ct-speck" />)}
+      <Img src="ticks.svg" className="ct-ticks" />
+      <svg className="ct-nameticks" width="1" height="1" aria-hidden="true">
+        {TABS.map((t, k) => <line key={t.id} ref={(el) => { dial.ticks[k] = el }} stroke="#fff" strokeWidth="1" />)}
+      </svg>
+      <span className="ct-corner-fade is-top" /><span className="ct-corner-fade is-bottom" />
+      <div className="ct-needle" aria-hidden="true">
+        <Img src="limb-glow.webp" style={{ left: 291.9, top: 638.3, width: 12.567, height: 123.366 }} />
+        <Img src="limb-core.svg" style={{ left: 296.66, top: 649.8, width: 4.125, height: 100.497 }} />
+        <Img src="bloom.svg" style={{ left: 294, top: 680.5, width: 12, height: 40 }} />
+        <Img src="needle-flare.svg" style={{ left: 300, top: 690.5, width: 10, height: 20 }} />
+        <span className="ct-nglow" />
+        <span className="ct-nbeam" />
+      </div>
+      <div className="ct-names" role="tablist" aria-label="What you can test" aria-orientation={side ? 'horizontal' : 'vertical'} style={{ left: C[0], top: C[1] }}>
+        {tabs('ct-name', (t) => t.name).map((b, k) => <div key={k} ref={(el) => { dial.arms[k] = el }} className="ct-arm">{b}</div>)}
+      </div>
+    </>
+  )
   const rootClass = cx('ct-root', stack ? 'is-stack' : 'is-pin', reduced && 'is-still', seen && 'is-seen')
 
   if (stack) {
@@ -317,7 +421,14 @@ export default function CanTest({ onAsk }) {
         <div key="msky" className="ct-msky" aria-hidden="true" style={{ '--sky-s': skyS }}><FrameSky className="ct-sky" stars={STARS} frameW={W} frameH={H} view=".ct-root" area=".ct-root" /></div>
         <div key="col" className="ct-col">
           {head}
-          <div ref={tabRowRef} className="ct-mtabs" role="tablist" aria-label="What you can test">{tabs('ct-mtab', (t) => t.short)}</div>
+          {/* the dial on its side; it fades into the page at its top and sides, so more names read as waiting there */}
+          <div ref={mboxRef} className="ct-mdialbox" onPointerDown={onDialDown} onPointerMove={onDialMove} onPointerUp={onDialUp} onPointerCancel={onDialUp}>
+            <div className="ct-mdialclip">
+              <div ref={mdialRef} className="ct-dial ct-mdial">{dialParts(true)}</div>
+            </div>
+            {/* the lit name's light: down from the name onto the glimpse, then out along its top edge */}
+            {seen && <div key={active} className={cx('ct-mray', TABS[active].id === 'ad' && 'is-ad')} aria-hidden="true"><span className="ct-mray-line" /><span className="ct-mray-glow" /><span className="ct-mray-land" /><span className="ct-mray-edge" /></div>}
+          </div>
           <div className={cx('ct-mpanels', dir < 0 ? 'is-back' : 'is-fwd')} style={{ '--msw': Math.min(1, cw / 720) }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
             {TABS.map((t, i) => <Panel key={t.id} i={i} place={place(i)} onAsk={onAsk} reduced={reduced} />)}
           </div>
@@ -334,37 +445,7 @@ export default function CanTest({ onAsk }) {
         <div ref={stageRef} className="ct-stage">
           <FrameSky className="ct-sky" stars={STARS} frameW={W} frameH={H} view=".ct-flow" area=".ct-root" />
           <div ref={dialRef} className="ct-dial">
-            <img className="ct-body" src={T('planet-body.webp')} alt="" draggable="false" decoding="async" />
-            <svg className="ct-meridians" width="960" height="960" viewBox="0 0 960 960" aria-hidden="true">
-              <defs>
-                <linearGradient id="ct-mer" x1="480" y1="0" x2="480" y2="960" gradientUnits="userSpaceOnUse">
-                  <stop stopColor="#7FE0FF" stopOpacity="0.26" />
-                  <stop offset="0.07" stopColor="#7FE0FF" stopOpacity="0.16" />
-                  <stop offset="0.17" stopColor="#7FE0FF" stopOpacity="0.05" />
-                  <stop offset="0.3" stopColor="#7FE0FF" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              {Array.from({ length: 6 }, (_, j) => (
-                <ellipse key={j} ref={(el) => { dial.meridians[j] = el }} cx="480" cy="480" rx="0" ry="480" transform="rotate(55 480 480)" stroke="url(#ct-mer)" fill="none" />
-              ))}
-            </svg>
-            {SPECK_LIST.map((_, i) => <span key={i} ref={(el) => { dial.specks[i] = el }} className="ct-speck" />)}
-            <Img src="ticks.svg" className="ct-ticks" />
-            <svg className="ct-nameticks" width="1" height="1" aria-hidden="true">
-              {TABS.map((t, k) => <line key={t.id} ref={(el) => { dial.ticks[k] = el }} stroke="#fff" strokeWidth="1" />)}
-            </svg>
-            <span className="ct-corner-fade is-top" /><span className="ct-corner-fade is-bottom" />
-            <div className="ct-needle" aria-hidden="true">
-              <Img src="limb-glow.webp" style={{ left: 291.9, top: 638.3, width: 12.567, height: 123.366 }} />
-              <Img src="limb-core.svg" style={{ left: 296.66, top: 649.8, width: 4.125, height: 100.497 }} />
-              <Img src="bloom.svg" style={{ left: 294, top: 680.5, width: 12, height: 40 }} />
-              <Img src="needle-flare.svg" style={{ left: 300, top: 690.5, width: 10, height: 20 }} />
-              <span className="ct-nglow" />
-              <span className="ct-nbeam" />
-            </div>
-            <div className="ct-names" role="tablist" aria-label="What you can test" aria-orientation="vertical" style={{ left: C[0], top: C[1] }}>
-              {tabs('ct-name', (t) => t.name).map((b, k) => <div key={k} ref={(el) => { dial.arms[k] = el }} className="ct-arm">{b}</div>)}
-            </div>
+            {dialParts(false)}
           </div>
           {TABS.map((t, i) => <Panel key={t.id} i={i} place={place(i)} onAsk={onAsk} reduced={reduced} />)}
           <div ref={lightRef} className="ct-light" aria-hidden="true">{seen && <Light key={active} tab={active} />}</div>
