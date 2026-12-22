@@ -1,7 +1,7 @@
-/* The audience room: who sits where, how each person and seat is lit, and the walk-in. Ported from
-   audience-room/source/scene.js, the script that drew the Figma frames. Added here: `x0` and `x1`, the part of the room
-   on screen, so windows wider than the frame get more seats at the ends of the rows instead of a cut edge. */
-import { ARM, DIG, EAR, EARI, EARL, HAIR, NECK, R1, RND, ROLL, SEAT, SEATI, SKULL, STAND, TORSO, WEAR, caps, clamp, cres, lerp, ln, mix, setPx, sheen } from './theatre.js'
+/* The audience room: who sits where, and how each person and seat is lit. Ported from audience-room/source/scene.js, the
+   script that drew the Figma frames, less its walk-in. Added here: `x0` and `x1`, the part of the room on screen, so
+   windows wider than the frame get more seats at the ends of the rows instead of a cut edge. */
+import { ARM, DIG, EAR, EARI, EARL, HAIR, NECK, R1, RND, ROLL, SEAT, SEATI, SKULL, TORSO, WEAR, caps, clamp, cres, lerp, ln, mix, setPx, sheen } from './theatre.js'
 
 // ops: every shape goes to a row layer, so a row of people is a few dozen vectors instead of hundreds
 const M=(k,x,y,o={})=>{const t=(o.rot||0)*Math.PI/180,c=Math.cos(t),s=Math.sin(t),f=o.flip||1,sh=o.shear||0,px=o.px||0,py=o.py||0,sx=o.sx||1;return(u,v)=>{u*=f;const a=u-px,b=v-py;let U=px+a*c-b*s,V=py+a*s+b*c;U*=sx;return[R1(x+U*k),R1(y+(V+sh*U)*k)]}};
@@ -36,13 +36,11 @@ export function people(mode,add,o){const r=RND(o.seed),dark=mode==='dark',C=C2[m
  // round forms: lit side to shaded side, one gradient a person in the front rows
  const vol=(c,m,cy,rad,up,dn)=>{if(lod>1)return{fill:c};const a=m(l[0]*rad,cy+l[1]*rad),b=m(-l[0]*rad,cy-l[1]*rad);return{fill:[mix(c,dark?'#4f86d8':'#ffffff',up),c,mix(c,C.shade,dn)],vec:[...a,...b]}};
  const L=(z,d,m,s=1,cut=1e9)=>{if(!dark&&z!=='coll'&&lod<2)for(const[wd,b,p,op]of C.dim)add(Z[z+'D'],{fill:C.shade,op},tf(cres(d,[-l[0],-l[1]],wd*s,b,p,cut),m));C.lit.forEach(([c,wd,b,p,op],i)=>{if(i<C.lit.length-(4-lod))return;add(Z[z+'L']+i*.1,{fill:c,op,light:1,hot},tf(cres(d,l,wd*s*(lod>1&&i>1?1.5:1),b,p,cut),m))})};
- const T=o.stand?STAND.coat:TORSO(w,sl),W=WEAR[o.wr](w);
- if(o.stand){const pt=mix(ci,C.shade,dark?.35:.55);for(const[d,c,z]of[[STAND.shoeR,C.gear,-9],[STAND.legR,mix(pt,C.shade,.25),-8],[STAND.shoeL,C.gear,-7],[STAND.legL,pt,-6],[STAND.handL,sk,-5],[STAND.handR,sk,-5]]){add(z,{fill:c},tf(d,body));C.lit.slice(-2).forEach(([c2,wd,b,p,op],i)=>add(z+.1+i*.1,{fill:c2,op:op*.7,light:1,hot},tf(cres(d,l,wd,b,p,1e9,60),body)))}
-  for(const d of[STAND.armL,STAND.armR]){add(2.9,vol(ci,body,150,170,.2,.3),tf(d,body));C.lit.slice(-3).forEach(([c2,wd,b,p,op],i)=>add(2.95+i*.01,{fill:c2,op,light:1,hot},tf(cres(d,l,wd,b,p,1e9,50),body)))}}
- add(Z.torso,vol(ci,body,50,95,dark?.2:.3,dark?.35:.12),tf(T,body));L('torso',T,body,1,o.stand?300:118);if(o.pack){add(8.2,vol(C.gear===undefined?ci:mix(ci,dark?'#4a74b4':'#46cdea',dark?.3:.5),body,110,120,.2,.3),tf(STAND.pack,body));C.lit.slice(-3).forEach(([c2,wd,b,p,op],i)=>add(8.3+i*.01,{fill:c2,op,light:1,hot},tf(cres(STAND.pack,l,wd,b,p),body)));add(8.4,{stroke:C.seam,w:sm,op:.5},tf(STAND.packS,body))}
+ const T=TORSO(w,sl),W=WEAR[o.wr](w);
+ add(Z.torso,vol(ci,body,50,95,dark?.2:.3,dark?.35:.12),tf(T,body));L('torso',T,body,1,118);
  if(!H.over){add(Z.neck,{fill:mix(sk,C.shade,dark?.25:.1)},tf(NECK,body));if(lod<2)add(Z.neckS,{fill:C.shade,op:dark?.3:.14},tf('M-32,-66C-31,-50 -31,-40 -33,-28C-14,-16 14,-16 33,-28C31,-40 31,-50 32,-66Z',body));
   for(const x of W.x||[]){add(Z.coll,{fill:c2},tf(x,body));L('coll',x,body,.7,52)}
-  if(lod<2){add(Z.seam,{stroke:C.seam,w:sm*.8,op:dark?.4:.28},tf(o.stand?STAND.seam:W.s,body))}
+  if(lod<2){add(Z.seam,{stroke:C.seam,w:sm*.8,op:dark?.4:.28},tf(W.s,body))}
   add(Z.skin,vol(sk,head,-100,55,dark?.14:.25,dark?.3:.14),tf(SKULL,head));
   if(H.ear){add(Z.ear,{fill:mix(sk,C.shade,.08)},tf(EAR+EARL,head));if(lod<1)add(Z.ear+.1,{stroke:C.shade,w:sm*.8,op:.4},tf(EARI,head));for(const e of[EAR,EARL])C.lit.slice(lod?-1:-2).forEach(([c,wd,b,p,op],i)=>add(Z.earL+i*.1,{fill:c,op:op*.8,light:1,hot},tf(cres(e,l,wd,b,p,1e9,24),head)))}}
  const cl=H.over?pick(C.cloth):c2,tone={tie:C.tie,cloth:cl,cloth2:mix(ci,dark?'#6ea8ff':'#2f3aa8',dark?.22:.2),hair:hr,gear:C.gear};
@@ -88,11 +86,8 @@ export function plan(o={}){const G=Object.assign({},ROOM,o),r=RND(G.seed||11),P=
   P.push({row:i,block:b,grp:groupAt(th),who:WHO[groupAt(th)],seat:j,x:p.x,y:p.y,s:p.s,th,sl,lod:q.lod,t,wr:WEARS[Math.floor(v[0]*8)],seed:Math.floor(v[1]*1e9),tilt:(v[2]-.5)*9+clamp(-Math.sin(th)*6,-6,6),turn:-Math.sin(th)*4+(v[3]-.5)*2,dy:(v[4]-.5)*10,grow:.96+v[5]*.08,luck:v[6],empty:v[6]>.955,aisle:(j===0&&b>0)||(j===n-1&&b<5),n:a,own});if(own)a++}}
  const row=P.filter(p=>p.row===i),f=row.findIndex(p=>p.own);row.forEach((p,j)=>{p.n=j-f})});return{G,P}}
 export const bag=()=>{const O={};return{add:(z,s,d)=>{if(!d)return;const k=z.toFixed(2)+JSON.stringify(s);(O[k]=O[k]||{z,s,d:''}).d+=d},out:()=>Object.values(O).sort((a,b)=>a.z-b.z)}};
-export const drawPerson=(mode,G,p,e={})=>{const B=bag(),k=p.s/100;people(mode,B.add,{t:p.t,wr:p.wr,x:p.x,y:p.y+(p.dy-(e.up||0))*k,k:k*p.grow,l:toLight(G,p.x,p.y),seed:p.seed,lod:p.lod,shear:p.stand?0:p.sl,tilt:p.tilt+(e.tilt||0),turn:p.turn,hand:e.hand||0,hot:e.hot?1:0,stand:p.stand,pack:p.pack});return B.out()};
+export const drawPerson=(mode,G,p,e={})=>{const B=bag(),k=p.s/100;people(mode,B.add,{t:p.t,wr:p.wr,x:p.x,y:p.y+(p.dy-(e.up||0))*k,k:k*p.grow,l:toLight(G,p.x,p.y),seed:p.seed,lod:p.lod,shear:p.sl,tilt:p.tilt+(e.tilt||0),turn:p.turn,hand:e.hand||0,hot:e.hot?1:0});return B.out()};
 export const drawSeats=(mode,G,ps)=>{const B=bag();ps.forEach(p=>seat(mode,B.add,M(p.s/100,p.x,p.y,{shear:p.sl,sx:Math.max(.62,Math.cos(p.th*1.05))}),p.s/100,toLight(G,p.x,p.y),p.lod,p,p.row));return B.out()};
-// the walk-in: people step into the shot from behind us, go down the nearest aisle and along the row to their own seat, faster and faster
-export const hOf=R=>5.4+(7.4-R)/2.36*2.1;
-export function arrivals(G,P){const L=P.filter(p=>!p.empty).map(p=>({p,k:-p.row*.55+p.luck*3.2})).sort((a,b)=>a.k-b.k);L.forEach(({p},i)=>{const u=i/L.length,A=p.block>0?G.edge[p.block]:-9,B=p.block<5?G.edge[p.block+1]:9;p.via=Math.abs(p.th-A)<Math.abs(p.th-B)?A:B;p.go=3.4*Math.pow(u,.62);const q=G.rows[p.row].R;p.from=Math.min(7.55,q+1.5);p.d1=p.from-q;p.d2=q*Math.abs(p.th-p.via);p.dur=(p.d1+p.d2)/(1.05*(.85+.3*p.luck));p.end=p.go+p.dur});return Math.max(...L.map(o=>o.p.end))+.7}
 // the floor: one tread a row, a strip of light along its front edge
 export function floorOf(mode,G){const dark=mode==='dark',B=bag(),pt=p=>R1(p.x)+','+R1(p.y);const rows=[...G.rows.map(q=>({R:q.R,h:q.h})),{R:4.62,h:7.85}],hf=.5*(G.aw+.5)*G.hw;
  for(let a=1;a<6;a++){const th=G.edge[a],c=(R,h,s)=>proj(G,R,th+s*hf/R,h+G.floor);B.add(0,{carpet:1},'M'+pt(c(7.6,rows[0].h,-1))+'L'+pt(c(7.6,rows[0].h,1))+'L'+pt(c(a===3?1.6:3.6,8.2,1))+'L'+pt(c(a===3?1.6:3.6,8.2,-1))+'Z');

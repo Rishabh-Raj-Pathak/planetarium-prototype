@@ -5,7 +5,7 @@
 
    Everything is measured in canvas pixels: `k` of them to one unit of the 1440 frame. A sprite is
    [sheet, x, y, w, h, dx, dy]: where it is on its sheet, and where its corner goes in the room. */
-import { LIGHTS, bag, drawPerson, drawSeats, floorOf, people, plan, toLight } from './scene.js'
+import { LIGHTS, drawPerson, drawSeats, floorOf, plan } from './scene.js'
 import { hex, lerp } from './theatre.js'
 
 const SIDE = 2048
@@ -13,8 +13,6 @@ const CARPET = {
   dark: [[0, '#2f7df2', 0], [0.08, '#2f7df2', 0.02], [0.26, '#2459a8', 0.2], [0.5, '#1c3f78', 0.5], [0.75, '#152a4c', 0.6], [1, '#0b1018', 0.7]],
   light: [[0, '#a9e2f7', 0], [0.08, '#a9e2f7', 0.04], [0.28, '#a9dcf8', 0.5], [0.55, '#bcdcfb', 0.9], [1, '#d3defc', 1]],
 }
-// someone walking in is only ever seen down to here, row by row (head units); the front rows' legs are below the frame
-const LEGS = [340, 560, 760, 920, 920, 920, 920]
 const rgba = (c, a) => { const h = hex(c); return `rgba(${h[0]},${h[1]},${h[2]},${a})` }
 
 function painter(mode, G) {
@@ -50,7 +48,7 @@ const surface = (w, h) => {
 const done = (c) => (c.transferToImageBitmap ? c.transferToImageBitmap() : c)
 
 // the box a list of paths fills, in whole canvas pixels
-function box(list, k, cut = Infinity) {
+function box(list, k) {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9
   for (const { s, d } of list) {
     const n = d.match(/-?\d*\.?\d+/g), w = (s.w || 0) / 2
@@ -60,10 +58,10 @@ function box(list, k, cut = Infinity) {
     }
   }
   const l = Math.floor(x0 * k), t = Math.floor(y0 * k)
-  return { l, t, w: Math.ceil(x1 * k) - l + 1, h: Math.ceil(Math.min(y1, cut) * k) - t + 1 }
+  return { l, t, w: Math.ceil(x1 * k) - l + 1, h: Math.ceil(y1 * k) - t + 1 }
 }
 
-export function* bake({ mode, k, x0, x1, stand, part = 0, of = 1 }) {
+export function* bake({ mode, k, x0, x1, part = 0, of = 1 }) {
   const { G, P } = plan({ x0, x1 }), paint = painter(mode, G), mine = P.map((p, i) => i).filter((i) => !P[i].empty && i % of === part)
   // packs jobs onto sheets, tallest first, and gives each one's `put` its sprite
   function* sheets(jobs) {
@@ -80,9 +78,8 @@ export function* bake({ mode, k, x0, x1, stand, part = 0, of = 1 }) {
     for (const s of out) {
       const [c, ctx] = surface(s.w, s.h)
       for (const j of s.jobs) {
-        const q = j.k || k
         ctx.save(); ctx.beginPath(); ctx.rect(j.x, j.y, j.w, j.h); ctx.clip()
-        ctx.setTransform(q, 0, 0, q, j.x - j.l, j.y - j.t); paint(ctx, j.list); ctx.restore()
+        ctx.setTransform(k, 0, 0, k, j.x - j.l, j.y - j.t); paint(ctx, j.list); ctx.restore()
         j.put([s.n, j.x, j.y, j.w, j.h, j.l, j.t])
         yield null
       }
@@ -107,28 +104,19 @@ export function* bake({ mode, k, x0, x1, stand, part = 0, of = 1 }) {
     yield { step: 'stage', floor, rows, send: [floor.map, ...rows.map((r) => r.map)] }
   }
 
-  // 2. everyone in their seat, and everyone on their feet
-  const sit = {}, up = {}, standing = []
+  // 2. everyone in their seat
+  const sit = {}
   let jobs = []
   const seated = (list, i, into) => {
     into[i] = [null, null]
     for (const [n, l] of [[0, list.filter((q) => q.z < 9)], [1, list.filter((q) => q.z >= 9 && q.z < 30)]]) jobs.push({ list: l, ...box(l, k), put: (v) => { into[i][n] = v } })
   }
   for (const i of mine) {
-    const p = P[i]
-    seated(drawPerson(mode, G, p, {}), i, sit)
-    if (stand) {
-      // on their feet: a size up, lit as if they already stood at their own seat, drawn round their own neck. They are
-      // only seen walking, so they are not painted finer than this
-      const s = (p.s / 100) * 1.25, q = Math.min(k, 1.1), B = bag()
-      people(mode, B.add, { t: p.t, wr: p.wr, x: 0, y: 0, k: s, l: toLight(G, p.x, p.y), seed: p.seed, lod: Math.min(1, p.lod), shear: 0, tilt: 0, turn: 0, hand: 0, hot: 0, stand: 1, pack: p.luck < 0.3 })
-      const list = B.out().map((o) => (o.s.light ? { ...o, s: { ...o.s, light: 0, op: o.s.op * 0.8 } } : o))
-      standing.push({ list, k: q, ...box(list, q, LEGS[p.row] * s), put: (v) => { up[i] = [...v, q * s] } })
-    }
+    seated(drawPerson(mode, G, P[i], {}), i, sit)
     yield null
   }
-  const maps = yield* sheets(jobs), upMaps = yield* sheets(standing)
-  yield { step: 'people', sit, up, maps, upMaps, send: [...maps, ...upMaps] }
+  const maps = yield* sheets(jobs)
+  yield { step: 'people', sit, maps, send: maps }
 
   // 3. the same people lit, and their raised arms
   jobs = []

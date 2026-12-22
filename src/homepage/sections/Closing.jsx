@@ -10,9 +10,9 @@ import './closing.css'
 
 /* The last ask, the audience room (Figma website EXTERNAL: home 6:3502 and 6:11603, twin 47:5063 and 47:8420; how it
    behaves, 6:1774). A theatre seen from its back row: the prompt box is on stage, a planet comes up behind it, and six
-   audiences are in their seats between the aisles. People walk in and sit down, look at the pointer, sit up when it is
-   on them, put their hands up when a question is about them, and do a stadium wave when it is sent. The people are on
-   one canvas (../room); the box, the cards and the words are here.
+   audiences are in their seats between the aisles. They are seated from the start (nobody walks in), look at the
+   pointer, sit up when it is on them, put their hands up when a question is about them, and do a stadium wave when it
+   is sent. The people are on one canvas (../room); the box, the cards and the words are here.
    The dark planet is the homepage's own material (INTERNAL 2338:16616): its body and rim are a picture, its lines and
    specks turn slowly under that light (components/proofMotion.js, globe `c`).
    Laws: paradox of the active user (try it here), Doherty (a group answers in 70 ms), Hick with a way back (the three
@@ -72,7 +72,6 @@ export default function Closing({
 }) {
   const root = useRef(null), cv = useRef(null), say = useRef(null), room = useRef(null), box = useRef(null), cards = useRef([])
   const risen = useSeen(box) // the box is in view: the planet comes up behind it
-  const seen = useSeen(cv, '0px 0px -30% 0px') // the back rows are too: the walk is worth watching from its start
   const [close, setClose] = useState(false), [ready, setReady] = useState(false)
   const [text, setText] = useState(''), [type, setType] = useState('Website'), [hint, setHint] = useState(null)
   const [near, setNear] = useState(null), [ring, setRing] = useState(false), [sent, setSent] = useState(null), [left, setLeft] = useState([])
@@ -86,7 +85,7 @@ export default function Closing({
   // ---- the room
   const pointRef = useRef(null)
   useEffect(() => {
-    const r = createRoom(cv.current, { reduced: still(), onReady: () => setReady(true), onSeated: (id) => { cv.current.style.cursor = id ? 'pointer' : ''; pointRef.current(id) } })
+    const r = createRoom(cv.current, { reduced: still(), onReady: () => setReady(true), onFound: (id) => { cv.current.style.cursor = id ? 'pointer' : ''; pointRef.current(id) } })
     room.current = r
     const off = watch(cv.current, (v) => r.show(v), '0px')
     // it is painted while it is still well below the screen
@@ -101,7 +100,6 @@ export default function Closing({
     setReady(false) // a new theme: the crowd leaves with the old light and is there again in the new one
     go()
   }, [close, theme, scale, v0, v1])
-  useEffect(() => { if (seen) room.current?.enter() }, [seen])
   useEffect(() => { room.current?.set({ lit: match, hits, near: aim, saved }) }, [match, hits, aim, saved])
 
   // the dark planet turns; reduced motion and light keep it still
@@ -115,7 +113,7 @@ export default function Closing({
     clearTimeout(wait.current)
     wait.current = setTimeout(() => setNear(id), id ? 70 : 140)
   }
-  useEffect(() => { pointRef.current = point }) // for the room: the pointer was resting there before they sat down
+  useEffect(() => { pointRef.current = point }) // for the room: the pointer was resting there before the room was painted
   useEffect(() => () => clearTimeout(wait.current), [])
   const at = (e) => { const r = cv.current.getBoundingClientRect(); return [v0 + ((e.clientX - r.left) / r.width) * (v1 - v0), Y0 + ((e.clientY - r.top) / r.height) * TALL] }
   const over = (e) => {
