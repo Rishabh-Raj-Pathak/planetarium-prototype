@@ -5,6 +5,10 @@
     { "source": "/logo-setup", "destination": "/index.html" },
     { "source": "/logo-setup/", "destination": "/index.html" },
     { "source": "/old-homepage", "destination": "/index.html" },
-    { "source": "/old-homepage/", "destination": "/index.html" }
+    { "source": "/old-homepage/", "destination": "/index.html" },
+    { "source": "/behavioral-twin", "destination": "/index.html" },
+    { "source": "/behavioral-twin/", "destination": "/index.html" },
+    { "source": "/pricing", "destination": "/index.html" },
+    { "source": "/pricing/", "destination": "/index.html" }
   ]
 }

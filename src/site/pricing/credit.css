@@ -1,0 +1,75 @@
+/* What a credit buys. Frame values: 328 tall, the credit's centre at 308,182, its line at y 177, the rail at x 656, the
+   prices from x 680. In dark every line is light (core, glow); in light it is ink with a small moon where it lands. */
+.cdt { --mute: #62626a; } [data-theme='dark'] .cdt { --mute: #7c7c84; }
+.is-desk .cdt .hp-frame { height: 328px; }
+.is-desk .cdt .hp-h2 { position: absolute; left: 120px; top: 72px; }
+.cdt-art, .cdt-art > * { position: absolute; } .cdt-art { left: 0; top: 0; }
+.cdt-art img { display: block; max-width: none; }
+.cdt-coin { left: 266px; top: 140px; }
+[data-theme='light'] .cdt-coin { width: 82.5px; height: 82.5px; left: 266.75px; top: 140.75px; }
+.cdt-halo { left: 228px; top: 102px; width: 160px; height: 160px; }
+[data-theme='dark'] .cdt-halo { background: radial-gradient(50% 50% at 50% 50%, rgba(46,200,255,0.1), rgba(46,200,255,0.05) 42%, rgba(127,224,255,0.01) 70%, rgba(127,224,255,0)); }
+[data-theme='light'] .cdt-halo { background: radial-gradient(34px 8px at 50% 130px, rgba(91,101,149,0.4), rgba(91,101,149,0)), radial-gradient(60px 56px at 50% 92px, rgba(58,45,176,0.16), rgba(58,45,176,0)); }
+/* the line and the rail: a quiet one that is always there, and the lit one that the light draws over it */
+.cdt-line { left: 344px; top: 177px; width: 312px; height: 1px; } .cdt-post { left: 656px; top: 76px; width: 1px; height: 180px; }
+.cdt-ray { left: 344px; top: 167px; width: 312px; height: 20px; overflow: hidden; } .cdt-ray > i { position: absolute; inset: 0; }
+.cdt-rail { left: 650px; top: 76px; width: 12px; height: 180px; transform-origin: 50% 56%; } .cdt-rail > i { position: absolute; inset: 0; }
+.cdt-art:not(.is-lit) .cdt-ray, .cdt-art:not(.is-lit) .cdt-rail { opacity: 0; }
+[data-theme='light'] .cdt-line { background: linear-gradient(90deg, rgba(28,30,74,0.03), rgba(28,30,74,0.12)); }
+[data-theme='light'] .cdt-post { background: linear-gradient(180deg, rgba(28,30,74,0), rgba(28,30,74,0.12) 50%, rgba(28,30,74,0)); }
+[data-theme='light'] .cdt-ray > i { background: linear-gradient(90deg, rgba(28,30,74,0.02), rgba(28,30,74,0.24)) 0 10px / 100% 1px no-repeat; }
+[data-theme='light'] .cdt-rail > i { background: linear-gradient(180deg, rgba(28,30,74,0), rgba(28,30,74,0.04) 20%, rgba(28,30,74,0.24) 50%, rgba(28,30,74,0.04) 80%, rgba(28,30,74,0)) 6px 0 / 1px 100% no-repeat; }
+[data-theme='dark'] .cdt-line { top: 176px; background: linear-gradient(90deg, rgba(232,250,255,0.04), rgba(232,250,255,0.14)); }
+[data-theme='dark'] .cdt-post { background: linear-gradient(180deg, rgba(232,250,255,0), rgba(232,250,255,0.14) 56%, rgba(232,250,255,0)); }
+[data-theme='dark'] .cdt-ray > i { background: linear-gradient(90deg, rgba(232,250,255,0.08), rgba(232,250,255,0.2) 50%, rgba(232,250,255,0.7)) 0 8px / 100% 2px no-repeat; }
+[data-theme='dark'] .cdt-ray > i::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(127,224,255,0.03), rgba(127,224,255,0.1) 55%, rgba(95,212,255,0.34)); -webkit-mask: linear-gradient(180deg, transparent, rgba(0,0,0,0.16) 22%, #000 41%, #000 49%, rgba(0,0,0,0.16) 68%, transparent); mask: linear-gradient(180deg, transparent, rgba(0,0,0,0.16) 22%, #000 41%, #000 49%, rgba(0,0,0,0.16) 68%, transparent); }
+[data-theme='dark'] .cdt-rail > i { background: linear-gradient(180deg, rgba(232,250,255,0), rgba(232,250,255,0.1) 26%, rgba(232,250,255,0.7) 56%, rgba(232,250,255,0.1) 86%, rgba(232,250,255,0)) 5px 0 / 2px 100% no-repeat, radial-gradient(50% 34% at 50% 56%, rgba(128,224,255,0.3), rgba(128,224,255,0)); }
+/* where it lands */
+.cdt-joint { left: 648px; top: 168px; width: 16px; height: 16px; }
+[data-theme='light'] .cdt-joint { left: 646px; top: 166px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; background: radial-gradient(90% 70% at 50% 100%, #dcedfd, rgba(220,237,253,0) 90%), linear-gradient(64deg, #55a9f3, #54d3f2 58%, #a5ebfa); box-shadow: 0 4px 8px -2px rgba(58,45,176,0.28); }
+[data-theme='dark'] .cdt-joint { left: 640px; top: 160px; width: 16px; height: 32px; background: url(/site/joint-side-d.svg); transform-origin: 100% 50%; }
+/* the light on the move */
+.cdt-bead, .cdt-drop, .cdt-tick { opacity: 0; }
+.cdt-bead { left: 280px; top: 173px; width: 68px; height: 8px; }
+[data-theme='light'] .cdt-bead { background: radial-gradient(4px 4px at 64px 4px, #3fd3f0, #2e8df7 60%, rgba(46,141,247,0) 100%), linear-gradient(90deg, rgba(46,141,247,0), rgba(46,141,247,0.7)) 0 3.5px / 62px 1.5px no-repeat; }
+[data-theme='dark'] .cdt-bead { top: 168px; height: 16px; background: radial-gradient(5px 5px at 62px 8px, #fff, rgba(190,239,255,0.8) 40%, rgba(127,224,255,0)), radial-gradient(48px 8px at 62px 8px, rgba(94,210,255,0.5), rgba(94,210,255,0)), linear-gradient(90deg, rgba(232,250,255,0), rgba(232,250,255,0.95)) 0 7px / 62px 2px no-repeat; }
+.cdt-drop { left: 650px; top: 171px; width: 12px; height: 12px; }
+[data-theme='light'] .cdt-drop { background: radial-gradient(4px 4px at 50% 50%, #3fd3f0, #2e8df7 60%, rgba(46,141,247,0)); }
+[data-theme='dark'] .cdt-drop { left: 653px; top: 154px; width: 6px; height: 44px; background: linear-gradient(180deg, rgba(232,250,255,0), #fff 50%, rgba(232,250,255,0)) 2px 0 / 2px 100% no-repeat, radial-gradient(50% 50% at 50% 50%, rgba(94,210,255,0.4), rgba(94,210,255,0)); }
+
+.is-desk .cdt-rows { position: absolute; left: 680px; top: 76px; width: 640px; }
+.cdt-row { position: relative; }
+.is-desk .cdt-row { display: flex; align-items: baseline; box-sizing: border-box; height: 76px; padding-top: 24px; } .is-desk .cdt-row:first-child { height: 52px; padding-top: 0; } .is-desk .cdt-row:last-child { height: 52px; }
+.cdt-row + .cdt-row::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; }
+[data-theme='light'] .cdt-row + .cdt-row::before { background: linear-gradient(90deg, rgba(28,42,92,0.03), rgba(28,42,92,0.1) 20%, rgba(28,42,92,0.11) 50%, rgba(28,42,92,0.1) 80%, rgba(28,42,92,0.03)); }
+[data-theme='dark'] .cdt-row + .cdt-row::before { background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.07) 20%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.07) 80%, rgba(255,255,255,0.02)); }
+.cdt-row dt { font-size: 20px; line-height: 1.4; font-weight: 500; color: var(--hd); } .is-desk .cdt-row dt { width: 200px; flex: none; }
+.cdt-row dd { font-size: 16px; line-height: 1.5; color: var(--mute); text-wrap: pretty; } .is-desk .cdt-row dd { white-space: nowrap; }
+.cdt-cost { position: relative; color: var(--hd); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cdt-shine { position: absolute; left: 0; top: 0; opacity: 0; color: #1a72ec; } [data-theme='dark'] .cdt-shine { color: #7fe0ff; }
+/* the last bit of the way: from the rail to the price's name */
+.cdt-tick { position: absolute; left: -23px; width: 18px; height: 2px; top: 13px; transform-origin: 0 50%; }
+.is-desk .cdt-row + .cdt-row .cdt-tick { top: 37px; }
+[data-theme='light'] .cdt-tick { background: linear-gradient(90deg, #2e8df7, rgba(69,205,245,0)); } [data-theme='dark'] .cdt-tick { background: linear-gradient(90deg, #e8faff, rgba(127,224,255,0)); }
+
+/* phones and tablets: the credit on top, its light running down the left side past the prices */
+.is-flow .cdt { padding: 56px 0; }
+.is-flow .cdt-map { position: relative; margin-top: 28px; padding: 84px 0 0 52px; }
+.is-flow .cdt-art { left: 0; top: 0; bottom: 0; width: 52px; }
+.is-flow .cdt-art > .cdt-line, .is-flow .cdt-art > .cdt-joint, .is-flow .cdt-art > .cdt-ray, .is-flow .cdt-art > .cdt-drop { display: none; }
+[data-theme].is-flow .cdt-coin { left: -2px; top: 0; width: 56px; height: 56px; }
+.is-flow .cdt-halo { left: -54px; top: -52px; }
+[data-theme='light'].is-flow .cdt-halo { display: none; }
+.is-flow .cdt-post { left: 26px; top: 56px; bottom: 0; height: auto; }
+.is-flow .cdt-rail { left: 20px; top: 56px; bottom: 0; height: auto; overflow: hidden; }
+[data-theme='light'].is-flow .cdt-post, [data-theme='light'].is-flow .cdt-rail > i { background-image: linear-gradient(180deg, rgba(28,30,74,0.28), rgba(28,30,74,0.16) 60%, rgba(28,30,74,0)); }
+[data-theme='light'].is-flow .cdt-post { opacity: 0.5; }
+[data-theme='dark'].is-flow .cdt-post { background: linear-gradient(180deg, rgba(232,250,255,0.14), rgba(232,250,255,0.08) 60%, rgba(232,250,255,0)); }
+[data-theme='dark'].is-flow .cdt-rail > i { background: linear-gradient(180deg, rgba(232,250,255,0.8), rgba(232,250,255,0.3) 60%, rgba(232,250,255,0)) 5px 0 / 2px 100% no-repeat, linear-gradient(90deg, rgba(128,224,255,0), rgba(128,224,255,0.12) 50%, rgba(128,224,255,0)); -webkit-mask: linear-gradient(180deg, #000, rgba(0,0,0,0.7) 50%, transparent); mask: linear-gradient(180deg, #000, rgba(0,0,0,0.7) 50%, transparent); }
+[data-theme].is-flow .cdt-bead { left: 18px; top: 0; width: 16px; height: 64px; }
+[data-theme='light'].is-flow .cdt-bead { background: radial-gradient(4px 4px at 8px 56px, #3fd3f0, #2e8df7 60%, rgba(46,141,247,0)), linear-gradient(180deg, rgba(46,141,247,0), rgba(46,141,247,0.7)) 7.5px 0 / 1.5px 54px no-repeat; }
+[data-theme='dark'].is-flow .cdt-bead { background: radial-gradient(5px 5px at 8px 56px, #fff, rgba(190,239,255,0.8) 40%, rgba(127,224,255,0)), linear-gradient(180deg, rgba(232,250,255,0), rgba(232,250,255,0.95)) 7px 0 / 2px 54px no-repeat; }
+.is-flow .cdt-tick { left: -24px; }
+.is-flow .cdt-row { padding: 20px 0; } .is-flow .cdt-row:first-child { padding-top: 0; } .is-flow .cdt-row:last-child { padding-bottom: 0; }
+.is-flow .cdt-row + .cdt-row .cdt-tick { top: 33px; }
+.is-flow .cdt-row dd { margin-top: 4px; }

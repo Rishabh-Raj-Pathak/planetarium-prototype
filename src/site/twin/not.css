@@ -1,0 +1,85 @@
+/* What it is not. Lines are neutral and opaque; red is always at full strength and only ever means "not". */
+.nt { --no: #c34f51; --wire: #c4c4c8; } [data-theme='dark'] .nt { --no: #dd7573; --wire: #3e3e40; }
+.is-desk .nt-frame { height: 656px; }
+.is-desk .nt h2 { position: absolute; left: 120px; top: 92px; }
+.nt-wire { position: absolute; left: 0; top: 0; overflow: visible; }
+.nt-cut { position: absolute; left: 96px; top: 382px; width: 1056px; height: 9px; overflow: hidden; } .nt-cut i { position: absolute; inset: 0; } .nt-cut b { position: absolute; left: 0; right: 0; }
+.nt-cut .is-core { top: 4px; height: 1px; background: linear-gradient(90deg, var(--wire) 72%, var(--no) 94%); }
+.nt-cut .is-near { top: 3px; height: 3px; } .nt-cut .is-wide { top: 1px; height: 7px; } .nt-cut :is(.is-near, .is-wide) { opacity: 0.2; background: linear-gradient(90deg, transparent 80%, var(--no)); }
+.nt-port { fill: #b0b0b4; transform-box: fill-box; transform-origin: center; } [data-theme='dark'] .nt-port { fill: #0e0e0e; stroke: #5b5b5b; }
+.nt li { position: relative; display: flex; gap: 12px; }
+.is-desk .nt li { position: absolute; left: var(--x); top: var(--y); width: 316px; }
+.nt-tile { position: relative; flex: none; display: grid; place-items: center; width: 32px; height: 32px; color: var(--no); border-radius: 10px; background: rgba(255,255,255,0.4); }
+[data-theme='dark'] .nt-tile { background: rgba(255,255,255,0.04); }
+.nt-dash { position: absolute; inset: 0; fill: none; stroke: currentColor; stroke-dasharray: 3 3; }
+.nt-text h3 { margin-top: 2px; font-size: 20px; line-height: 28px; letter-spacing: -0.01em; color: var(--hd); }
+.nt-text p { margin-top: 8px; font-size: 16px; line-height: 24px; color: var(--bd); text-wrap: pretty; }
+
+/* the twin: the tile from "How it's built", in grey until the thread's red reaches it */
+.nt-twin { position: relative; width: 168px; height: 168px; }
+.is-desk .nt-twin { position: absolute; left: 1152px; top: 302px; }
+.nt-floor { position: absolute; left: -56px; top: 158px; width: 280px; height: 44px; background: radial-gradient(50% 50% at 50% 50%, rgba(195,79,81,0.16), rgba(195,79,81,0.06) 55%, rgba(195,79,81,0)); }
+[data-theme='dark'] .nt-floor { background: radial-gradient(50% 50% at 50% 50%, rgba(221,117,115,0.2), rgba(221,117,115,0.08) 55%, rgba(221,117,115,0)); }
+.nt-body { position: absolute; inset: 0; overflow: hidden; border-radius: 40px; background: linear-gradient(180deg, #e2e4ee, #c9cddd 50%, #b4b9ce); }
+[data-theme='dark'] .nt-body { background: linear-gradient(180deg, #4a4b52, #35363c 50%, #27282d); }
+.nt-twin::before { content: ''; position: absolute; inset: 0; border-radius: 40px; box-shadow: 0 20px 48px -8px rgba(195,79,81,0.2), 0 4px 10px rgba(20,14,92,0.12); }
+[data-theme='dark'] .nt-twin::before { box-shadow: 0 20px 48px -8px rgba(188,73,71,0.3), 0 4px 12px rgba(0,0,0,0.44); }
+.nt-twin::after { content: ''; position: absolute; inset: 0; border-radius: 40px; box-shadow: inset 0 0 0 4px #fff; }
+[data-theme='dark'] .nt-twin::after { box-shadow: none; padding: 2px; background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,255,255,0.2)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.nt-red { position: absolute; left: 0; top: -20%; width: 180%; height: 140%; background: linear-gradient(180deg, #fbb7af 14%, #ed8c84 50%, #d66460 86%); -webkit-mask: linear-gradient(90deg, #000 66%, transparent); mask: linear-gradient(90deg, #000 66%, transparent); }
+[data-theme='dark'] .nt-red { background: linear-gradient(180deg, #f9aea7 14%, #ea716d 50%, #bc4947 86%); }
+.nt-body img { position: absolute; }
+.nt-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(111,24,27,0) 50%, rgba(111,24,27,0.12)); }
+[data-theme='dark'] .nt-shade { background: linear-gradient(180deg, rgba(85,17,19,0) 50%, rgba(85,17,19,0.18)); }
+.nt-sheen { position: absolute; inset: 0; background: radial-gradient(90% 60% at 30% 0%, rgba(255,255,255,0.32), rgba(255,255,255,0.08) 55%, rgba(255,255,255,0)); }
+.nt-verdict { position: absolute; z-index: 1; left: 68px; top: 152px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; color: var(--no); background: #fff; box-shadow: 0 4px 10px rgba(20,14,92,0.1), 0 1px 2px rgba(20,14,92,0.06); }
+[data-theme='dark'] .nt-verdict { background: #1f1f25; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.14), 0 4px 12px rgba(0,0,0,0.44); }
+
+/* ---- the drawing: thread 1.1 s, the red as it lands, four branches each starting at 70% of the last, then the cross ---- */
+.nt { --land: 1020ms; --verdict: 2320ms; }
+.is-desk .nt :is(li, .nt-port, .nt-peel) { --at: calc(1000ms + var(--i) * 270ms); }
+.is-flow .nt { --land: 200ms; --verdict: 900ms; } .is-flow .nt li { --at: calc(var(--i) * 200ms - 160ms); } /* each idea arrives as the thread passes it */
+.nt-pen { position: absolute; left: 93px; top: 383.5px; width: 6px; height: 6px; border-radius: 50%; background: #8e8e94; opacity: 0; }
+.nt-pen::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--no); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .nt-peel, .nt-x { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .is-desk .nt-port, .nt-tile, .nt-text { opacity: 0; }
+  .nt-red, .nt-floor, .nt-verdict { opacity: 0; } .nt-twin::before { opacity: 0.4; }
+  .nt-red { transform: translate3d(-100%, 0, 0); }
+  .nt-cut { transform: translate3d(-100%, 0, 0); } .nt-cut i { transform: translate3d(100%, 0, 0); }
+  .is-in .nt-cut { animation: nt-cut 1080ms var(--ease-pen) both; } .is-in .nt-cut i { animation: nt-cut-in 1080ms var(--ease-pen) both; } .is-in .nt-pen::after { animation: nt-show 240ms linear 700ms both; }
+  .is-in .nt-pen { animation: nt-pen 1080ms var(--ease-pen) both; }
+  :is(.is-desk .nt.is-in, .is-flow .nt.is-end) .nt-red { animation: nt-flood 620ms var(--ease-out) calc(var(--land) - 60ms) both; }
+  :is(.is-desk .nt.is-in, .is-flow .nt.is-end) .nt-floor { animation: nt-show 480ms var(--ease-ui) calc(var(--land) + 20ms) both; }
+  :is(.is-desk .nt.is-in, .is-flow .nt.is-end) .nt-twin { animation: nt-push 560ms var(--ease-out) var(--land) both; }
+  :is(.is-desk .nt.is-in, .is-flow .nt.is-end) .nt-twin::before { opacity: 1; transition: opacity 480ms var(--ease-ui) calc(var(--land) + 20ms); }
+  .is-in .nt-port { animation: nt-pop 240ms var(--ease-pop-soft) var(--at) both; }
+  .is-in .nt-peel { animation: nt-draw 380ms var(--ease-out) var(--at) both; }
+  .is-in .nt-tile { animation: nt-pop 280ms var(--ease-pop-soft) calc(var(--at) + 220ms) both; }
+  .is-in .nt-text { animation: nt-rise 400ms var(--ease-out) calc(var(--at) + 360ms) both; }
+  :is(.is-desk .nt.is-in, .is-flow .nt.is-end) .nt-verdict { animation: nt-land 260ms var(--ease-pop-soft) var(--verdict) both; }
+  :is(.is-desk .nt.is-in, .is-flow .nt.is-end) .nt-x.is-1 { animation: nt-draw 120ms var(--ease-pen) calc(var(--verdict) + 180ms) both; } :is(.is-desk .nt.is-in, .is-flow .nt.is-end) .nt-x.is-2 { animation: nt-draw 120ms var(--ease-pen) calc(var(--verdict) + 340ms) both; }
+  :is(.is-desk .nt.is-in, .is-flow .nt.is-end) .nt-body { animation: nt-hit 480ms var(--ease-out) calc(var(--verdict) + 380ms); }
+}
+.nt { --ease-pen: cubic-bezier(0.45, 0.05, 0.35, 1); }
+@keyframes nt-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes nt-cut { from { transform: translate3d(-100%, 0, 0); } to { transform: none; } }
+@keyframes nt-cut-in { from { transform: translate3d(100%, 0, 0); } to { transform: none; } }
+@keyframes nt-pen { 0% { opacity: 0; transform: none; } 4% { opacity: 1; } 94% { opacity: 1; } 100% { opacity: 0; transform: translate3d(1056px, 0, 0); } }
+@keyframes nt-flood { from { opacity: 1; transform: translate3d(-100%, 0, 0); } to { opacity: 1; transform: none; } }
+@keyframes nt-show { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nt-push { 0% { transform: none; } 24% { transform: translate3d(5px, 0, 0); } 100% { transform: none; } }
+@keyframes nt-pop { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: none; } }
+@keyframes nt-rise { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: none; } }
+@keyframes nt-land { from { opacity: 0; transform: scale(1.7); } to { opacity: 1; transform: none; } }
+@keyframes nt-hit { 0% { transform: none; } 22% { transform: scale(0.97); } 60% { transform: scale(1.006); } 100% { transform: none; } }
+
+/* one column: the thread runs down the side, and the twin stands at its end */
+.is-flow .nt { padding: 56px 0; }
+.is-flow .nt-map { position: relative; margin-top: 32px; padding-left: 28px; }
+.is-flow .nt ul { display: grid; gap: 32px; }
+.is-flow .nt li::before { content: ''; position: absolute; left: -23.5px; top: 16px; width: 19px; height: 0; border-top: 1px dashed var(--wire); }
+.nt-line { position: absolute; left: 4px; top: 16px; bottom: 84px; width: 1px; overflow: hidden; } .nt-line i { display: block; width: 100%; height: 100%; background: linear-gradient(180deg, var(--wire) 64%, var(--no) 94%); transform-origin: 50% 0; }
+.is-flow .nt-map::after { content: ''; position: absolute; left: 4px; bottom: 84px; width: 24px; height: 1px; background: var(--no); }
+.is-flow .nt-twin { margin-top: 40px; }
+@media (prefers-reduced-motion: no-preference) { .is-flow .nt li::before { opacity: 0; } .is-flow .is-in li::before { animation: nt-show 200ms linear calc(var(--at) + 120ms) both; } .nt-line i { transform: scaleY(0); } .is-in .nt-line i { transform: none; transition: transform 1080ms cubic-bezier(0.45, 0.05, 0.35, 1); } }

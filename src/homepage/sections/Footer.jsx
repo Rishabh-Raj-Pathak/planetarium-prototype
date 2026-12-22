@@ -1,12 +1,13 @@
-import { Mark, Moon, Sun } from '../Icons.jsx'
+import { Mark } from '../Icons.jsx'
+import ThemeSwitch from '../ThemeSwitch.jsx'
 import { SITE } from '../util.js'
 
 /* Footer (Figma 2338:9094 light, 2338:17218 dark). Teams and use cases open their stop on the dial above; the rest go to
    the live site. A label with no page of its own yet points to the closest live one. The theme switch at the end of
    the copyright line isn't in the frame. HERE are the pages this project has. */
-const HERE = [] // none yet: Pricing opens the live page
+const HERE = ['/behavioral-twin', '/pricing']
 const COLS = [
-  ['Behavioral Twins', [['What is a behavioral twin?', '#twins'], ['Methodology', '/accuracy']]],
+  ['Behavioral Twins', [['What is a behavioral twin?', '/behavioral-twin'], ['Methodology', '/accuracy']]],
   ['Platform', [['Overview', '/platform'], ['Integrations, API & MCP', '/docs/api'], ['MCP', '/docs'], ['Docs, API & MCP', '/docs'], ['Pricing', '/pricing']]],
   ['By team', [['Marketing', 1], ['Consumer and market insights', 0], ['UX and player research', 0], ['Product teams', 2], ['Agencies', 3]]],
   ['By use case', ['Concept & Prototype Testing', 'Audience Discovery & Segmentation', 'Pricing & Packaging Tests', 'Creative Pre-Flight', 'Message Testing', 'Backlash Check'].map((l) => [l, 6])],
@@ -31,7 +32,7 @@ export default function Footer({ theme, onTheme, jump }) {
             <div key={title}><h2>{title}</h2><ul>{links.map(([label, to]) => <li key={label}>{typeof to === 'number' || to[0] === '#' ? <a href={typeof to === 'number' ? '#teams' : to} onClick={go(to)}>{label}</a> : <a href={HERE.includes(to) ? to : SITE + to}>{label}</a>}</li>)}</ul></div>
           ))}
         </nav>
-        <div className="ft-end"><p>© 2026 Planetarium. All rights reserved.</p><button type="button" onClick={() => onTheme()} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}>{theme === 'dark' ? <Sun /> : <Moon />}</button></div>
+        <div className="ft-end"><p>© 2026 Planetarium. All rights reserved.</p><ThemeSwitch theme={theme} onTheme={onTheme} /></div>
       </div>
     </footer>
   )

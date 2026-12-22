@@ -1,0 +1,39 @@
+/* The checks. Frame values: a 288 column every 304, the beam 14 left of its text, the rail under the row. */
+.is-desk .ck-frame { height: 404px; --y: 144px; } .is-desk .is-bare .ck-frame { height: 322px; --y: 72px; }
+.ck-label { font-size: 16px; line-height: 24px; font-weight: 500; color: var(--bd); }
+.is-desk .ck-label { position: absolute; left: 134px; top: 96px; }
+.is-desk .ck-row { position: absolute; left: 120px; top: var(--y); display: grid; grid-template-columns: repeat(4, 288px); gap: 16px; }
+.ck-stat { position: relative; display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding-left: 14px; box-sizing: border-box; }
+.is-desk .ck-stat { height: 132px; }
+.ck-stat dd { font-size: 40px; line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--hd); }
+.ck-stat dt { font-size: 14px; line-height: 20px; color: var(--bd); text-wrap: pretty; }
+.is-desk .ck-stat dt { width: 274px; }
+.ck-beam { position: absolute; left: 1px; width: 1px; top: 10px; height: 114px; transform-origin: 50% 100%; }
+[data-theme='light'] .ck-beam { background: linear-gradient(180deg, rgba(28,30,74,0.04), rgba(28,30,74,0.32)); }
+[data-theme='dark'] .ck-beam { background: linear-gradient(180deg, rgba(255,255,255,0.36), rgba(255,255,255,0.22) 27%, rgba(255,255,255,0.12) 70%, rgba(128,224,255,0.34) 89%, rgba(128,224,255,0.85)); }
+.is-desk .ck-rail { position: absolute; left: 40px; top: calc(var(--y) + 124px); width: 1360px; height: 1px; }
+[data-theme='light'] .ck-rail { background: repeating-linear-gradient(90deg, rgba(28,42,92,0.16) 0 2px, transparent 2px 8px); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+[data-theme='dark'] .ck-rail { background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.12) 8%, rgba(255,255,255,0.12) 92%, rgba(255,255,255,0)); }
+/* the light at the foot of a beam: a small moon in light, a flare that spreads along the rail in dark */
+.ck-row { z-index: 1; } .ck-node { position: absolute; left: 1.5px; top: 124.5px; width: 0; height: 0; }
+.ck-node i { position: absolute; }
+[data-theme='light'] .ck-node i { left: -10px; top: -10px; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid #fff; background: radial-gradient(90% 70% at 50% 100%, #dcedfd, rgba(220,237,253,0) 90%), linear-gradient(64deg, #55a9f3, #54d3f2 58%, #a5ebfa); box-shadow: 0 4px 8px -2px rgba(58,45,176,0.28); }
+[data-theme='dark'] .ck-node::before { content: ''; position: absolute; left: -40px; top: -3px; width: 112px; height: 7px; background: linear-gradient(90deg, rgba(94,171,255,0), #d6f6ff 35.7%, rgba(94,171,255,0)) 0 2.5px / 100% 1px no-repeat, linear-gradient(90deg, rgba(46,199,255,0), rgba(46,199,255,0.2) 35.7%, rgba(46,199,255,0)); -webkit-mask: linear-gradient(180deg, transparent, #000 40%, #000 52%, transparent); mask: linear-gradient(180deg, transparent, #000 40%, #000 52%, transparent); }
+[data-theme='dark'] .ck-node::after { content: ''; position: absolute; left: -20px; top: -6px; width: 40px; height: 12px; background: radial-gradient(50% 50% at 50% 50%, rgba(46,199,255,0.3), rgba(46,199,255,0.1) 40%, rgba(46,199,255,0)); }
+[data-theme='dark'] .ck-node i { z-index: 1; left: -21px; top: -13.5px; width: 42px; height: 28px; background: url(/site/joint-d.svg); }
+.is-desk .ck-cta { position: absolute; left: 120px; top: calc(var(--y) + 156px); }
+
+/* the light comes along the rail, stops at its figure, and the beam rises out of it */
+.is-desk .ck-node { transform: translate3d(calc(-120px - var(--i) * 304px), 0, 0); opacity: 0; }
+.is-desk .is-in .ck-node { transform: none; opacity: 1; transition: transform calc(420ms + var(--i) * 130ms) var(--ease-flight), opacity 160ms linear; }
+.ck-beam { transform: scaleY(0); }
+.is-in .ck-beam { transform: none; transition: transform 480ms var(--ease-reveal) calc(360ms + var(--i) * 130ms); }
+
+.is-flow .ck { padding: 56px 0; }
+.is-flow .ck-row { display: grid; gap: 28px; margin: 24px 0 36px; } .is-flow .is-bare .ck-row { margin-top: 0; }
+.is-flow .ck-stat { padding: 0 0 16px 18px; } .is-flow .ck-stat dt { max-width: 300px; }
+.is-flow .ck-beam { left: 1px; top: 12px; height: auto; bottom: 0; } .is-flow .ck-node { left: 1.5px; top: auto; bottom: 0; }
+.is-flow .ck-rail { display: none; }
+[data-theme='dark'].is-flow .ck-node::before { left: -8px; width: 128px; background: linear-gradient(90deg, #d6f6ff, rgba(94,171,255,0)) 0 2.5px / 100% 1px no-repeat; }
+@media (min-width: 640px) { .is-flow .ck-row { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { .ck-beam, .ck-node { transform: none !important; opacity: 1 !important; transition: none !important; } }

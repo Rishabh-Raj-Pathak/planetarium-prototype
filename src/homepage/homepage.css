@@ -243,7 +243,9 @@
 .is-flow .hp-nav.is-docked { scale: 1; translate: 0; }
 .is-flow .hp-nav > .hp-links, .is-flow .hp-nav-demo, .is-flow .hp-nav-right > .hp-login { display: none; }
 .is-flow .hp-burger { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--hd); }
-.is-flow .hp-nav-right { gap: 4px; }
+.is-flow .hp-nav-right { gap: 4px; } .is-flow .hp-theme { width: 40px; height: 40px; }
+/* no room beside the logo on the narrowest phones: the switch at the foot of the page does it there */
+@media (max-width: 359px) { .hp-nav-right > .hp-theme { display: none; } }
 .is-flow .hp-nav > .hp-tray { display: block; position: absolute; left: 0; right: 0; top: 60px; box-sizing: border-box; padding: 12px; border-radius: 26px; opacity: 0; transform: translate3d(0, -8px, 0) scale(0.98); transform-origin: 90% 0; pointer-events: none; transition: opacity 160ms var(--ease-accel), transform 160ms var(--ease-accel); }
 [data-theme='dark'] .hp-tray { background: #161618; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 24px 48px rgba(0,0,0,0.5); }
 [data-theme='light'] .hp-tray { background: #fff; box-shadow: 0 24px 48px rgba(91,95,168,0.24); }
@@ -292,8 +294,8 @@
 @media (hover: hover) { .ft-cols a:hover { color: var(--hd); } }
 .ft-end { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--hair); padding-top: 16px; font-size: 14px; line-height: 20px; color: var(--bd); }
 .is-desk .ft-end { position: absolute; left: 120px; top: 570px; width: 1200px; box-sizing: border-box; }
-.ft-end button { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--bd); transition: color 160ms var(--ease-ui), background-color 160ms var(--ease-ui), transform 160ms var(--ease-ui); }
-@media (hover: hover) { .ft-end button:hover { color: var(--hd); background: var(--hair); } } .ft-end button:active { transform: scale(0.98); }
+.hp-theme { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--bd); transition: color 160ms var(--ease-ui), background-color 160ms var(--ease-ui), transform 160ms var(--ease-ui); }
+@media (hover: hover) { .hp-theme:hover { color: var(--hd); background: var(--hair); } } .hp-theme:active { transform: scale(0.98); }
 .is-flow .hp-footer { padding: 48px 0 32px; } .is-flow .ft-cols { grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); margin-top: 48px; } .is-flow .ft-cols ul { margin-top: 16px; } .is-flow .ft-end { margin-top: 48px; }
 
 /* ---- hit areas: the text keeps its size, the target around it grows (Fitts) ---- */

@@ -1,0 +1,44 @@
+/* Common questions. The list is 720 wide, the answers 600; a closed row is 76. */
+.is-desk .qa-frame { min-height: var(--qa-h, 820px); padding-top: var(--qa-t, 64px); padding-bottom: 96px; box-sizing: border-box; }
+.qa h2 { text-align: center; }
+.is-desk .qa-list { width: 720px; margin: 40px auto 0; }
+.qa-row { position: relative; }
+.qa-row h3 { font: inherit; }
+.qa-row button { display: flex; align-items: center; gap: 16px; width: 100%; padding: 26px 0; text-align: left; font-size: 16px; line-height: 24px; font-weight: 500; color: var(--hd); }
+.qa-row button span { flex: 1; min-width: 0; }
+.hp-root .qa-row button:focus-visible { outline-offset: -8px; border-radius: 16px; }
+.qa-chev { flex: none; margin-right: -2px; color: var(--sc); transition: transform 320ms var(--ease-out); }
+.qa-row.is-open .qa-chev { transform: rotate(180deg); }
+.qa-foot { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; }
+.qa-line { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; --c: 28,42,92; background: linear-gradient(90deg, rgba(var(--c),0.03), rgba(var(--c),0.1) 20%, rgba(var(--c),0.11) 50%, rgba(var(--c),0.1) 80%, rgba(var(--c),0.03)); }
+[data-theme='dark'] .qa-line { background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.07) 20%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.07) 80%, rgba(255,255,255,0.02)); }
+.qa-line::after { content: ''; position: absolute; inset: 0; background: inherit; opacity: 0; transition: opacity 160ms var(--ease-ui); }
+@media (hover: hover) { .qa-row:hover .qa-line::after { opacity: 1; } .qa-row:hover .qa-chev { color: var(--hd); } }
+/* the light under the open row: it runs in from the left, and drains from the row it leaves */
+.qa-lit { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; opacity: 0; transform: scaleX(0.3); transform-origin: 0 50%; transition: opacity 320ms var(--ease-fade-out), transform 320ms var(--ease-out); }
+.qa-row.is-open .qa-lit { opacity: 1; transform: none; transition: opacity 320ms var(--ease-out), transform 320ms var(--ease-out); }
+[data-theme='light'] .qa-lit { background: linear-gradient(90deg, rgba(125,96,255,0), rgba(125,96,255,0.9) 12%, rgba(70,82,246,0.8) 40%, rgba(63,211,240,0.5) 70%, rgba(63,211,240,0)); }
+[data-theme='dark'] .qa-lit { background: linear-gradient(90deg, rgba(46,200,255,0), rgba(79,209,255,0.35) 3%, rgba(232,250,255,0.95) 12%, rgba(127,224,255,0.6) 20%, rgba(46,200,255,0.22) 38%, rgba(46,200,255,0.06) 62%, rgba(46,200,255,0) 80%); }
+.qa-lit i { position: absolute; left: 0; right: 0; top: -3px; height: 7px; opacity: 0.6; background: linear-gradient(90deg, rgba(46,200,255,0), rgba(79,209,255,0.3) 4%, rgba(185,240,255,0.7) 12%, rgba(79,209,255,0.35) 22%, rgba(46,200,255,0.08) 42%, rgba(46,200,255,0) 60%); -webkit-mask: linear-gradient(180deg, transparent, #000 50%, transparent); mask: linear-gradient(180deg, transparent, #000 50%, transparent); }
+[data-theme='light'] .qa-lit i { opacity: 0.24; background: linear-gradient(90deg, rgba(125,96,255,0), rgba(125,96,255,0.7) 12%, rgba(70,82,246,0.6) 40%, rgba(63,211,240,0) 74%); }
+
+.qa-mask { position: relative; margin-top: -8px; overflow: hidden; }
+.qa-mask.is-leaving { position: absolute; left: 0; right: 0; top: 68px; margin: 0; pointer-events: none; }
+.qa-in { padding-bottom: 24px; }
+.qa-answer { font-size: 16px; line-height: 24px; color: var(--hd); }
+.qa-from { display: flex; align-items: center; gap: 6px; margin-bottom: 8px !important; font-size: 12px; line-height: 16px; font-weight: 500; }
+.qa-first, .qa-rest { max-width: 600px; text-wrap: pretty; }
+.qa-rest { margin-top: 4px !important; color: var(--bd); }
+.qa-w { display: inline-block; }
+.qa-dots { display: flex; gap: 4px; opacity: 0; }
+.qa-dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; } .qa-dots i:nth-child(2) { opacity: 0.5; } .qa-dots i:nth-child(3) { opacity: 0.24; }
+.is-waiting .qa-first, .is-waiting .qa-rest { opacity: 0; }
+.is-arriving .qa-dots { animation: qa-dots 160ms var(--ease-fade-out) 160ms both; }
+.is-arriving .qa-first { animation: qa-rise 400ms var(--ease-out) 160ms both; }
+.is-arriving .qa-w { animation: qa-rise 400ms var(--ease-out) both; animation-delay: calc(360ms + var(--l, 0) * 40ms); }
+@keyframes qa-dots { from { opacity: 1; } to { opacity: 0; } }
+@keyframes qa-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes qa-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.is-flow .qa { padding: 56px 0; } .is-flow .qa-list { margin-top: 24px; } .is-flow .qa h2 { text-align: left; }
+@media (prefers-reduced-motion: reduce) { .qa-lit, .qa-chev { transition: none; } .is-waiting .qa-first, .is-waiting .qa-rest { opacity: 1; } .is-arriving .qa-dots { animation: none; } .is-arriving .qa-first, .is-arriving .qa-w { animation: qa-fade 240ms linear both; animation-delay: 0ms; } }

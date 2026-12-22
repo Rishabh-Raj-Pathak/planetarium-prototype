@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import Btn from './Btn.jsx'
 import { Close, Mark, Menu } from './Icons.jsx'
+import ThemeSwitch from './ThemeSwitch.jsx'
 import { SITE, cx } from './util.js'
 
 /* The nav pill (Figma 2338:7501 light, 2338:14760 dark). It stays with the reader: past the first few pixels its base
    turns nearly solid so the links read over any section (a colour layer fading in, never a live blur), and the pill
    draws in a touch. On compact screens the links live in a tray that opens out of the pill. `page` is the label of the
    inner page this nav is on (src/site): its link is marked, and the logo leads home. */
-export const LINKS = [['Behavioral Twins', '#twins'], ['Platform', '#how'], ['Solutions', '#teams'], ['Resources', '#footer'], ['Pricing', `${SITE}/pricing`]]
+export const LINKS = [['Behavioral Twins', '/behavioral-twin'], ['Platform', '#how'], ['Solutions', '#teams'], ['Resources', '#footer'], ['Pricing', '/pricing']]
 
-export default function Nav({ rootRef, onSignIn, jump, page }) {
+export default function Nav({ rootRef, onSignIn, jump, page, theme, onTheme }) {
   const ref = useRef(null)
   const [open, setOpen] = useState(false)
   const openAt = useRef(0)
@@ -44,6 +45,7 @@ export default function Nav({ rootRef, onSignIn, jump, page }) {
         <a className="hp-logo" href="/" aria-label={page ? 'Planetarium, homepage' : 'Planetarium, top of the page'} onClick={page ? undefined : (e) => { e.preventDefault(); jump('#top') }}><Mark /><span>Planetarium</span></a>
         <nav className="hp-links" aria-label="Main">{LINKS.map(link)}</nav>
         <div className="hp-nav-right">
+          <ThemeSwitch theme={theme} onTheme={onTheme} />
           <button type="button" className="hp-login" onClick={onSignIn}>Log in</button>
           <Btn kind="secondary" size="sm" className="hp-nav-demo" href={`${SITE}/demo`}>Book a demo</Btn>
           <Btn size="sm" onClick={onSignIn}>Start free</Btn>

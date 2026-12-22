@@ -1,0 +1,8 @@
+/* What the behavioral twin and pricing pages share on top of the homepage's shell (homepage.css). */
+.hp-root .hp-nav a[aria-current='page'] { color: var(--hd); }
+.st-root h3 { font-weight: 500; }
+.is-pricing.is-desk .qa-frame { --qa-h: 888px; --qa-t: 70px; } /* the pricing frame gives its questions a little more room */
+/* first stop for a keyboard: out of sight until it has focus */
+.st-skip { position: fixed; z-index: 60; left: 16px; top: 16px; padding: 10px 16px; border-radius: 20px; font-size: 14px; line-height: 20px; font-weight: 500; color: #fff; background: #0b4fb3; transform: translate3d(0, -72px, 0); }
+.st-skip:focus-visible { transform: none; outline: 2px solid #fff; outline-offset: -4px; }
+.st-root main:focus { outline: none; }

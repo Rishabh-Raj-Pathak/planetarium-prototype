@@ -10,6 +10,7 @@ import { firstTheme } from './homepage/theme.js'
 
 /* Planetarium prototype: the Study test page (Figma 3087:34640).
    Lands on Homepage (website, Figma 4niVRUV3fHhFLSLKdkE3Nt 2338:7209 light / 2338:14712 dark); Log in opens Start.
+   /behavioral-twin and /pricing are the site's inner pages (src/site).
    /old-homepage keeps the landing page from before Dec 22 (components/Home.jsx), unchanged.
    Start → Who → Ask → Size → Running → the study (Overview / Data / Follow-ups / Report).
    Every edge state from the Figma cover is reachable from the screen index (Shift+? or the button bottom-right).
@@ -28,6 +29,8 @@ const Overview = memo(StudyOverview)
 // each website page is its own chunk, fetched as soon as this file runs. Which one depends on the address
 const PAGES = {
   '/old-homepage': () => import('./components/Home.jsx'),
+  '/behavioral-twin': () => import('./site/TwinPage.jsx'),
+  '/pricing': () => import('./site/PricingPage.jsx'),
 }
 const homeModule = (PAGES[window.location.pathname.replace(/\/+$/, '')] || (() => import('./homepage/Homepage.jsx')))()
 const Home = lazy(() => homeModule)

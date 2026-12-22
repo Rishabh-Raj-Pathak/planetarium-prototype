@@ -1,0 +1,33 @@
+/* The twin page's hero. Frame values: 900 tall; in light the card is 16 in from the page with a 48 corner. */
+.is-desk .th { height: calc(900px * var(--z)); }
+.th-stage { position: absolute; inset: 0; overflow: hidden; }
+.th-art { position: absolute; inset: 0; }
+[data-theme='light'] .th-stage { left: calc(16px * var(--z)); right: calc(16px * var(--z)); top: calc(16px * var(--z)); bottom: calc(4px * var(--z)); border-radius: calc(48px * var(--z)); }
+[data-theme='light'] .th-stage::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28); }
+.th-colour { position: absolute; left: 0; right: 0; top: 0; height: 105.45%; background:
+  radial-gradient(42% 20% at 50% 33%, rgba(255,255,255,0.16), rgba(255,255,255,0)),
+  radial-gradient(55% 42% at 2% 98%, rgba(95,224,245,0.6), rgba(79,182,242,0.25) 50%, rgba(79,182,242,0)),
+  radial-gradient(50% 34% at 92% 2%, rgba(231,169,240,0.7), rgba(201,162,246,0.3) 50%, rgba(201,162,246,0)),
+  linear-gradient(155.23deg, #7a5bf5 6.2%, #5546e3 39.5%, #3446d2 67.5%, #2c5bd8 93.8%); }
+.th-grain { position: absolute; inset: 0; background: url('/site/twin/grain.webp') 0 0 / 160px 160px; }
+.th-copy { text-align: center; }
+.is-desk .th-copy { position: absolute; left: 200px; top: 280px; width: 1040px; }
+.th-copy h1 { font-size: 56px; line-height: 1.142857; letter-spacing: -0.04em; color: #fff; text-wrap: balance; }
+.is-desk .th-copy p { text-wrap: wrap; }
+.th-copy p { width: 640px; max-width: 100%; margin: 20px auto 0; font-size: 20px; line-height: 1.4; color: rgba(255,255,255,0.92); text-wrap: pretty; }
+[data-theme='dark'] .th-copy p { color: var(--bd); }
+.th-ctas { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 40px; }
+@media (prefers-reduced-motion: no-preference) {
+  .th-copy > * { animation: th-in 640ms var(--ease-out) both; } .th-copy > p { animation-delay: 90ms; } .th-copy > .th-ctas { animation-delay: 180ms; }
+}
+@keyframes th-in { from { opacity: 0; transform: translate3d(0, 16px, 0); } to { opacity: 1; transform: none; } }
+
+/* in light the nav starts inside the card, on glass, and rises to its usual place as the page moves */
+[data-theme='light'].is-desk.is-twin .hp-nav:not(.is-docked) { translate: 0 16px; }
+[data-theme='light'].is-twin .hp-nav:not(.is-docked)::before { background: linear-gradient(180deg, rgba(255,255,255,0.62), rgba(255,255,255,0.36)); }
+
+.is-flow .th { padding: 120px 0 316px; }
+.is-flow .th-copy h1 { font-size: clamp(34px, 10.4vw, 56px); line-height: 1.142857; }
+.is-flow .th-copy p { margin-top: 16px; font-size: 16px; line-height: 1.5; } .is-flow .th-ctas { margin-top: 28px; }
+[data-theme='light'].is-flow .th-stage { left: 8px; right: 8px; top: 8px; bottom: 0; border-radius: 34px; }
+[data-theme='light'].is-flow.is-twin .hp-nav:not(.is-docked) { left: 20px; right: 20px; top: 20px; }

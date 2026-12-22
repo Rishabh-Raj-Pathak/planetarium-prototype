@@ -101,7 +101,7 @@ export default function Homepage({ onSignIn }) {
       {geo && (
         <div className="hp-page">
           <Sky theme={theme} rootRef={root} geo={geo} />
-          <Nav rootRef={root} onSignIn={onSignIn} jump={jump} />
+          <Nav rootRef={root} onSignIn={onSignIn} jump={jump} theme={theme} onTheme={swap} />
           <main>
             <Hero {...all} />
             <Stats />
