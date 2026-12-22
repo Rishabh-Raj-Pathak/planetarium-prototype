@@ -40,7 +40,8 @@ function Glass({ k }) {
 
 function Rail({ d, near, dark, cRef }) {
   const id = near ? 'mt-near' : 'mt-far'
-  const stops = dark ? [[0, 0], [0.3, 0.05], [0.75, 0.12], [1, 0.16]] : near ? [[0, 0.06], [0.3, 0.28], [0.7, 0.28], [1, 0.06]] : [[0, 0.11], [0.3, 0.13], [0.75, 0.15], [1, 0.16]]
+  // dark: the near half is a touch brighter where it passes over the planet, so it still reads as in front once the light has moved on
+  const stops = dark ? near ? [[0, 0], [0.3, 0.07], [0.6, 0.26], [0.84, 0.28], [1, 0.16]] : [[0, 0], [0.3, 0.05], [0.75, 0.12], [1, 0.16]] : near ? [[0, 0.06], [0.3, 0.28], [0.7, 0.28], [1, 0.06]] : [[0, 0.11], [0.3, 0.13], [0.75, 0.15], [1, 0.16]]
   return (
     <div className={cx('mt-orbit', near && 'is-near')} aria-hidden="true">
       <svg width="1440" height="1396" viewBox="0 0 1440 1396" fill="none"><defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="133.88" x2="1270.4">{stops.map(([o, a]) => <stop key={o} offset={o} stopColor={dark ? '#fff' : '#1c1e4a'} stopOpacity={a} />)}</linearGradient></defs><path d={d} stroke={`url(#${id})`} strokeDasharray={!dark && !near ? '2 6' : undefined} /></svg>

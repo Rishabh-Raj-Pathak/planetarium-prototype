@@ -115,12 +115,13 @@
 .hp-hatch { width: max(0px, calc(50% - 641px * var(--z))); opacity: 0.07; background: repeating-linear-gradient(135deg, #1c1e4a 0 1px, transparent 1px 8px); }
 .hp-hatch.is-l { left: 0; border-right: 1px solid #1c1e4a; } .hp-hatch.is-r { right: 0; border-left: 1px solid #1c1e4a; background: repeating-linear-gradient(45deg, #1c1e4a 0 1px, transparent 1px 8px); }
 .hp-streams { bottom: 0; overflow: hidden; }
-[data-theme='dark'].is-desk .hp-streams { bottom: calc(-40px * var(--z)); } /* the light runs out softly under the fold */
-/* the painted streams rise with the threads: the window slides up while its picture stays put (transform only) */
-.hp-wipe { position: absolute; left: 0; right: 0; top: calc(650px * var(--z)); height: calc(440px * var(--z)); overflow: hidden; -webkit-mask: linear-gradient(180deg, transparent, #000 12%, #000 72%, rgba(0,0,0,0.78) 80%, rgba(0,0,0,0.3) 91%, transparent); mask: linear-gradient(180deg, transparent, #000 12%, #000 72%, rgba(0,0,0,0.78) 80%, rgba(0,0,0,0.3) 91%, transparent); animation: hp-wipe 2000ms var(--ease-flight) 250ms both; }
+/* both themes: the streams are gone by the hero's last pixel, so the numbers under it always keep their 64 (Figma) */
+/* the painted streams rise with the threads: the window slides up while its picture stays put (transform only; the
+   picture's -39.7614% is the window's 400 of its own 1006) */
+.hp-wipe { position: absolute; left: 0; right: 0; top: calc(650px * var(--z)); height: calc(400px * var(--z)); overflow: hidden; -webkit-mask: linear-gradient(180deg, transparent, #000 13%, #000 66%, rgba(0,0,0,0.74) 76%, rgba(0,0,0,0.26) 89%, transparent); mask: linear-gradient(180deg, transparent, #000 13%, #000 66%, rgba(0,0,0,0.74) 76%, rgba(0,0,0,0.26) 89%, transparent); animation: hp-wipe 2000ms var(--ease-flight) 250ms both; }
 .hp-wipe img { position: absolute; left: 50%; top: calc(-566px * var(--z)); height: calc(1006px * var(--z)); width: max(100%, calc(1440px * var(--z))); animation: hp-wipe-in 2000ms var(--ease-flight) 250ms both; }
 @keyframes hp-wipe { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
-@keyframes hp-wipe-in { from { transform: translate3d(-50%, -43.7376%, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@keyframes hp-wipe-in { from { transform: translate3d(-50%, -39.7614%, 0); } to { transform: translate3d(-50%, 0, 0); } }
 
 .hp-hero-copy { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .is-desk .hp-hero-copy { position: absolute; left: 200px; top: 120px; width: 1040px; }

@@ -7,6 +7,8 @@
 .mt-orbit { position: absolute; inset: 0; pointer-events: none; transform-origin: 704.48px 784px; z-index: 0; }
 .mt-orbit svg, .mt-orbit canvas { position: absolute; } .mt-orbit svg { left: 0; top: 0; overflow: visible; }
 .mt-planet { z-index: 1; } .mt-check { z-index: 1; } .mt-hub { z-index: 1; }
+/* dark: the near half of the orbit crosses in front of the result planet, the far half stays behind the forecast one */
+[data-theme='dark'] .mt-orbit.is-near { z-index: 2; }
 /* the dark planets are clear glass: a disc of the page's own colour under each one keeps what passes behind it hidden */
 [data-theme='dark'] .mt-planet::before { content: ''; position: absolute; inset: 1px; border-radius: 50%; background: var(--pg); }
 
