@@ -8,19 +8,31 @@ const M=(k,x,y,o={})=>{const t=(o.rot||0)*Math.PI/180,c=Math.cos(t),s=Math.sin(t
 const F1=v=>Math.round(v*10)/10;
 const tf=(d,m)=>{const t=d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/g)||[];let o='',h=null,first=true;for(const q of t){if(/[MLCZ]/.test(q)){o+=q;first=true;continue}if(h===null){h=+q;continue}const p=m(h,+q);o+=(first?'':' ')+F1(p[0])+','+F1(p[1]);h=null;first=false}return o};
 const C2={
- dark:{skin:['#2c3340','#232936','#1b202b','#343945'],hair:['#0a0d13','#0d1016','#11151c','#1d2029'],hot:['#123a63','#0f4a5c','#1a3f86'],cloth:['#141a25','#101c2f','#0f2229','#1a1a28','#1f2632'],
+ dark:{skin:['#2c3340','#232936','#1b202b','#343945'],hair:['#0a0d13','#0d1016','#11151c','#151924'],hot:['#123a63','#0f4a5c','#1a3f86'],cloth:['#141a25','#101c2f','#0f2229','#1a1a28','#1f2632'],
   shade:'#03050a',strand:'#5f7fae',seam:'#50688c',tie:'#2f5590',gear:'#191e29',plate:'#8fb6e8',
   lit:[['#2f7df2',22,0,1.3,.10],['#3f8cff',10,.03,1.2,.26],['#86c2ff',4.4,.1,1,.55],['#eef6ff',1.9,.1,1,1]]},
  light:{skin:['#d3d6f3','#b4bbe6','#98a2da','#e4e6f8'],hair:['#262c74','#363e90','#1d2260','#5560b0'],hot:['#3a97f5','#46cdea','#5c86f4'],cloth:['#f6f7ff','#cfdefc','#b5e6f0','#9dbaf6','#8393e0'],
   shade:'#1b1f5c',strand:'#b9c6fb',seam:'#4650a8',tie:'#5fd0e6',gear:'#f1f3ff',plate:'#ffffff',
   dim:[[26,.05,1.2,.10],[12,.05,1.2,.12]],lit:[['#ffffff',16,0,1.3,.16],['#ffffff',7,.05,1.1,.32],['#ffffff',2,.1,1,.85]]}};
 const Z={torso:0,torsoD:1,torsoL:2,neck:3,neckS:4,coll:5,collD:6,collL:7,seam:8,skin:9,skinD:10,skinL:11,ear:12,earL:13,fade:14,hair:15,strand:16,hairD:17,hairL:18,part:19,x:20,xs:21,xD:22,xL:23,loose:24};
-const HAND={ // back of a right hand, thumb towards the head; wrist at 0,0
- open:[caps(0,4,0,-32,15,20),caps(-13,-36,-20,-82,6.4,5.2),caps(-3.5,-40,-6,-93,6.6,5.2),caps(6.5,-39,9,-88,6.4,5),caps(15,-34,22,-72,5.8,4.6),caps(-13,-10,-31,-40,7.6,5.2)],
- one:[caps(0,4,0,-30,15,19),caps(-11,-34,-13,-88,6.6,5.2),caps(-1,-40,-1,-50,7.4,6.6),caps(8,-38,9,-47,7,6.2),caps(16,-32,17,-40,6.2,5.6),caps(-14,-22,2,-34,7,6)]};
+// a raised hand as the people behind it see it: the back of a right hand, palm to the stage, thumb towards the head, wrist
+// at 0,0. The fingers start behind the knuckles, the nails face us, and a hand with one finger up hides the folded ones and
+// the thumb. d: shapes from back to front, the last is the back of the hand. f: which of them end in a nail, [x0,y0,x1,y1,r,shift]
+const BACK='M-14.500,8C-15.500,-4 -19,-16 -20.500,-30C-21,-38 -17,-43 -12,-43C-8,-46 -2,-46.500 1,-44.500C5,-46.500 9.500,-45.500 12,-42.500C16.500,-42.500 21,-39 21.500,-33C21.500,-20 16.500,-6 14.500,8Z',FIST='M-14.500,8C-15.500,-2 -21,-10 -21,-24C-21,-36 -17,-44 -11,-45.500C-7,-49.500 -1,-49.500 2,-47C6,-49 10.500,-47.500 13,-43.500C18,-43.500 21.500,-39 21.500,-32C21.500,-20 16.500,-6 14.500,8Z';
+// its two long edges: the one towards the light is lit. The knuckles are not, or they read as a cuff
+const EDGE=[ln([-14,4],[-15.500,-6],[-19.500,-18],[-20.200,-32]),ln([14,4],[16.500,-8],[21,-20],[21,-33])];
+const FING=[[-13,-34,-20,-81,7.4,6.2],[-4,-37,-6,-91,7.6,6.4],[5.8,-36,9,-87,7.4,6.2],[14.6,-31,22,-71,6.8,5.6]],UP=[-11.5,-36,-13,-89,7.6,6.4];
+const HAND={
+ open:{d:[caps(-11,-6,-31,-39,8.6,6.2),...FING.map(q=>caps(...q)),BACK],f:[[-11,-6,-31,-39,6.2,-1.6],...FING.map(q=>[q[0],q[1],q[2],q[3],q[5],0])],j:FING,kn:[[-12.500,-36],[-3.500,-39.500],[6.500,-38],[15,-33]]},
+ one:{d:[caps(...UP),FIST],f:[[UP[0],UP[1],UP[2],UP[3],UP[5],0]],j:[UP],kn:[[-12.500,-36],[-3,-40],[7,-39],[15.500,-34]]}};
+// a nail: a small rounded plate just short of the tip, lying along the finger
+const nail=([x0,y0,x1,y1,w,sh])=>{const L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L,a=w*.5,p=(t,n)=>R1(x1+ux*t-uy*(n+sh))+','+R1(y1+uy*t+ux*(n+sh));return`M${p(-4,-a)}C${p(-5.6,-a*.6)} ${p(-5.6,a*.6)} ${p(-4,a)}L${p(1,a)}C${p(4.4,a*.8)} ${p(4.4,-a*.8)} ${p(1,-a)}Z`};
+// the creases over a finger's two joints, and the knuckles and tendons on the back of the hand
+const creases=H=>H.j.map(([x0,y0,x1,y1,w])=>{const L=Math.hypot(x1-x0,y1-y0),ux=(x1-x0)/L,uy=(y1-y0)/L;return[.46,.52].map(t=>{const x=lerp(x0,x1,t),y=lerp(y0,y1,t),a=w*.5;return ln([x-uy*a,y+ux*a],[x-uy*a*.4+ux*1.2,y+ux*a*.4+uy*1.2],[x+uy*a*.4+ux*1.2,y-ux*a*.4+uy*1.2],[x+uy*a,y-ux*a])}).join('')}).join('');
+const knuckles=H=>H.kn.map(([x,y])=>ln([x-3.4,y+1.5],[x-1.6,y+4],[x+1.6,y+4],[x+3.4,y+1.5])).join(''),tendons=H=>H.kn.map(([x,y])=>ln([x*.96,y+8],[x*.8,y+14],[x*.62,y+20],[x*.5,y+27])).join('');
 export function people(mode,add,o){const r=RND(o.seed),dark=mode==='dark',C=C2[mode],pick=a=>a[Math.floor(r()*a.length)],k=o.k,lod=o.lod,hot=o.hot?1:0;setPx(k);
  const body=M(k,o.x,o.y,{shear:o.shear*.6}),head=M(k,o.x+o.turn*3*k,o.y,{rot:o.tilt,px:0,py:-26});
- const t=o.t,H=HAIR[t](r),w=.9+r()*.14,sl=-2+r()*9,sk=pick(C.skin),hr=t==='bald'?sk:pick(C.hair),ci=pick(hot?C.hot:C.cloth),c2=mix(ci,dark?'#4a74b4':'#3a48b8',dark?.2:.12),l=o.l,sm=k*1.5;
+ const t=o.t,H=HAIR[t](r),w=.9+r()*.14,sl=-2+r()*9,sk=t==='bald'?C.skin[(r(),1)]:pick(C.skin),hr=pick(C.hair),ci=pick(hot?C.hot:C.cloth),c2=mix(ci,dark?'#4a74b4':'#3a48b8',dark?.2:.12),l=o.l,sm=k*1.5;
  // round forms: lit side to shaded side, one gradient a person in the front rows
  const vol=(c,m,cy,rad,up,dn)=>{if(lod>1)return{fill:c};const a=m(l[0]*rad,cy+l[1]*rad),b=m(-l[0]*rad,cy-l[1]*rad);return{fill:[mix(c,dark?'#4f86d8':'#ffffff',up),c,mix(c,C.shade,dn)],vec:[...a,...b]}};
  const L=(z,d,m,s=1,cut=1e9)=>{if(!dark&&z!=='coll'&&lod<2)for(const[wd,b,p,op]of C.dim)add(Z[z+'D'],{fill:C.shade,op},tf(cres(d,[-l[0],-l[1]],wd*s,b,p,cut),m));C.lit.forEach(([c,wd,b,p,op],i)=>{if(i<C.lit.length-(4-lod))return;add(Z[z+'L']+i*.1,{fill:c,op,light:1,hot},tf(cres(d,l,wd*s*(lod>1&&i>1?1.5:1),b,p,cut),m))})};
@@ -33,13 +45,13 @@ export function people(mode,add,o){const r=RND(o.seed),dark=mode==='dark',C=C2[m
   if(lod<2){add(Z.seam,{stroke:C.seam,w:sm*.8,op:dark?.4:.28},tf(o.stand?STAND.seam:W.s,body))}
   add(Z.skin,vol(sk,head,-100,55,dark?.14:.25,dark?.3:.14),tf(SKULL,head));
   if(H.ear){add(Z.ear,{fill:mix(sk,C.shade,.08)},tf(EAR+EARL,head));if(lod<1)add(Z.ear+.1,{stroke:C.shade,w:sm*.8,op:.4},tf(EARI,head));for(const e of[EAR,EARL])C.lit.slice(lod?-1:-2).forEach(([c,wd,b,p,op],i)=>add(Z.earL+i*.1,{fill:c,op:op*.8,light:1,hot},tf(cres(e,l,wd,b,p,1e9,24),head)))}}
- for(const[p]of H.pre||[]){add(Z.fade,{fill:mix(sk,hr,.34)},tf(p,head));add(Z.fade+.1,{fill:mix(sk,hr,.56)},tf('M-53,-122L53,-122C53,-98 48,-82 42,-76C16,-68 -16,-68 -42,-76C-48,-82 -53,-98 -53,-122Z',head));add(Z.fade+.2,{fill:mix(sk,hr,.78)},tf('M-53,-122L53,-122C53,-108 50,-97 46,-91C16,-84 -16,-84 -46,-91C-50,-97 -53,-108 -53,-122Z',head))}
  const cl=H.over?pick(C.cloth):c2,tone={tie:C.tie,cloth:cl,cloth2:mix(ci,dark?'#6ea8ff':'#2f3aa8',dark?.22:.2),hair:hr,gear:C.gear};
  const many=H.h.length>6;
  if(H.fr&&lod<2)add(Z.hair-.1,{stroke:hr,w:sm*1.1,op:1},tf(H.fr,head));
- H.h.forEach((h,i)=>add(Z.hair+(i&&!many?.05:0),i&&many?{fill:hr}:vol(hr,head,i?-40:-112,64,dark?.26:.3,dark?.2:.22),tf(h,head)));
+ H.h.forEach((h,i)=>add(Z.hair+(i&&!many?.05:0),H.fade?{fill:[mix(hr,dark?'#4f86d8':'#ffffff',dark?.2:.1),mix(hr,sk,.05),mix(sk,hr,.56)],vec:[...head(0,-172),...head(0,-54)]}:i&&many?{fill:hr}:vol(hr,head,i?-40:-112,64,dark?.26:.3,dark?.2:.22),tf(h,head)));
  if(H.s&&lod<2){add(Z.strand,{stroke:mix(hr,C.strand,dark?.55:.36),w:(H.curl?1:.75)*sm,op:dark?.5:.5,light:.5},tf(H.s,head));add(Z.strand+.1,{stroke:C.lit[2][0],w:(H.curl?1:.8)*sm,op:H.curl?(dark?.4:.36):dark?.55:.5,light:1,hot},tf(H.s2||sheen(H.s,r,.2,.62,lod?.34:.5),head));if(!H.curl)add(Z.strand+.2,{stroke:dark?'#04060a':C.shade,w:1.1*sm,op:dark?.5:.3},tf(sheen(H.s,r,.45,.98,.4),head))}
- H.h.forEach((h,i)=>{if(many&&i&&lod>0)return;L('hair',h,head,H.curl?.8:1,many&&i?1e9:-10)});
+ if(H.s3&&lod<2)add(Z.strand,{stroke:hr,w:.8*sm,op:.42},tf(H.s3,head));
+ H.h.forEach((h,i)=>{if(many&&i&&lod>0||H.bald)return;L('hair',h,head,H.curl?.8:1,many&&i?1e9:-10)});
  if(H.fr&&lod<2)add(Z.hairL+.4,{stroke:C.lit[2][0],w:sm*.7,op:dark?.75:.5,light:1,hot},tf(H.fr,head));
  if(H.part&&lod<2)add(Z.part,{stroke:mix(sk,hr,.45),w:1.3*sm,op:.8},tf(H.part,head));
  if(H.g&&lod<1)add(Z.loose,{stroke:hr,w:.45*sm,op:.6},tf(H.g,head));
@@ -54,7 +66,10 @@ export function people(mode,add,o){const r=RND(o.seed),dark=mode==='dark',C=C2[m
   const slv=`M88,120C96,60 ${hx-34},0 ${hx-21},${hy+58}L${hx+21},${hy+56}C${hx+32},0 ${hx+34},60 ${hx+20},140Z`,wr=caps(hx,hy+64,hx,hy,16,14);
   const lf=[l[0]*f,l[1]];const LL=(z,d,m,cut)=>{if(!dark)add(z-.01,{fill:C.shade,op:.12},tf(cres(d,[-lf[0],-lf[1]],14,.05,1.2,cut),m));C.lit.slice(1).forEach(([c,wd,b,p,op],i)=>add(z+i*.01,{fill:c,op,light:1,hot},tf(cres(d,lf,wd,b,p,cut,40),m)))};
   add(30,{fill:mix(sk,C.shade,.06)},tf(wr,q));LL(30.2,wr,q);
-  (r()<.72?HAND.open:HAND.one).forEach((h,i)=>{add(30.4+i*.1,{fill:i===5?mix(sk,C.shade,.05):sk},tf(h,mv));LL(30.45+i*.1,h,mv)});
+  const Q=r()<.72?HAND.open:HAND.one,n=Q.d.length-1;Q.d.forEach((h,i)=>{add(30.4+i*.1,{fill:i===n?sk:mix(sk,C.shade,dark?.1:.05)},tf(h,mv));if(i<n)LL(30.45+i*.1,h,mv)});
+  add(30.96,{stroke:C.lit.at(-1)[0],w:sm*1.3,op:dark?.8:.7,light:1,hot},tf(EDGE[lf[0]<0?0:1],mv));
+  add(31,{fill:mix(sk,dark?'#9cc4f4':'#ffffff',dark?.22:.55),op:.9},tf(Q.f.slice(lod>1?1:0).map(nail).join(''),mv));
+  if(lod<2){add(31.05,{stroke:C.shade,w:sm*.7,op:dark?.42:.22},tf(knuckles(Q)+creases(Q),mv));add(31.06,{stroke:C.shade,w:sm*.7,op:dark?.16:.07},tf(tendons(Q),mv))}
   add(31.2,vol(ci,body,20,110,dark?.24:.3,dark?.3:.1),tf(slv,q));LL(31.3,slv,q,110);const cf=ln([hx-24,hy+66],[hx-10,hy+72],[hx+10,hy+72],[hx+24,hy+64]);add(31.5,{stroke:C.seam,w:sm,op:.45},tf(cf,q))}}
 // ---- the room: six audiences between five aisles, the same blocks as the live site
 export const WHO=['skin','home','family','gym','side','global'];

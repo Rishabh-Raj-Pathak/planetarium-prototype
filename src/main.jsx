@@ -5,6 +5,7 @@ import App from './App.jsx'
 import { startReveal } from './components/reveal.js'
 
 startReveal()
+try { sessionStorage.removeItem('pl-reload') } catch { /* storage blocked */ } // it arrived: index.html may start over again another time
 
 // /logo-flow (alias /logo-setup): the logo study run on its own page; everything else is the app as before
 const LogoFlow = lazy(() => import('./logo-flow/LogoFlow.jsx'))

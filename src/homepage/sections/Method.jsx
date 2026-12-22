@@ -64,7 +64,7 @@ export default function Method({ theme, geo }) {
       <div className="hp-frame mt-frame">
         <div className="mt-head">
           <h2 id="hp-method-h" className="hp-h2">A method researchers can defend. Answers the entire company can act&nbsp;on.</h2>
-          <div className="mt-side"><p className="hp-sub">Every prediction is locked before the outcome and checked against reality.</p><Btn size="sm" href={`${SITE}/accuracy`}>See the methodology</Btn></div>
+          <div className="mt-side"><p className="hp-sub">Every prediction is locked before the outcome and checked against reality.</p><Btn href={`${SITE}/accuracy`}>See the methodology</Btn></div>
         </div>
         <div className="mt-stage">
           {desk && <Rail d={FAR} dark={dark} cRef={far} />}

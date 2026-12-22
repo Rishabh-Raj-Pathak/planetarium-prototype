@@ -8,6 +8,9 @@ import './how.css'
 /* How it works (Figma 2338:7516 light, 2338:15087 dark; the other tabs 2338:9152/9894/12606 and 2338:17337/18133/20899).
    Notes: "the selected fill slides (--ease-out, 240 ms), copy and screen crossfade together, the beam stays on the tab
    notch, it plays every 8 s until someone clicks".
+   A switch never waits for its picture: the four screens are fetched and decoded while the section is still below the
+   window, and stay drawn (at next to no opacity) while it is near, and so does the copy. The new one comes up over the old one, which holds
+   until it is covered, so the window never dims half way.
    Arrival, once: the audiences' light runs in, the question takes it, and it falls onto the tabs (1.4 s in all).
    Laws: Hick (four named tabs, one screen at a time), Miller (four), Jakob (tabs on the window they change). */
 
@@ -38,10 +41,15 @@ const Art = ({ name, x, y, w, h, c }) => <img className={c} src={`/homepage/how/
 
 export default function How({ theme, geo, onStart }) {
   const root = useRef(null), stage = useRef(null), row = useRef(null), fill = useRef(null), touched = useRef(false), over = useRef(false)
-  const [i, setI] = useState(0)
+  const [{ i, last }, setAt] = useState({ i: 0, last: 0 }) // the tab, and the one it came from
+  const screens = useRef(null), [near, setNear] = useState(false)
   const seen = useSeen(stage, '0px 0px -30% 0px')
   usePauseOff(root)
   const dark = theme === 'dark'
+
+  useEffect(() => watch(root.current, setNear, '100% 0px 100% 0px'), [])
+  useEffect(() => { if (near) for (const im of screens.current.children) im.decode?.().catch(() => {}) }, [near, dark])
+  const setI = (n) => setAt((a) => (a.i === n ? a : { i: n, last: a.i }))
 
   const pick = (n, focus) => {
     touched.current = true
@@ -52,24 +60,32 @@ export default function How({ theme, geo, onStart }) {
   useEffect(() => {
     if (!seen) return
     let on = false, t = 0
-    const plan = () => { clearTimeout(t); if (on && !touched.current) t = setTimeout(() => { if (!touched.current && !over.current && !document.hidden) setI((n) => (n + 1) % TABS.length); else plan() }, EVERY) }
+    const plan = () => { clearTimeout(t); if (on && !touched.current) t = setTimeout(() => { if (!touched.current && !over.current && !document.hidden) setI((i + 1) % TABS.length); else plan() }, EVERY) }
     const un = watch(stage.current, (v) => { on = v; plan() }, '-20% 0px -20% 0px')
     return () => { un(); clearTimeout(t) }
   }, [seen, i])
 
-  // the fill is a second row of tabs in the selected style, shown through a window that slides between them
-  const place = (n) => {
-    const r = row.current, b = r?.children[n]
-    if (!b || !fill.current) return
-    fill.current.style.clipPath = `inset(0 ${r.offsetWidth - b.offsetLeft - b.offsetWidth}px 0 ${b.offsetLeft}px round 10px)`
+  // the fill sits under the picked tab at that tab's own size, and a switch slides it there from the last one. Only its
+  // transform moves, so nothing is painted again on the way. A click half way starts from where it is.
+  const place = (n, slide) => {
+    const f = fill.current, b = row.current?.children[n]
+    if (!b || !f) return
+    const was = f.getBoundingClientRect()
+    f.getAnimations().forEach((a) => a.cancel())
+    f.style.left = `${b.offsetLeft}px`; f.style.width = `${b.offsetWidth}px`
+    if (!slide || !was.width || still()) return
+    const is = f.getBoundingClientRect(), z = is.width / f.offsetWidth || 1
+    f.animate([{ transform: `translate3d(${(was.left - is.left) / z}px, 0, 0) scaleX(${was.width / is.width})` }, { transform: 'translate3d(0, 0, 0) scaleX(1)' }], { duration: 240, easing: 'cubic-bezier(0.215, 0.61, 0.355, 1)' })
   }
+  const at = useRef(-1)
   useLayoutEffect(() => {
-    place(i)
+    place(i, at.current >= 0 && at.current !== i)
+    at.current = i
     // on small screens the row scrolls: keep the picked tab in it
     const wrap = row.current?.parentElement, b = row.current?.children[i]
     if (wrap && b && wrap.scrollWidth > wrap.clientWidth + 2) wrap.scrollTo({ left: b.offsetLeft - 20, behavior: still() ? 'auto' : 'smooth' })
   }, [i, geo.w])
-  useEffect(() => { document.fonts?.ready.then(() => { const f = fill.current; if (!f) return; f.style.transition = 'none'; place(i); void f.offsetWidth; f.style.transition = '' }) }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { document.fonts?.ready.then(() => place(Math.max(0, at.current))) }, [])
 
   // motes of light on their way in: audience, question, tabs
   const motes = useRef(null)
@@ -85,7 +101,7 @@ export default function How({ theme, geo, onStart }) {
     if (d) { e.preventDefault(); pick((i + d + TABS.length) % TABS.length, true) }
   }
   return (
-    <section ref={root} id="how" className={cx('hp-sec hp-how', seen && 'is-in')} aria-labelledby="hp-how-h">
+    <section ref={root} id="how" className={cx('hp-sec hp-how', seen && 'is-in', near && 'is-near')} aria-labelledby="hp-how-h">
       <div className="hp-frame is-wide">
         <div className="hw-art" aria-hidden="true">
           {!dark && <Art c="hw-surface" name="surface-l" x={32} y={48} w={1376} h={1120} />}
@@ -120,15 +136,15 @@ export default function How({ theme, geo, onStart }) {
               <defs><linearGradient id="hw-pf" x1="0" y1="624" x2="0" y2="680" gradientUnits="userSpaceOnUse"><stop offset="0" className="hw-p0" /><stop offset="1" className="hw-p1" /></linearGradient></defs>
               <path d={PANEL} fill="url(#hw-pf)" /><path className="hw-stroke" d={PANEL} transform="translate(0.5 0.5)" fill="none" />
             </svg>
-            <div className="hw-screens">
-              {TABS.map((t, n) => <img key={t.tab} id={`hw-screen-${n}`} role="tabpanel" className={cx(n === i && 'is-on')} src={`/homepage/how/win-${dark ? 'd' : 'l'}-${n + 1}.webp`} alt={n === i ? t.alt : ''} aria-hidden={n !== i} width="1280" height={dark ? 516 : 496} loading="lazy" decoding="async" />)}
+            <div ref={screens} className="hw-screens">
+              {TABS.map((t, n) => <img key={t.tab} id={`hw-screen-${n}`} role="tabpanel" className={cx(n === i ? 'is-on' : n === last && 'is-last')} src={`/homepage/how/win-${dark ? 'd' : 'l'}-${n + 1}.webp`} alt={n === i ? t.alt : ''} aria-hidden={n !== i} width="1280" height={dark ? 516 : 496} loading={near ? 'eager' : 'lazy'} decoding="async" />)}
             </div>
           </div>
           <div className="hw-tabs">
             <div ref={row} className="hw-row" role="tablist" aria-label="What Planetarium does" onKeyDown={onKey}>
               {TABS.map((t, n) => <button key={t.tab} type="button" role="tab" aria-selected={n === i} aria-controls={`hw-screen-${n}`} tabIndex={n === i ? 0 : -1} onClick={() => pick(n)}>{t.tab}</button>)}
+              <i ref={fill} className="hw-fill" role="presentation" />
             </div>
-            <div className="hw-fill" aria-hidden="true"><div ref={fill} className="hw-row">{TABS.map((t) => <span key={t.tab}>{t.tab}</span>)}</div></div>
           </div>
         </div>
         <div className="hw-art is-over hp-desk" aria-hidden="true">

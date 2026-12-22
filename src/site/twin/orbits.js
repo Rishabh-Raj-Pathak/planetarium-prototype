@@ -1,3 +1,4 @@
+import { picture } from '../../again.js'
 import { clamp, scrollY, scrollerOf, seeded, smooth, watch } from '../../homepage/util.js'
 
 /* The hero's twins (Figma 47:3957 light, 47:7172 dark). Three orbits around the question; every twin rides its own and
@@ -81,9 +82,7 @@ export function startOrbits(host, { W, H, cx, cy, k, sx = 1, compact, dark, stil
   const shade = dark ? null : cast()
   for (const t of twins) {
     paint(t); t.cast = shade || cast(t.hue.join(','))
-    const im = new Image()
-    im.onload = () => { if (!dead) { paint(t, im); if (still || !on) draw(performance.now()) } }
-    im.src = `/site/people/${t.id}.webp`
+    picture(`/site/people/${t.id}.webp`).then((im) => { if (im && !dead) { paint(t, im); if (still || !on) draw(performance.now()) } })
   }
 
   const px = (R, a) => R.rx * sx * Math.cos(a), py = (R, a) => R.ry * Math.sin(a)

@@ -7,6 +7,7 @@ import Running from './components/Running.jsx'
 import ScreenIndex from './components/ScreenIndex.jsx'
 import { useAppZoom } from './components/useAppZoom.js'
 import { firstTheme } from './homepage/theme.js'
+import { chunk } from './again.js'
 
 /* Planetarium prototype: the Study test page (Figma 3087:34640).
    Lands on Homepage (website, Figma 4niVRUV3fHhFLSLKdkE3Nt 2338:7209 light / 2338:14712 dark); Log in opens Start.
@@ -17,23 +18,34 @@ import { firstTheme } from './homepage/theme.js'
    Front-end only: no backend, state lives here. */
 
 // the three big tab bodies load on demand and are warmed in idle time once the study is open
-const loadData = () => import('./figma/StudyData.jsx')
-const loadReport = () => import('./figma/StudyReport.jsx')
-const loadFollowUps = () => import('./components/FollowUps.jsx')
+const loadData = () => chunk(() => import('./figma/StudyData.jsx'))
+const loadReport = () => chunk(() => import('./figma/StudyReport.jsx'))
+const loadFollowUps = () => chunk(() => import('./components/FollowUps.jsx'))
 // memo: these trees are thousands of nodes; a tab switch must only flip which one is visible, never re-render them
 const StudyData = memo(lazy(loadData))
 const StudyReport = memo(lazy(loadReport))
 const FollowUps = memo(lazy(loadFollowUps))
 const Overview = memo(StudyOverview)
 
-// each website page is its own chunk, fetched as soon as this file runs. Which one depends on the address
+// each website page is its own chunk, fetched as soon as this file runs. Which one depends on the address. A dropped
+// connection gets four more tries (again.js); after that the page says so instead of staying blank
 const PAGES = {
   '/old-homepage': () => import('./components/Home.jsx'),
   '/behavioral-twin': () => import('./site/TwinPage.jsx'),
   '/pricing': () => import('./site/PricingPage.jsx'),
 }
-const homeModule = (PAGES[window.location.pathname.replace(/\/+$/, '')] || (() => import('./homepage/Homepage.jsx')))()
+const homeModule = chunk(PAGES[window.location.pathname.replace(/\/+$/, '')] || (() => import('./homepage/Homepage.jsx'))).catch(() => ({ default: Unreached }))
 const Home = lazy(() => homeModule)
+
+function Unreached() {
+  const light = firstTheme() === 'light'
+  return (
+    <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-6 px-6 text-center" style={{ background: light ? '#f3f2f8' : '#0e0e0e', color: light ? '#1c1e4a' : '#f5f5f5', font: "400 16px/1.5 'Geist', sans-serif" }}>
+      <p style={{ maxWidth: 320, textWrap: 'balance' }}>The connection dropped before this page arrived.</p>
+      <button type="button" onClick={() => window.location.reload()} style={{ height: 40, padding: '0 20px', borderRadius: 20, fontSize: 14, fontWeight: 500, background: light ? '#fff' : 'rgba(255,255,255,0.1)' }}>Load it again</button>
+    </div>
+  )
+}
 
 const SCREENS = ['start', 'setup', 'running', 'results']
 const SETUP_IMAGES = [

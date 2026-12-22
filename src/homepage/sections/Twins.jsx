@@ -109,7 +109,7 @@ export default function Twins({ theme, geo }) {
               <div className={cx(beat === 2 && 'is-on')} aria-hidden={beat !== 2}><p>65% of consumers say they want sustainable brands.</p><p className="tw-buy">About 26% buy them.</p><p className="tw-src">Source: Harvard Business Review</p></div>
               <p className={cx(beat === 3 && 'is-on')} aria-hidden={beat !== 3}>A survey is a precise measurement of the wrong thing. Behavioral twins skip the question.</p>
             </div>
-            <div className="tw-cta" inert={beat !== 4}><Btn size="sm" href={`${SITE}/platform`}>What is a behavioral twin?</Btn></div>
+            <div className="tw-cta" inert={beat !== 4}><Btn href={`${SITE}/platform`}>What is a behavioral twin?</Btn></div>
           </div></div>
         </div>
       </div>

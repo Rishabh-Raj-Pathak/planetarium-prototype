@@ -1,4 +1,5 @@
 import { bezier } from '../../components/tripEase.js'
+import { picture } from '../../again.js'
 import { clamp } from '../../homepage/util.js'
 import { springAt } from '../story.js'
 
@@ -45,7 +46,7 @@ const rgba = (c, a) => `rgba(${(typeof c === 'string' ? hex(c) : c).join(',')},$
 export function createPeople({ dark, still }) {
   const faces = {}
   let ready = false
-  const load = Promise.all(P.map((p) => new Promise((ok) => { const im = new Image(); im.onload = im.onerror = ok; im.src = `/site/people/${p.id}.webp`; faces[p.id] = im }))).then(() => { ready = true })
+  const load = Promise.all(P.map((p) => picture(`/site/people/${p.id}.webp`).then((im) => { faces[p.id] = im }))).then(() => { ready = true })
   const icon = Object.fromEntries(Object.entries(PATH).map(([k, d]) => [k, new Path2D(d)]))
   const shadows = {}
   // a soft shadow for a 64 tile, painted once per colour and scaled with the tile
@@ -95,7 +96,7 @@ export function createPeople({ dark, still }) {
     g.save(); g.clip()
     if (opt.inside) opt.inside(g)
     const f = opt.face || [-0.0595 * w, -0.037 * w, 1.12 * w]
-    if (ready) g.drawImage(faces[p.id], f[0], f[1], f[2], f[2])
+    if (faces[p.id]) g.drawImage(faces[p.id], f[0], f[1], f[2], f[2])
     const sh = g.createLinearGradient(0, w / 2, 0, w); sh.addColorStop(0, 'rgba(20,14,92,0)'); sh.addColorStop(1, 'rgba(20,14,92,0.14)'); g.fillStyle = sh; g.fillRect(0, w / 2, w, w / 2)
     const sn = g.createRadialGradient(0.26 * w, 0.136 * w, 0, 0.26 * w, 0.136 * w, 0.617 * w); sn.addColorStop(0, 'rgba(255,255,255,0.32)'); sn.addColorStop(0.55, 'rgba(255,255,255,0.08)'); sn.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sn; g.fillRect(0, 0, w, w)
     if (opt.lit) { g.save(); g.translate(w / 2, 0); g.scale(0.45 * w, 0.7 * w); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1), z = dark ? [0.5, 0.16] : [0.6, 0.22]; q.addColorStop(0, `rgba(255,255,255,${z[0] * opt.lit})`); q.addColorStop(0.45, `rgba(240,252,255,${z[1] * opt.lit})`); q.addColorStop(1, 'rgba(240,252,255,0)'); g.fillStyle = q; g.fillRect(-1.2, 0, 2.4, 1); g.restore() }
@@ -223,7 +224,7 @@ export function createPeople({ dark, still }) {
         ...(f5 && { face: inFront(F, f5) }),
         // the other two come in from behind: the tile slides open from both sides as it grows, onto the very place they
         // already are, so nobody fades in
-        inside: room > 0 && ready ? (q) => {
+        inside: room > 0 && ready && faces.p19 && faces.p16 ? (q) => {
           for (const id of ['p19', 'p16']) {
             const f = inFront(F, faceBox(by[id], o[id])), lean = o[id].lean
             q.save(); q.beginPath(); q.rect(id === 'p19' ? 0 : F.w * (1 - room / 2), 0, (F.w * room) / 2, F.w); q.clip(); q.translate(f[0] + f[2] / 2, f[1] + f[2] / 2); q.rotate((lean * Math.PI) / 180); q.drawImage(faces[id], -f[2] / 2, -f[2] / 2, f[2], f[2]); q.restore()

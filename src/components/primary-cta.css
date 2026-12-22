@@ -40,7 +40,9 @@
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 
-.pc-label { position: relative; }
+/* the box is cut to the letters, cap to baseline, so centring it centres what is seen. With the font's own box, screens at
+   112.5% or 125% rounded the space above it and the label sat a pixel high. */
+.pc-label { position: relative; display: block; text-box: trim-both cap alphabetic; }
 .pc:active { transform: scale(0.98); }
 .pc:focus-visible { outline: 2px solid rgba(94,171,255,0.8); outline-offset: 3px; }
 .pc[disabled] { opacity: 0.4; pointer-events: none; }

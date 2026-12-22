@@ -95,7 +95,7 @@ function SayStory({ geo, theme, onStart }) {
             <Face n={10} k="g0" /><Face n={14} k="g1" /><Face n={2} k="g2" />
             <span data-k="name" className="sd-el sd-name">Conscious shoppers</span>
           </div>
-          <div data-k="ask" className="sd-el sd-ask"><Btn onClick={onStart}>Ask them</Btn></div>
+          <div data-k="ask" className="sd-el sd-ask" style={{ '--same': geo.z / f.s }}><Btn onClick={onStart}>Ask them</Btn></div>
           <Rail dark={dark} go={go} />
         </div>
       </div>

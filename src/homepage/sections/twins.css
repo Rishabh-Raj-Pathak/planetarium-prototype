@@ -105,7 +105,7 @@
 .is-on > .tw-buy { opacity: 1; transition: opacity 600ms var(--ease-out) 700ms; } /* what they say first, then what they buy */
 .tw-src { margin-top: 8px !important; font-size: 12px; line-height: 16px; color: var(--mt); }
 .tw-cta { opacity: 0; transform: translate3d(0, 8px, 0); transition: opacity 160ms var(--ease-accel), transform 160ms var(--ease-accel); }
-.is-desk .tw-cta { position: absolute; right: 120px; top: 764px; }
+.is-desk .tw-cta { position: absolute; right: 120px; top: 764px; } .is-desk .tw-cta .pc { zoom: calc(var(--z) / var(--s)); } /* the story is drawn to fit the window; its button keeps the page's size */
 .hp-twins[data-beat='4'] .tw-cta { opacity: 1; transform: none; transition: opacity 320ms var(--ease-out) 520ms, transform 420ms var(--ease-out) 520ms; }
 
 /* under 1100: the heading in the flow, then the picture held on screen with the sentence under it. The scene is seen

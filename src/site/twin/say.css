@@ -4,6 +4,8 @@
 .sd-stage { position: absolute; width: 1440px; height: 0; }
 .sd-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .sd-el { position: absolute; left: 0; top: 0; }
+/* the stage is drawn to fit the window; the button in it keeps the size every other button on the page has */
+.sd-ask { display: grid; place-items: center; width: 104px; height: 40px; } .sd-ask .pc { zoom: var(--same, 1); }
 .sd-art { pointer-events: none; }
 .sd-head { position: absolute; left: 80px; top: 168px; width: 1280px; pointer-events: none; }
 .sd-head h2 { width: 520px; } .sd-line { display: block; width: max-content; position: relative; }

@@ -6,7 +6,8 @@
 .is-desk .bt-frame { zoom: var(--s); height: calc(var(--card) + 600px); }
 .is-desk .bt-head h2 { position: absolute; left: 120px; top: 0; width: 640px; text-wrap: wrap; } .is-desk .bt-head h2 span { display: block; }
 .is-desk .is-low .bt-head h2 { width: 920px; }
-.is-desk .bt-head .pc { position: absolute; right: 120px; top: 128px; } .is-desk .is-low .bt-head .pc { top: 72px; }
+/* the card is drawn to fit the window; its button keeps the page's size */
+.is-desk .bt-head .pc { --k: calc(var(--z) / var(--s)); --y: 128px; position: absolute; zoom: var(--k); right: calc(120px / var(--k)); top: calc(var(--y) / var(--k)); } .is-desk .is-low .bt-head .pc { --y: 72px; }
 .bt-card { position: relative; box-sizing: border-box; overflow: hidden; }
 .is-desk .bt-card { position: absolute; left: 120px; top: var(--card); width: 1200px; height: 600px; border-radius: 40px; }
 [data-theme='light'] .bt-card { background: linear-gradient(180deg, #f0eeff, #fafafe 60%, #fcfcff); }

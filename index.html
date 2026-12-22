@@ -5,13 +5,46 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0e0e0e" />
+    <!-- A dropped connection must not leave a hole in the page. The browser never asks twice for a picture, a style file
+         or a script that failed to arrive, so this does: 0.3, 1.2, 3.5 and 8 s later, and again when the network is back.
+         A picture that is still missing is kept out of sight, never a broken icon. It has to run before anything loads.
+         src/again.js does the same for the page's own chunks and for pictures drawn on canvas. -->
+    <script>
+      (() => {
+        const WAIT = [300, 1200, 3500, 8000], tries = new Map(), styles = (window.__plStyles = new Set())
+        const fetchAgain = (el) => {
+          if (el.tagName !== 'LINK') { const k = el.tagName === 'IMG' ? 'src' : 'href'; el.setAttribute(k, el.getAttribute(k)); return }
+          const l = el.cloneNode()
+          tries.set(l, tries.get(el)); tries.delete(el)
+          l.addEventListener('load', () => styles.delete(l.href))
+          el.replaceWith(l)
+        }
+        addEventListener('error', (e) => {
+          const el = e.target, tag = el && el.tagName
+          if (tag === 'SCRIPT' && el.type === 'module') { // the app itself: the page starts over, twice at most
+            try {
+              const n = +(sessionStorage.getItem('pl-reload') || 0)
+              if (n < 2) { sessionStorage.setItem('pl-reload', n + 1); setTimeout(() => location.reload(), WAIT[n + 1]) }
+            } catch { /* no storage, no count: never risk a reload loop */ }
+            return
+          }
+          if (tag === 'LINK' ? el.rel !== 'stylesheet' : tag !== 'IMG' && tag !== 'image') return
+          if (tag === 'LINK') styles.add(el.href); else el.dataset.lost = ''
+          const n = tries.get(el) || 0
+          tries.set(el, n + 1)
+          if (n < WAIT.length) setTimeout(fetchAgain, WAIT[n], el)
+        }, true)
+        addEventListener('load', (e) => { const el = e.target; if (tries.delete(el) && el.dataset) delete el.dataset.lost }, true)
+        addEventListener('online', () => { for (const [el] of [...tries]) { tries.set(el, 0); if (el.isConnected) fetchAgain(el); else tries.delete(el) } })
+      })()
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&family=Inter:wght@400;500;600;700&family=Archivo:wdth,wght@100..125,400..800&family=Roboto+Serif:opsz,wght@8..144,400&family=Instrument+Serif&family=Grand+Hotel&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol&text=WashAy4-Pck%240w.%20&display=swap" rel="stylesheet" />
     <title>Planetarium</title>
     <!-- a website page in light mode starts on paper, never on a dark flash (same order as src/homepage/theme.js) -->
-    <style>html[data-paper] body { background: #f3f2f8; }</style>
+    <style>html[data-paper] body { background: #f3f2f8; } img[data-lost], image[data-lost] { visibility: hidden; }</style>
     <script>
       try {
         const page = location.pathname.replace(/\/+$/, ''), asked = new URLSearchParams(location.search).get('theme')
