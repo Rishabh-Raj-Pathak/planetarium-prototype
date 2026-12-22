@@ -2,7 +2,8 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cx, still, topOf, watch } from '../../homepage/util.js'
 import { bezier } from '../../components/tripEase.js'
 import { createStory, restAt } from '../story.js'
-import { BOX, C, GO, MSTEP, NAMES, PIN, SPECK_LIST, align, drawDial } from './showMotion.js'
+import { FLAT, GO, MSTEP, NAMES, PIN, SPECK_LIST, Y, align, boxOf, drawDial, edge, limb, sizeDial } from './showMotion.js'
+import { HALO } from './light.js'
 import { SHOWS } from './ShowWindows.jsx'
 import '../../components/cantest.css'
 import './showit.css'
@@ -32,25 +33,21 @@ const TABS = [
 ]
 
 const Stops = ({ id, list, ...p }) => <radialGradient id={id} gradientUnits="userSpaceOnUse" {...p}>{list.map(([o, a]) => <stop key={o} offset={o} stopOpacity={a} />)}</radialGradient>
-const CORE = [[0, 1], [0.05, 0.935], [0.14, 0.704], [0.26, 0.484], [0.38, 0.33], [0.5, 0.209], [0.62, 0.121], [0.75, 0.055], [0.88, 0.016], [1, 0]]
-const GLOW = [[0, 0.66], [0.08, 0.495], [0.2, 0.33], [0.35, 0.198], [0.5, 0.11], [0.65, 0.055], [0.8, 0.016], [1, 0]]
-const HAZE = [[0, 0.308], [0.12, 0.176], [0.28, 0.088], [0.45, 0.038], [0.65, 0.011], [1, 0]]
-
+const FALL = [[0, 1], [0.05, 0.935], [0.14, 0.704], [0.26, 0.484], [0.38, 0.33], [0.5, 0.209], [0.62, 0.121], [0.75, 0.055], [0.88, 0.016], [1, 0]]
 // The lit name's light, remounted each time a name reaches the needle: it runs from the name to the window, flares where it
-// lands, then climbs the window's left edge and over its top. On An ad it climbs the front phone and its r60 corner.
+// lands, then spreads along the window's left edge: up over its top, and down. On An ad it is the front phone's edge, with
+// its r60 corner.
 function Trace({ tab }) {
-  const t = TABS[tab], ad = t.id === 'ad', d = ad ? 'M640 516V396A60 60 0 0 1 700 336H956' : 'M640 516V352A16 16 0 0 1 656 336H1040', g = { cx: 640, cy: 516, r: ad ? 320 : 440 }
+  const t = TABS[tab], ad = t.id === 'ad', q = ad ? 60 : 16
   return (
     <div className={cx('ct-run', ad && 'is-ad')} style={{ '--x': t.x, '--to': 640 }}>
       <span className="ct-beam" /><span className="ct-tglow" style={{ left: 600 }} />
-      <span className="ct-pop sh-bloom" style={{ left: 634, top: 496 }} /><span className="ct-pop sh-flare" style={{ left: 630, top: 506 }} />
       <svg className="ct-edge sh-edge" width="1440" height="936" fill="none" aria-hidden="true">
-        <defs><Stops id="sh-core" list={CORE} {...g} /><Stops id="sh-glow" list={GLOW} {...g} /><Stops id="sh-haze" list={HAZE} {...g} /></defs>
-        {[[18, 0.3], [12, 0.4], [7, 0.5]].map(([w, o]) => <path key={w} className="is-far" d={d} stroke="url(#sh-haze)" strokeWidth={w} opacity={o} />)}
-        <path className="is-far" d={d} stroke="url(#sh-glow)" strokeWidth="5" opacity="0.4" /><path className="is-far" d={d} stroke="url(#sh-glow)" strokeWidth="3" opacity="0.6" />
-        <path className="is-near" d={d} stroke="url(#sh-core)" strokeWidth="1.5" />
+        <defs>{['sh-fall', 'sh-core'].map((id) => <Stops key={id} id={id} list={FALL} cx="640" cy={Y} r={ad ? 360 : 460} />)}</defs>
+        {HALO.map(([w, reach, o]) => <path key={w} d={edge(q, w, reach)} fill="url(#sh-fall)" opacity={o} />)}
+        <path d={edge(q, 0.9, 1)} fill="url(#sh-core)" />
       </svg>
-      <span className="ct-down is-glow" style={{ left: 638, top: 516, width: 4, height: 160 }} /><span className="ct-down is-core" style={{ left: 639, top: 516, width: 2, height: 160 }} />
+      <span className="ct-pop sh-bloom" style={{ left: 634, top: 496 }} /><span className="ct-pop sh-flare" style={{ left: 630, top: 506 }} />
     </div>
   )
 }
@@ -70,7 +67,7 @@ const Panel = memo(function Panel({ i, place, reduced, seen, dark }) {
 
 export default function ShowIt({ geo, theme }) {
   const { desk, h: V, w: W } = geo, dark = theme === 'dark', stack = !desk
-  const root = useRef(null), light = useRef(null), lines = useRef(null), names = useRef([]), box = useRef(null), side = useRef(null)
+  const root = useRef(null), light = useRef(null), lines = useRef(null), names = useRef([]), mbox = useRef(null), side = useRef(null)
   const dial = useRef({ arms: [], specks: [] }).current
   const [reduced] = useState(still), [active, setActive] = useState(0), [seen, setSeen] = useState(false), [dir, setDir] = useState(1)
   const now = useRef(0), top = useRef(0), md = useRef({ t: 0, raf: 0, drag: null, dragged: 0 }).current
@@ -78,14 +75,15 @@ export default function ShowIt({ geo, theme }) {
 
   const band = BAND[1] - BAND[0], s = Math.min(1, W / 1440, (V - NAV - 32) / band)
   const ox = Math.round((W - 1440 * s) / 2), oy = Math.round(NAV + (V - NAV - band * s) / 2 - BAND[0] * s)
+  const { x: gx, r: gr } = stack ? FLAT : sizeDial(640 + ox / s, (V - oy) / s - Y), box = boxOf({ x: gx, r: gr })
 
   // the canvas for the turning lines, at the screen's own sharpness
   useLayoutEffect(() => {
     const k = (stack ? 1 : s) * Math.min(2, window.devicePixelRatio || 1), c = lines.current
-    c.width = Math.round(BOX.w * k); c.height = Math.round(BOX.h * k)
-    Object.assign(dial, { ctx: c.getContext('2d', { willReadFrequently: true }), dark, k })
+    c.width = Math.round(box.w * k); c.height = Math.round(box.h * k)
+    Object.assign(dial, { ctx: c.getContext('2d', { willReadFrequently: true }), dark, k, dial: { x: gx, r: gr } })
     drawDial(dial, stack ? md.t : now.current, stack ? MSTEP : undefined)
-  }, [dark, s, stack]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [dark, s, stack, gx, gr]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // the first light waits until the glimpse is on screen
   useEffect(() => {
@@ -176,10 +174,10 @@ export default function ShowIt({ geo, theme }) {
   }
   useLayoutEffect(() => {
     if (!stack) return
-    const w = box.current.clientWidth, ds = Math.min(1, Math.max(0.78, w / 460))
-    side.current.style.transform = `matrix(0, ${ds}, ${ds}, 0, ${(w / 2 - C[1] * ds).toFixed(2)}, ${(-MX0 * ds).toFixed(2)})`
-    box.current.style.setProperty('--ds', ds)
-    box.current.style.height = `${Math.round((MX1 - MX0) * ds)}px`
+    const w = mbox.current.clientWidth, ds = Math.min(1, Math.max(0.78, w / 460))
+    side.current.style.transform = `matrix(0, ${ds}, ${ds}, 0, ${(w / 2 - Y * ds).toFixed(2)}, ${(-MX0 * ds).toFixed(2)})`
+    mbox.current.style.setProperty('--ds', ds)
+    mbox.current.style.height = `${Math.round((MX1 - MX0) * ds)}px`
     md.t = now.current; drawM(md.t)
     return () => cancelAnimationFrame(md.raf)
   }, [stack, W]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -198,16 +196,17 @@ export default function ShowIt({ geo, theme }) {
   const head = <h2 id="sh-h" className="hp-h2 sh-h">Show it anything.</h2>
   const dialIn = (
     <>
-      <span className="sh-planet"><img src={`/site/show/planet-${dark ? 'd' : 'l'}.webp`} width="307" height="734" alt="" draggable="false" decoding="async" /></span>
-      <canvas ref={lines} className="sh-lines" style={{ left: BOX.x, top: BOX.y, width: BOX.w, height: BOX.h }} aria-hidden="true" />
+      <span className="sh-planet" style={{ left: gx - gr, top: Y - gr, width: gr * 2, height: gr * 2 }}><img src={`/site/show/planet-${dark ? 'd' : 'l'}.webp`} width="1480" height="1480" alt="" draggable="false" decoding="async" /></span>
+      <canvas ref={lines} className="sh-lines" style={{ left: box.x, top: box.y, width: box.w, height: box.h }} aria-hidden="true" />
       {SPECK_LIST.map((_, i) => <span key={i} ref={(el) => { dial.specks[i] = el }} className="ct-speck" />)}
-      <div className="sh-needle" aria-hidden="true">
-        <svg width="340" height="936" fill="none"><defs><linearGradient id="sh-limb" x1="0" y1="457" x2="0" y2="575" gradientUnits="userSpaceOnUse"><stop stopOpacity="0" /><stop offset="0.32" stopOpacity="0.55" /><stop offset="0.5" /><stop offset="0.68" stopOpacity="0.55" /><stop offset="1" stopOpacity="0" /></linearGradient></defs>
-          {[[7, 0.16], [4, 0.3], [1.5, 1]].map(([w, o]) => <path key={w} className={w < 2 ? 'is-near' : 'is-far'} d="M295.200 457.500A360 360 0 0 1 295.200 574.500" stroke="url(#sh-limb)" strokeWidth={w} opacity={o} />)}
+      <div className="sh-needle" style={{ left: gx + gr, top: Y }} aria-hidden="true">
+        <svg width="1" height="1" fill="none"><defs>{['sh-limb', 'sh-limb-core'].map((id) => <Stops key={id} id={id} list={FALL} cx="0" cy="0" r="150" />)}</defs>
+          {HALO.map(([w, reach, o]) => <path key={w} d={limb(gr, w, reach)} fill="url(#sh-limb)" opacity={o} />)}
+          <path d={limb(gr, 1.1, 1)} fill="url(#sh-limb-core)" />
         </svg>
-        <span className="sh-bloom" style={{ left: 294, top: 496 }} /><span className="sh-flare" style={{ left: 300, top: 506, transform: 'scaleX(-1)' }} /><span className="ct-nglow" /><span className="ct-nbeam" />
+        <span className="sh-bloom" style={{ left: -6, top: -20 }} /><span className="sh-flare" style={{ left: 0, top: -10, transform: 'scaleX(-1)' }} /><span className="ct-nglow" /><span className="ct-nbeam" />
       </div>
-      <div className="ct-names" role="tablist" aria-label="What you can show it" aria-orientation={stack ? 'horizontal' : 'vertical'} style={{ left: C[0], top: C[1] }}>
+      <div className="ct-names" role="tablist" aria-label="What you can show it" aria-orientation={stack ? 'horizontal' : 'vertical'} style={{ left: gx, top: Y, '--out': `${gr + 46}px` }}>
         {TABS.map((t, k) => (
           <div key={t.id} ref={(el) => { dial.arms[k] = el }} className="ct-arm">
             <button ref={(el) => { names.current[k] = el }} type="button" role="tab" id={`sh-tab-${t.id}`} aria-controls={`sh-panel-${t.id}`} aria-selected={k === active} tabIndex={k === active ? 0 : -1}
@@ -226,7 +225,7 @@ export default function ShowIt({ geo, theme }) {
       <section ref={root} className={cls} aria-labelledby="sh-h">
         <div className={cx('sh-col', cw < 560 && 'is-narrow')} style={{ width: cw, '--vis': `${cw}px` }}>
           {head}
-          <div ref={box} className="ct-mdialbox" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+          <div ref={mbox} className="ct-mdialbox" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
             <div className="ct-mdialclip"><div ref={side} className="ct-dial ct-mdial">{dialIn}</div></div>
             {seen && <div key={active} className={cx('ct-mray', TABS[active].id === 'ad' && 'is-ad')} aria-hidden="true"><span className="ct-mray-line" /><span className="ct-mray-glow" /><span className="ct-mray-land" /><span className="ct-mray-edge" /></div>}
           </div>
@@ -238,7 +237,7 @@ export default function ShowIt({ geo, theme }) {
   return (
     <section ref={root} className={cls} aria-labelledby="sh-h" style={{ height: Math.round(V * (1 + PIN / 100)) }}>
       <div className="sh-pin" style={{ height: V }}>
-        <div className="ct-stage sh-stage" style={{ zoom: s, left: ox / s, top: oy / s, '--ct-dx': `${(-ox / s).toFixed(2)}px` }}>
+        <div className="ct-stage sh-stage" style={{ zoom: s, left: ox / s, top: oy / s, '--ct-dx': `${(gx + gr - 300 - ox / s).toFixed(2)}px` }}>
           <div className="ct-dial" style={{ transform: `translateX(${(-ox / s).toFixed(2)}px)` }}>{dialIn}</div>
           {head}{panels}
           <div ref={light} className="ct-light" aria-hidden="true">{seen && <Trace key={active} tab={active} />}</div>

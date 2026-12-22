@@ -3,9 +3,9 @@ import { clamp, scrollY, seeded, watch } from '../../homepage/util.js'
 import { createStory, springAt } from '../story.js'
 
 /* Runs "Say and do" (Figma 47:4308 and 47:5288 light, 47:7516 and 47:8729 dark). One picture, moved by one number:
-   the question shrinks into the survey card and comes back in the prompt box; what people said comes apart into the 65
-   who said it, and the 26 who did it become the twin; the two people whose answers were wrong are the two whose posts
-   show it. Coordinates are Figma's 1440 stage. */
+   the question shrinks into the survey card and comes back in the prompt box; what people said runs out of the survey,
+   comes apart in the gap and turns into what they did, and that is what the twin is built from; the two people whose
+   answers were wrong are the two whose posts show it. Coordinates are Figma's 1440 stage. */
 
 export const PIN = 352
 export const GO = [[30, 102], [134, 210], [242, 318]]
@@ -15,19 +15,31 @@ const flight = bezier(0.45, 0, 0.15, 1), sway = bezier(0.37, 0, 0.63, 1), out = 
 const seg = (u, a, b, e = (t) => t) => e(clamp((u - a) / (b - a)))
 const pop = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : springAt(t * 0.6, 0.34, 0.72))
 const cubic = (p, t) => { const m = 1 - t, a = m * m * m, b = 3 * m * m * t, c = 3 * m * t * t, d = t * t * t; return [a * p[0] + b * p[2] + c * p[4] + d * p[6], a * p[1] + b * p[3] + c * p[5] + d * p[7]] }
-// a curve as evenly spaced points: at(distance) gives x, y and the direction
-function track(p, n = 60) {
-  const P = [], L = [0]
-  for (let i = 0; i <= n; i++) { P.push(cubic(p, i / n)); if (i) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])) }
-  return { len: L[n], at(d) { let i = 1; while (i < n && L[i] < d) i++; const f = clamp((d - L[i - 1]) / Math.max(1e-4, L[i] - L[i - 1])), a = P[i - 1], b = P[i]; return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), Math.atan2(b[1] - a[1], b[0] - a[0])] } }
+// a line as points: at(distance) gives x, y and the direction, and runs straight on past either end
+function trail(P) {
+  const n = P.length - 1, L = [0]
+  for (let i = 1; i <= n; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]))
+  return { len: L[n], at(d) { let i = 1; while (i < n && L[i] < d) i++; const f = (d - L[i - 1]) / Math.max(1e-4, L[i] - L[i - 1]), a = P[i - 1], b = P[i]; return [lerp(a[0], b[0], f), lerp(a[1], b[1], f), Math.atan2(b[1] - a[1], b[0] - a[0])] } }
+}
+const run = (p, n = 60) => Array.from({ length: n + 1 }, (_, i) => cubic(p, i / n)), track = (p) => trail(run(p))
+// dark: up from one card, over the gap and down into the other, `o` outside the light's own line
+function over(o) {
+  const r = 80 + o, P = [[440 - o, 552]], q = Math.PI / 2
+  for (let i = 0; i <= 24; i++) P.push([520 - Math.cos((i / 24) * q) * r, 540 - Math.sin((i / 24) * q) * r])
+  for (let i = 0; i <= 24; i++) P.push([920 + Math.sin((i / 24) * q) * r, 540 - Math.cos((i / 24) * q) * r])
+  return trail([...P, [1000 + o, 552]])
 }
 
 const PLACE = {
-  light: { d1: 0, d3: 0, c1: [80, 416], c2: [896, 424], chip: [670, 484], tag: { 3: [142, 386], 2: [1000, 400] }, posts: 1 },
-  dark: { d1: 28, d3: 56, c1: [240, 548], c2: [800, 548], chip: [674, 446], tag: { 3: [236, 422], 1: [1100, 436] }, posts: 0 },
+  // lanes: what they say runs along the first part of each, what they do along the last; between the two is the gap
+  light: { d1: 0, d3: 0, c1: [80, 416], c2: [896, 424], chip: [666, 446], say: 222, do: 252, big: 1.2, lanes: () => [500, 548, 596].map((y, i) => { const e = 696 + i * 32; return trail([...run([488, y, 740, y - 8, 748, e, 1000, e]), ...run([1000, e, 1100, e, 1210, e + 4, 1330, e + 20]).slice(1)]) }), tag: { 3: [142, 386], 2: [1000, 400] }, posts: 1 },
+  dark: { d1: 28, d3: 56, c1: [240, 548], c2: [800, 548], chip: [674, 446], say: 236, big: 1.1, lanes: () => [46, 30, 14].map(over), tag: { 3: [236, 422], 1: [1100, 436] }, posts: 0 },
 }
 const TOPIC = [[424, 428], [694, 360], [914, 474], [468, 718]]
-const SAID = [[[891, 472, 950, 472, 985, 512, 1048, 568], 'PRICE DOESN’T MATTER TO ME '], [[826, 584, 900, 584, 970, 584, 1040, 584], 'I’D DEFINITELY BUY THAT '], [[862, 696, 925, 696, 965, 664, 1046, 602], 'I ALWAYS READ THE LABEL ']]
+const SAID = [[[891, 472, 950, 472, 985, 512, 1048, 568], 'PRICE DOESN’T MATTER TO ME    '], [[826, 584, 900, 584, 970, 584, 1040, 584], 'I’D DEFINITELY BUY THAT    '], [[862, 696, 925, 696, 965, 664, 1046, 602], 'I ALWAYS READ THE LABEL    ']]
+// what each of the three then did, in the words the posts, the traces and the planet use in the steps after this one
+const THEN = ['BACK ON THE SHELF. $14 FOR DISH SOAP?     WAITED FOR THE SALE.     ', 'TRIED THE REFILL ONCE. BACK TO THE BIG BOTTLE.     SCROLLED PAST.     ', 'GRABBED THE GREEN ONE. DIDN’T READ THE BACK.     SWAPPED BRANDS.     ']
+const SP = 7.8                                            // one letter to the next
 // what people did, in Figma's letter blocks: centre, direction in degrees, width of the block, light and dark colour
 const DID = [
   [627.2, 620.8, 56, 303, '#2ea9d8', '#7fe0ff', ['', '  P   A   I   D       E  X T', '   RA   FOR   TH  E EC', '   O   O NE    LE  A  KED  I', '  N    A    W   E  EK     RE', '    T    U  RNE      D']],
@@ -35,19 +47,13 @@ const DID = [
   [882.4, 644, 144, 361, '#5560f0', '#8c96ff', [' B           A', '       C              K', '      O   N  T  HE  S  HE LF', '  1 4   F   OR DIS   H  SOA  P', '    W    AI TED    FOR     THE    S', '             A L E']],
   [679.4, 725.1, 41, 200, '#8a6bff', '#b096ff', ['', '          G   R', '  A BB ED   T  H  E', '  G R  E  EN ON  E', '      D  IDNT R  E', '  AD      T']],
 ]
-// the 65 who said yes, light: 16 still leaving the card, 25 drifting off, 8 on their way down, 16 who did it
-const LEAVE = [525, 574, 8, 500, 574, 8, 508, 574, 8, 614, 579, 8, 628, 594, 8, 511, 559, 8, 568, 572, 8, 507, 569, 6, 508, 559, 6, 627, 589, 6, 511, 575, 6, 632, 599, 6, 575, 588, 8, 535, 567, 8, 583, 583, 8, 572, 580, 8]
-const DRIFT = [689, 543, 6, 750, 525, 6, 632, 488, 8, 698, 513, 6, 711, 539, 8, 664, 479, 8, 767, 507, 6, 699, 532, 8, 784, 518, 8, 655, 498, 8, 645, 526, 8, 723, 490, 8, 694, 506, 6, 854, 500, 8, 794, 536, 6, 703, 553, 6, 698, 547, 6, 814, 525, 6, 729, 518, 6, 645, 493, 6, 744, 531, 8, 660, 486, 6, 662, 533, 6, 751, 571, 8, 757, 529, 8]
-const LANDED = [897, 702, 902, 714, 868, 709, 953, 703, 894, 719, 865, 718, 992, 705, 1013, 712, 901, 709, 892, 702, 979, 698, 915, 702, 862, 713, 837, 714, 878, 704, 966, 708]
-const FALL = [668, 588, 720, 592, 790, 640, 900, 700]
-
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))
 const ink = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`
 const CX = 720, CY = 816 + 2880, R = 2880                 // the dark horizon
 
 export function startSay({ root, canvas, sc, geo, dark, still }) {
   const $ = (k) => root.querySelector(`[data-k="${k}"]`)
-  const L = PLACE[dark ? 'dark' : 'light'], story = createStory(GO), g = canvas.getContext('2d')
+  const L = PLACE[dark ? 'dark' : 'light'], story = createStory(GO, { omega: 6 }), g = canvas.getContext('2d')
   const el = {}; root.querySelectorAll('[data-k]').forEach((x) => { el[x.dataset.k] = x })
   const heads = [0, 1, 2].map((i) => [...root.querySelectorAll(`[data-h="${i}"]`)]), rail = [...root.querySelectorAll('.sd-rail button')], lit = [...root.querySelectorAll('.sd-link i')]
   let raf = 0, on = false, last = 0, was = null, step = -1, clock = 0, flow = 0, arr = still ? 9 : 0, px = 1, size = {}, W = null, n65 = -1, n26 = -1, seen = still
@@ -61,24 +67,18 @@ export function startSay({ root, canvas, sc, geo, dark, still }) {
   }
   resize()
 
-  // ---- the letters people's answers turn into, and the dots they become ----
-  const rnd = seeded(11), said = []
-  SAID.forEach(([p, text], k) => {
-    const tr = track(p), sp = 7.8, total = Math.max(tr.len, text.length * sp), reps = Math.round(total / (text.length * sp)) || 1
-    for (let i = 0; i < text.length * reps; i++) { const c = text[i % text.length]; if (c === ' ') continue; said.push({ k, tr, c, d0: i * sp, total: text.length * reps * sp, off: 0, a: 1 }); if (rnd() < 0.3) said.push({ k, tr, c, d0: i * sp + 2, total: text.length * reps * sp, off: (rnd() < 0.5 ? -1 : 1) * (6 + rnd() * 3), a: 0.26 }) }
-  })
-  const dots = []
-  for (let i = 0; i < LEAVE.length; i += 3) dots.push({ kind: 0, x: LEAVE[i], y: LEAVE[i + 1], r: LEAVE[i + 2] / 2 })
-  for (let i = 0; i < DRIFT.length; i += 3) dots.push({ kind: 1, x: DRIFT[i], y: DRIFT[i + 1], r: DRIFT[i + 2] / 2 })
-  for (let i = 0; i < 8; i++) dots.push({ kind: 2, p: i / 8, r: 2 })
-  for (let i = 0; i < LANDED.length; i += 2) dots.push({ kind: 3, x: LANDED[i], y: LANDED[i + 1], r: 3 })
-  dots.forEach((d) => { d.f = rnd() * 6.28; d.j = rnd(); d.v = 0.5 + rnd() * 0.6 })
-  const fall = track(FALL)
-  dots.forEach((d) => { if (d.kind === 2) [d.x, d.y] = fall.at((0.24 + d.p * 0.72) * fall.len) })
-  // nearest letters go to the nearest people: sorted by height so no two paths cross far
-  const order = said.map((_, i) => i).filter((i) => said[i].a === 1).sort((a, b) => said[a].k - said[b].k || said[a].d0 - said[b].d0)
-  dots.forEach((d, i) => { d.from = said[order[(i * 7) % order.length]]; d.from.dot = d })
-  said.forEach((l) => { l.j = rnd(); l.sx = 200 + rnd() * 1040; l.sy = 330 + rnd() * 420 })
+  // ---- the letters: what people say, and what they then did ----
+  const rnd = seeded(11), lanes = L.lanes(), from = SAID.map(([p]) => track(p)), said = [], done = []
+  const loose = () => ({ j: rnd(), jx: rnd() * 2 - 1, jy: rnd() * 2 - 1, jr: rnd() * 2 - 1 })
+  SAID.forEach(([, text], k) => [...text].forEach((c, i) => {
+    if (c === ' ') return
+    const l = { k, c, d0: i * SP, total: text.length * SP }
+    said.push({ ...l, off: 0, a: 1, ...loose() })
+    if (rnd() < 0.3) said.push({ ...l, d0: l.d0 + 2, off: (rnd() < 0.5 ? -1 : 1) * (6 + rnd() * 3), a: 0.26, ...loose() })
+  }))
+  THEN.forEach((text, k) => [...text].forEach((c, i) => { if (c !== ' ') done.push({ k, c, d0: i * SP, total: text.length * SP, ...loose() }) }))
+  // where the first part of a lane ends, where the second begins and how far it runs (dark: the same on both sides)
+  const part = lanes.map((t) => (dark ? [L.say, t.len - L.say - 6, L.say] : [L.say, L.do, t.len - L.do]))
   const did = DID.map(([cx, cy, deg, w, cl, cd, lines]) => ({ cx, cy: cy + L.d3, a: (deg * Math.PI) / 180, w, c: rgb(dark ? cd : cl), chars: lines.flatMap((t, r) => [...t].map((c, i) => [c, i * 10, (r - 2.5) * 14]).filter((x) => x[0] !== ' ')) }))
 
   // ---- small drawing tools ----
@@ -100,47 +100,40 @@ export function startSay({ root, canvas, sc, geo, dark, still }) {
     const gone = 1 - seg(u, 0.1, 0.4)
     port(269, 584, seg(a, 0.16, 0.24) * (1 - seg(u, 0.3, 0.44)))
     ;[472, 584, 696].forEach((q, i) => { port(560, q, seg(a, 0.8 + i * 0.05, 0.98 + i * 0.05) * gone); port([891, 826, 862][i], q, seg(a, 1.06 + i * 0.12, 1.2 + i * 0.12) * gone) })
-    // the letters stream into the copy; then they let go, and become the people who said it
-    g.font = '500 10px "Geist Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    const front = [0, 1, 2].map((i) => seg(a, 1.12 + i * 0.12, 1.9 + i * 0.12, sway))
-    for (const l of said) {
-      const d = (l.d0 + flow) % l.total, t = d / l.tr.len
-      if (t > 1 || t > front[l.k]) continue
-      const [x, py, an] = l.tr.at(d), env = Math.sin(Math.PI * clamp(t)) ** 1.1, to = dark ? null : l.dot
-      const e = seg(u, 0.02 + l.j * 0.16, 0.6 + l.j * 0.2), q = sway(e)
-      let X = x - Math.sin(an) * l.off, Y = py + y + Math.cos(an) * l.off, al = env * 0.86 * l.a
-      if (to) { al *= 1 - seg(e, 0.3, 0.62); X = lerp(X, to.gx ?? to.x, q); Y = lerp(Y, to.gy ?? to.y, q) } else { al *= 1 - seg(e, 0, dark ? 0.8 : 0.4); X = lerp(X, dark ? l.sx : X + 30, q); Y = lerp(Y, dark ? l.sy : Y - 24, q) }
-      if (al < 0.01) continue
-      g.save(); g.translate(X, Y); g.rotate(an * (1 - q)); g.fillStyle = ink(dark ? [166, 144, 255] : [138, 107, 255], al); g.fillText(l.c, 0, 0); g.restore()
-    }
   }
 
-  function drawDots(s, u, v) {                            // step 2, light: 39 drift away, 26 come down
-    const k = seg(u, 0.5, 1) * (1 - seg(v, 0, 0.3))
-    if (k > 0) {
-      const w = seg(u, 0.5, 0.95, sway), x1 = lerp(668, 900, w)
-      g.lineCap = 'round'
-      line(() => path(FALL), 5, wash(668, 0, 900, 0, [[0, 'rgba(125,96,255,0)'], [0.42 * w, ink([47, 134, 246], 0.07 * k)], [0.98 * w, ink([255, 255, 255], 0.2 * k)], [w, 'rgba(255,255,255,0)']]))
-      line(() => path(FALL), 1.5, wash(668, 0, 900, 0, [[0, 'rgba(125,96,255,0)'], [0.2 * w, ink([82, 112, 250], 0.3 * k)], [0.42 * w, ink([47, 134, 246], 0.75 * k)], [0.62 * w, ink([225, 240, 255], 0.95 * k)], [0.98 * w, ink([255, 255, 255], k)], [Math.min(1, w + 0.001), w < 1 ? 'rgba(255,255,255,0)' : ink([255, 255, 255], k)]]))
-      void x1
-      const lx = 920, ly = 706, q = g.createRadialGradient(0, 0, 0, 0, 0, 160)
-      q.addColorStop(0, ink([255, 255, 255], 0.72 * k)); q.addColorStop(0.45, ink([191, 217, 255], 0.3 * k)); q.addColorStop(1, 'rgba(191,217,255,0)')
-      g.save(); g.translate(lx, ly); g.scale(1, 0.225); g.fillStyle = q; g.fillRect(-160, -160, 320, 320); g.restore()
-    }
-    for (const d of dots) {
-      const l = d.from, e = seg(u, 0.02 + l.j * 0.16, 0.6 + l.j * 0.2), q = sway(e), t = clock
-      let x = d.x, y = d.y, a = seg(e, 0.3, 0.62), r = d.r
-      if (d.kind === 2) { const p = (d.p + t * 0.055) % 1; [x, y] = fall.at((0.24 + p * 0.72) * fall.len); a *= Math.min(1, p * 8, (1 - p) * 10) } else if (d.kind < 2) { x += Math.sin(t * d.v + d.f) * (d.kind ? 3 : 1.6); y += Math.cos(t * d.v * 0.8 + d.f) * (d.kind ? 4 : 1.6) }
-      d.gx = x; d.gy = y
-      if (e < 1) { const fl = (l.d0 + flow) % l.total; const [fx, fy] = l.tr.at(Math.min(fl, l.tr.len)); if (fl > l.tr.len) a *= seg(e, 0.6, 0.95); x = lerp(fx, x, q); y = lerp(fy + L.d1, y, q) - Math.sin(q * Math.PI) * (d.kind === 1 ? 18 : -10) }
-      if (v > 0) {
-        if (d.kind < 2) { a *= 1 - seg(v, d.j * 0.1, 0.24 + d.j * 0.12); y -= out(clamp(v * 2)) * (30 + d.j * 50); x += clamp(v * 2) * (d.j - 0.5) * 30 } else { const z = seg(v, 0.02 + d.j * 0.1, 0.4 + d.j * 0.1, sway), an = d.f + z * 2.4, R1 = 26 * (1 - seg(v, 0.46, 0.58)); x = lerp(x, 720 + Math.cos(an) * R1, z); y = lerp(y, 760 + L.d3 + Math.sin(an) * R1, z) - Math.sin(z * Math.PI) * 64; a *= 1 - seg(v, 0.48, 0.6); r = lerp(r, 3, z) }
+  // the same letters from step 1 to step 3. They run into the copy; the lines swing across to the survey card and run out
+  // of it; in the gap they come loose, and what comes out on the other side is what that person did
+  const glyph = (c, x, y, an, k, col, al) => { if (al < 0.01) return; g.save(); g.translate(x, y); g.rotate(an); if (k !== 1) g.scale(k, k); g.fillStyle = ink(col, al); g.fillText(c, 0, 0); g.restore() }
+  const mix = (a, b, t) => a.map((x, i) => Math.round(lerp(x, b[i], t)))
+  const VIOLET = dark ? [166, 144, 255] : [138, 107, 255], DEEP = dark ? [176, 158, 255] : [106, 69, 232], BLUE = dark ? [127, 224, 255] : [21, 95, 196], WHITE = [255, 255, 255]
+  const ball = [0, 9999]                                  // the planet's centre, for ink that has to read on it
+  function drawWords(u, v, a) {
+    g.font = '500 10px "Geist Mono", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'
+    const front = [0, 1, 2].map((i) => seg(a, 1.12 + i * 0.12, 1.9 + i * 0.12, sway)), q = [0, 1, 2].map((i) => seg(u, 0.02 + i * 0.05, 0.72 + i * 0.05, flight))
+    for (const l of said) {
+      const e = q[l.k], A = from[l.k], B = lanes[l.k], [S] = part[l.k], win = lerp(A.len, S, e), gone = seg(v, l.j * 0.1, 0.26 + l.j * 0.1)
+      if (gone >= 1) continue
+      for (let d = (l.d0 + flow) % l.total; d < win; d += l.total) {
+        const t = d / win
+        if (t > front[l.k]) break
+        const [x0, y0, r0] = A.at(d), [x1, y1, r1] = B.at(d), z = seg(d, S - 84, S) * e, an = lerp(r0, r1, e)
+        const env = lerp(Math.sin(Math.PI * clamp(t)) ** 1.1 * 0.86, clamp(d / 24) * (1 - seg(d, S - 56, S)), e) * lerp(l.a, l.a < 1 ? 0 : 1, e)
+        const x = lerp(x0, x1, e) - Math.sin(an) * l.off + z * z * l.jx * 12, y = lerp(y0 + L.d1, y1, e) + Math.cos(an) * l.off + z * z * l.jy * 16 + out(gone) * (18 + l.j * 34)
+        glyph(l.c, x, y, an + z * z * l.jr * 0.8 + gone * l.jr * 0.5, lerp(1, L.big, e), mix(VIOLET, DEEP, e), env * (1 - gone))
       }
-      if (a < 0.01) continue
-      const isIn = d.kind > 1
-      g.beginPath(); g.arc(x, y, isIn ? r : r - 0.5, 0, 7)
-      g.fillStyle = isIn ? ink([255, 255, 255], a) : ink([255, 255, 255], a * 0.4); g.fill()
-      g.lineWidth = 1; g.strokeStyle = isIn ? ink([46, 141, 247], a * 0.6) : ink([125, 96, 255], a * (d.kind ? 0.22 : 0.48)); g.stroke()
+    }
+    if (u < 0.44) return
+    for (const l of done) {                               // and what they did: into the card, then into the twin
+      const B = lanes[l.k], [, E, W2] = part[l.k], f = seg(u, 0.46 + l.k * 0.05, 0.9 + l.k * 0.05, sway) * (W2 + 48), z = seg(v, 0.02 + l.j * 0.14, 0.42 + l.j * 0.14, sway)
+      if (z >= 1) continue
+      for (let d = (l.d0 + flow) % l.total; d < W2; d += l.total) {
+        const o = 1 - seg(d, 0, 56), [x0, y0, r0] = B.at(E + d), env = seg(d, 0, 40) * clamp((W2 - d) / (dark ? 24 : 72)) * clamp((f - d) / 48)
+        if (env < 0.01) continue
+        const x = lerp(x0 + o * o * l.jx * 12, 720, z), y = lerp(y0 + o * o * l.jy * 16, 760 + L.d3, z) - Math.sin(z * Math.PI) * 56
+        const on = dark ? 0 : clamp((606 - Math.hypot(x - ball[0], y - ball[1])) / 12)
+        glyph(l.c, x, y, lerp(r0 + o * o * l.jr * 0.8, 0, z), lerp(L.big, 0.7, z), mix(BLUE, WHITE, on), env * (1 - seg(z, 0.7, 1)))
+      }
     }
   }
 
@@ -310,7 +303,9 @@ export function startSay({ root, canvas, sc, geo, dark, still }) {
     if (el.planet) {
       const h = [[700, 1010], [560, 440], [120, 760], [120, 400]], pu = seg(u, 0.1, 0.96, flight), pv = seg(v, 0, 0.82, flight), pw = seg(w, 0.04, 0.86, flight)
       const at = s <= 1 ? [lerp(h[0][0], h[1][0], pu), lerp(h[0][1], h[1][1], pu)] : s <= 2 ? [lerp(h[1][0], h[2][0], pv), lerp(h[1][1], h[2][1], pv)] : [120, lerp(h[2][1], h[3][1], pw)]
-      put(el.planet, at[0], at[1], u > 0 ? 1 : 0); el.letters.style.transform = `translate3d(0,${(-40 * (s <= 1 ? 0 : s <= 2 ? pv : 1 - pw)).toFixed(2)}px,0)`
+      const aside = 480 * (s <= 1 ? 0 : s <= 2 ? pv : 1)   // its fade on the right is for step 2; it steps aside once the planet is in the middle
+      el.veil.style.transform = `translate3d(${aside.toFixed(2)}px,0,0)`; ball[0] = at[0] + 600; ball[1] = at[1] + 600
+      put(el.planet, at[0] - geo.veil - aside, at[1], u > 0 ? 1 : 0); el.letters.style.opacity = 1 - 0.8 * (seg(u, 0.3, 0.7) - seg(v, 0.2, 0.6)); el.letters.style.transform = `translate3d(0,${(-40 * (s <= 1 ? 0 : s <= 2 ? pv : 1 - pw)).toFixed(2)}px,0)`
     }
     // ---- the rail ----
     lit.forEach((x, i) => { const f = clamp(s - i + 1); x.style.transform = `scaleX(${f})`; x.style.opacity = i === 0 && s === 0 ? 1 : lerp(1, dark ? 0.6 : 0, clamp(s - i)) })
@@ -327,16 +322,16 @@ export function startSay({ root, canvas, sc, geo, dark, still }) {
     if (!seen && P > -62) seen = true
     if (seen && arr < 3) arr = Math.min(3, arr + dt * (s > 0.03 ? 5 : 1))
     const a = arr
-    if (!still) { clock += dt; if (s < 0.004) flow += dt * 13; const h = Math.floor(clock / 1.9) % 4; for (let i = 0; i < 4; i++) hot[i] += ((s > 1.6 && s < 2.4 && [0, 2, 1, 3][h] === i ? 1 : 0) - hot[i]) * (1 - Math.exp(-dt * 4)) }
+    if (!still) { clock += dt; if (s < 1.7) flow += dt * 13; const h = Math.floor(clock / 1.9) % 4; for (let i = 0; i < 4; i++) hot[i] += ((s > 1.6 && s < 2.4 && [0, 2, 1, 3][h] === i ? 1 : 0) - hot[i]) * (1 - Math.exp(-dt * 4)) }
     const key = `${s}|${a}|${s > 1.5 && s < 2.5 ? clock : 0}`
     if (key !== was) { was = key; pose(s, a) }
     g.setTransform(px, 0, 0, px, 0, 0); g.clearRect(0, 0, size.w, size.h)
     g.setTransform(px * geo.s, 0, 0, px * geo.s, px * geo.ox, px * geo.oy)
     const u = clamp(s), v = clamp(s - 1), w = clamp(s - 2)
     if (dark) drawHorizon(s)
-    if (!dark && u > 0 && v < 1) drawDots(s, u, v)
     if (u < 1) drawSaid(u, a)
     if (dark && u > 0 && v < 1) drawLoop(u, v)
+    if (v < 1) drawWords(u, v, a)
     if (v > 0) drawDid(v, w)
     if (w > 0) drawTraces(w)
     if (still) { cancelAnimationFrame(raf); raf = 0 }

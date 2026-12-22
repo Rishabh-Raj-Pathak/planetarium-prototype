@@ -44,7 +44,7 @@ export default function FourWays({ onDetail }) {
       <div className="hp-frame fw-frame">
         <div className="fw-head">
           <h2 id="fw-h" className="hp-h2"><span>Four ways to know your&nbsp;audience.</span> <b>One is built on&nbsp;behavior.</b></h2>
-          <Btn onClick={onDetail}>Behavioral vs. digital twins, in detail</Btn>
+          <Btn onClick={onDetail}>Behavioral vs. digital twins</Btn>
         </div>
         <div ref={box} className="fw-map hp-desk">
           <Card><i className="fw-edge" aria-hidden="true" /></Card>

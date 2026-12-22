@@ -43,7 +43,9 @@ export const Wild = () => (
 
 function fit({ w, h: V }, dark) {
   const foot = RAIL[dark ? 'dark' : 'light'] + 20, tall = foot - 168, s = Math.min(1, w / 1440, Math.max(0.6, (V - 80 - 40) / tall))
-  return { s, ox: (w - 1440 * s) / 2, oy: 80 + (V - 80 - tall * s) / 2 - 168 * s }
+  const ox = (w - 1440 * s) / 2, edge = Math.min(1720, (w - ox) / s)
+  // the planet's fade: a sheet from well past the left of the window to where the planet is gone on the right
+  return { s, ox, oy: 80 + (V - 80 - tall * s) / 2 - 168 * s, veil: -Math.ceil(ox / s) - 520, edge: Math.floor(edge) }
 }
 
 export default function Say({ geo, theme, onStart }) {
@@ -64,7 +66,7 @@ function SayStory({ geo, theme, onStart }) {
   return (
     <section ref={root} className="hp-sec sd" data-step="0" style={{ height: V + (PIN / 100) * V }} aria-label="What people say, and what they do">
       <div className="sd-hold" style={{ height: V }}>
-        {!dark && <div className="sd-sky" aria-hidden="true"><div className="sd-stage" style={{ zoom: f.s, left: f.ox / f.s, top: f.oy / f.s }}><div data-k="planet" className="sd-el sd-planet"><i /><img src="/site/say/planet-l.webp" alt="" width="1210" height="585" /><img data-k="letters" src="/site/say/letters-l.webp" alt="" width="1200" height="580" /></div></div></div>}
+        {!dark && <div className="sd-sky" aria-hidden="true"><div className="sd-stage" style={{ zoom: f.s, left: f.ox / f.s, top: f.oy / f.s }}><div data-k="veil" className="sd-veil" style={{ left: f.veil, width: f.edge - f.veil }}><div data-k="planet" className="sd-el sd-planet"><i /><img src="/site/say/planet-l.webp" alt="" width="1210" height="585" /><img data-k="letters" src="/site/say/letters-l.webp" alt="" width="1200" height="580" /></div></div></div></div>}
         <canvas ref={canvas} className="sd-canvas" aria-hidden="true" />
         <div className="sd-stage" style={{ zoom: f.s, left: f.ox / f.s, top: f.oy / f.s }}>
           {HEADS.map(({ h, p }, i) => (

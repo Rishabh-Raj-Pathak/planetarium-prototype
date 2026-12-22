@@ -13,9 +13,9 @@
 .sd h2 s { text-decoration: none; color: #62626a; } .sd h2 b { font-weight: 400; color: #155fc4; } [data-theme='dark'] .sd h2 s { color: #7d7d85; } [data-theme='dark'] .sd h2 b { color: #96c8ff; }
 .sd-strike { position: absolute; left: 0; right: 0; top: 31px; height: 3px; background: #62626a; transform-origin: 0 50%; } [data-theme='dark'] .sd-strike { background: #7d7d85; }
 
-/* the planet, light only: it never leaves the picture, so its fade into the page is fixed and it moves behind it */
+/* the planet, light only: its fade into the page, at the foot and on the right, stays put and it moves behind it */
 .sd-sky { position: absolute; inset: 0; pointer-events: none; }
-.sd-sky .sd-stage { height: 960px; overflow: visible; -webkit-mask: linear-gradient(180deg, #000 790px, rgba(0,0,0,0.85) 826px, rgba(0,0,0,0.5) 866px, rgba(0,0,0,0.15) 906px, transparent 944px); mask: linear-gradient(180deg, #000 790px, rgba(0,0,0,0.85) 826px, rgba(0,0,0,0.5) 866px, rgba(0,0,0,0.15) 906px, transparent 944px); }
+.sd-veil { --foot: linear-gradient(180deg, #000 790px, rgba(0,0,0,0.85) 826px, rgba(0,0,0,0.5) 866px, rgba(0,0,0,0.15) 906px, transparent 944px); --side: linear-gradient(270deg, transparent, rgba(0,0,0,0.05) 40px, rgba(0,0,0,0.2) 104px, rgba(0,0,0,0.5) 192px, rgba(0,0,0,0.8) 272px, rgba(0,0,0,0.95) 332px, #000 380px); position: absolute; top: 0; height: 960px; -webkit-mask: var(--foot), var(--side); -webkit-mask-composite: source-in; mask: var(--foot), var(--side); mask-composite: intersect; }
 .sd-planet { width: 1200px; height: 580px; }
 .sd-planet > i { position: absolute; left: -120px; top: -200px; width: 1440px; height: 640px; background: radial-gradient(50% 50% at 50% 50%, rgba(46,141,247,0.2), rgba(46,141,247,0.08) 50%, rgba(46,141,247,0)); }
 .sd-planet img { position: absolute; left: 0; top: 0; max-width: none; } .sd-planet img:first-of-type { left: -5px; top: -5px; }

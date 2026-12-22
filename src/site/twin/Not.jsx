@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { cx, useSeen } from '../../homepage/util.js'
+import { HALO, taper } from './light.js'
 import './not.css'
 
 /* What a behavioral twin is not (Figma 47:4912 light, 47:8248 dark; note "What it is not"). One pen: it draws the thread
@@ -15,6 +16,14 @@ const ICON = {
   shield: <><path transform="translate(3 2)" d="M0 8.42C0 5.22 0 3.62 .38 3.08C.76 2.54 2.26 2.03 5.26 1L5.84 .8C7.4 .27 8.19 0 9 0C9.81 0 10.6 .27 12.16 .8L12.74 1C15.74 2.03 17.24 2.54 17.62 3.08C18 3.62 18 5.22 18 8.42V9.99C18 15.63 13.76 18.37 11.1 19.53C10.38 19.84 10.02 20 9 20C7.98 20 7.62 19.84 6.9 19.53C4.24 18.37 0 15.63 0 9.99Z" /><path d="M12 8v4" /><path strokeWidth="2.5" d="M12 15h.01" /></>,
 }
 const UP = 'M0 110.5C26.7 110.5 40 97.2 40 70.5L40 0', DOWN = 'M0 0C26.7 0 40 13.3 40 40L40 63.5'
+// the light where the thread lands: down the tile's left side from the thread's height, and round its r40 corners
+const side = (d) => {
+  const s = Math.sign(d), m = Math.abs(d)
+  if (m <= 44) return [1152, 386.5 + d, -1, 0]
+  const a = (m - 44) / 40
+  return [1192 - 40 * Math.cos(a), 386.5 + s * (44 + 40 * Math.sin(a)), -Math.cos(a), s * Math.sin(a)]
+}
+const land = (w, reach) => taper(side, 84 * reach, 84 * reach, w)
 const ENDS = [
   { icon: 'person', up: 1, x: 96, t: 'Not a person', d: 'A twin models an audience. Results are aggregates, never one\u00a0individual.' },
   { icon: 'chat', up: 0, x: 324, t: 'Not a chatbot persona', d: 'Nothing is invented from a prompt. Every audience is real accounts and their public\u00a0activity.' },
@@ -33,17 +42,26 @@ export default function Not() {
         <div ref={box} className="nt-map">
           <svg className="nt-wire hp-desk" width="1440" height="656" viewBox="0 0 1440 656" fill="none" aria-hidden="true">
             <defs>
+              {['up', 'down'].map((d) => <linearGradient key={d} id={`nt-${d}`} gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={d === 'up' ? 110.5 : 0} y2={d === 'up' ? 0 : 63.5}><stop offset="0.3" stopColor="var(--wire)" /><stop offset="1" stopColor="var(--no)" /></linearGradient>)}
               {ENDS.map((e, i) => <mask key={i} id={`nt-m${i}`} maskUnits="userSpaceOnUse" x="-4" y="-4" width="60" height="120"><path className="nt-peel" pathLength="1" style={{ '--i': i }} d={e.up ? UP : DOWN} stroke="#fff" strokeWidth="6" /></mask>)}
             </defs>
-            {ENDS.map((e, i) => <g key={i} transform={`translate(${e.x} ${e.up ? 276 : 386.5})`}><path d={e.up ? UP : DOWN} stroke="var(--wire)" strokeDasharray="3 3" mask={`url(#nt-m${i})`} /></g>)}
-            {ENDS.map((e, i) => <circle key={i} className="nt-port" style={{ '--i': i }} cx={e.x} cy="386.5" r="3" />)}
+            {ENDS.map((e, i) => <g key={i} transform={`translate(${e.x} ${e.up ? 276 : 386.5})`}><path d={e.up ? UP : DOWN} stroke={`url(#nt-${e.up ? 'up' : 'down'})`} strokeDasharray="3 3" mask={`url(#nt-m${i})`} /></g>)}
           </svg>
-          <span className="nt-cut hp-desk" aria-hidden="true"><i><b className="is-wide" /><b className="is-near" /><b className="is-core" /></i></span>
+          <span className="nt-cut hp-desk" aria-hidden="true"><i><b className="is-glow" /><b className="is-core" /></i></span>
+          <svg className="nt-wire hp-desk" width="1440" height="656" viewBox="0 0 1440 656" fill="none" aria-hidden="true">
+            <defs><radialGradient id="nt-fall" gradientUnits="userSpaceOnUse" cx="1152" cy="386.5" r="84"><stop offset="0" stopColor="var(--no)" /><stop offset="0.35" stopColor="var(--no)" stopOpacity="0.6" /><stop offset="1" stopColor="var(--no)" stopOpacity="0" /></radialGradient></defs>
+            {ENDS.map((e, i) => <circle key={i} className="nt-port" style={{ '--i': i }} cx={e.x} cy="386.5" r="3" />)}
+            <g className="nt-land">
+              {HALO.slice(2).map(([w, reach, o]) => <path key={w} d={land(w, reach)} fill="url(#nt-fall)" opacity={o * 1.4} />)}
+              <path d={land(1, 1)} fill="url(#nt-fall)" />
+              <path d="M1140 386C1147 386 1151.500 383 1151.500 376L1151.500 397C1151.500 390 1147 387 1140 387Z" fill="url(#nt-fall)" />
+            </g>
+          </svg>
           <i className="nt-pen hp-desk" aria-hidden="true" />
           <span className="nt-line hp-flow" aria-hidden="true"><i /></span>
           <ul>
             {ENDS.map((e, i) => (
-              <li key={e.t} style={{ '--i': i, '--x': `${e.x + 24}px`, '--y': e.up ? '244px' : '450px' }}>
+              <li key={e.t} style={{ '--i': i, '--x': `${e.x + 24}px`, '--y': e.up ? '244px' : '450px', '--in': e.up ? '100%' : '0%' }}>
                 <span className="nt-tile" aria-hidden="true"><svg className="nt-dash" width="32" height="32"><rect x="0.5" y="0.5" width="31" height="31" rx="9.5" /></svg><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round">{ICON[e.icon]}</svg></span>
                 <div className="nt-text"><h3>{e.t}</h3><p>{e.d}</p></div>
               </li>

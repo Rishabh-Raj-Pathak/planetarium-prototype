@@ -10,37 +10,29 @@
 .sh .ct-dial, .sh .ct-light { width: 1440px; height: 936px; }
 
 /* ---- the dial */
-.sh-planet { left: 0; top: 149px; width: 307px; height: 734px; }
-.sh-planet img { position: relative; }
-[data-theme='dark'] .sh-planet::before { content: ''; position: absolute; left: -420px; top: 7px; width: 720px; height: 720px; border-radius: 50%; box-shadow: 0 0 24px rgba(46,199,255,0.22), 0 0 72px rgba(46,199,255,0.12); }
+.sh-planet img { position: absolute; left: -1.3889%; top: -1.3889%; width: 102.7778%; height: auto; max-width: none; } /* 1480 of picture for 1440 of planet: room for its rough edge */
+[data-theme='dark'] .sh-planet::before { content: ''; position: absolute; inset: 2px; border-radius: 50%; box-shadow: 0 0 24px rgba(46,199,255,0.22), 0 0 72px rgba(46,199,255,0.12); }
 [data-theme='light'] .sh .ct-speck { display: none; }
 
 /* the light: on the limb, along the trace, and up the window's edge */
-#sh-core stop, .sh-edge .is-near { stop-color: var(--lt-core); }
-#sh-glow stop, #sh-haze stop { stop-color: #7fe0ff; } [data-theme='light'] :is(#sh-glow, #sh-haze) stop { stop-color: #45cdf5; }
-[data-theme='dark'] #sh-haze stop { stop-color: #2ec7ff; }
-#sh-limb stop { stop-color: var(--lt-core); }
-.sh-needle svg { position: absolute; left: 0; top: 0; }
-.sh-needle .is-far { opacity: var(--o); }
-.sh .ct-pop, .sh .sh-needle > *, .sh .ct-tglow, .sh .ct-down, .sh .ct-mray > span { mix-blend-mode: normal; }
-[data-theme='dark'] .sh :is(.ct-pop, .ct-tglow, .ct-down, .sh-needle > span) { mix-blend-mode: plus-lighter; }
+#sh-fall stop, #sh-limb stop { stop-color: var(--lt); } #sh-core stop, #sh-limb-core stop { stop-color: var(--lt-core); } .sh-needle svg { position: absolute; left: 0; top: 0; overflow: visible; } [data-theme='dark'] .sh :is(.sh-edge, .sh-needle) path { mix-blend-mode: plus-lighter; }
+.sh .ct-pop, .sh .sh-needle > *, .sh .ct-tglow, .sh .ct-mray > span { mix-blend-mode: normal; }
+[data-theme='dark'] .sh :is(.ct-pop, .ct-tglow, .sh-needle > span) { mix-blend-mode: plus-lighter; }
 .sh-needle > span { position: absolute; }
 .sh-bloom { width: 12px; height: 40px; background: radial-gradient(closest-side, rgba(46,199,255,0.45), rgba(46,199,255,0.16) 40%, rgba(46,199,255,0)); }
 .sh-flare { width: 10px; height: 20px; background: radial-gradient(10px 10px at 100% 50%, #e8faff, rgba(128,224,255,0.55) 40%, rgba(128,224,255,0.2) 75%, rgba(128,224,255,0)); -webkit-mask: radial-gradient(10px 10px at 0 0, transparent 96%, #000), radial-gradient(10px 10px at 0 100%, transparent 96%, #000); -webkit-mask-composite: source-in; mask: radial-gradient(10px 10px at 0 0, transparent 96%, #000), radial-gradient(10px 10px at 0 100%, transparent 96%, #000); mask-composite: intersect; }
 [data-theme='light'] .sh-bloom { background: radial-gradient(closest-side, rgba(69,205,245,0.495), rgba(69,205,245,0.176) 40%, rgba(69,205,245,0)); }
 [data-theme='light'] .sh-flare { background: radial-gradient(10px 10px at 100% 50%, #45cdf5, rgba(69,205,245,0.605) 40%, rgba(69,205,245,0.22) 75%, rgba(69,205,245,0)); }
-.sh .ct-nglow { top: 514px; } .sh .ct-nbeam { top: 516px; }
+.sh .ct-nglow { left: 1px; top: -2px; } .sh .ct-nbeam { left: 1px; top: 0; }
 .sh .ct-beam { top: 516px; } .sh .ct-tglow { top: 514px; }
 [data-theme='light'] .sh .ct-nglow { background: linear-gradient(90deg, #45cdf5, rgba(69,205,245,0.385) 40%, rgba(69,205,245,0)); }
 [data-theme='light'] .sh .ct-nbeam { background: linear-gradient(90deg, rgba(69,205,245,0.935), rgba(69,205,245,0.374) 14%, rgba(138,144,196,0.192) 45%, rgba(138,144,196,0)); }
 [data-theme='light'] .sh .ct-beam { background: linear-gradient(90deg, rgba(138,144,196,0), rgba(138,144,196,0.256) 12%, rgba(138,144,196,0.16) 60%, rgba(69,205,245,0.374) 88%, rgba(69,205,245,0.935)); }
 [data-theme='light'] .sh .ct-tglow { background: linear-gradient(90deg, rgba(69,205,245,0), rgba(69,205,245,0.385) 60%, #45cdf5); }
-[data-theme='light'] .sh .ct-down.is-glow { background: linear-gradient(180deg, rgba(69,205,245,0.605), rgba(69,205,245,0)); }
-[data-theme='light'] .sh .ct-down.is-core { background: linear-gradient(180deg, rgba(69,205,245,0.99), rgba(69,205,245,0)); }
 
 /* the names */
 .sh .ct-arm { will-change: transform; }
-.sh .ct-name { left: 406px; letter-spacing: -0.02em; }
+.sh .ct-name { left: var(--out); letter-spacing: -0.02em; }
 .sh .ct-name.is-on { color: var(--t1); }
 [data-theme='light'] .sh .ct-name { color: rgba(60,63,108,var(--a)); }
 [data-theme='light'] .sh .ct-name.is-d1 { --a: 0.92; } [data-theme='light'] .sh .ct-name.is-d2 { --a: 0.84; } [data-theme='light'] .sh .ct-name.is-d3 { --a: 0.7; } [data-theme='light'] .sh .ct-name.is-d4 { --a: 0.58; }
@@ -152,11 +144,13 @@
 .is-flow .sh .ct-panel { --sx: 100px; }
 .is-flow .sh .ct-showbox { width: 100%; height: var(--th, 540px); }
 .is-flow .sh .ct-panel .ct-show { transform: translateX(-100px); }
+/* on a tablet the front phone stands under the needle, so the light lands on it and not beside it */
+.is-flow .sh .ct-p-ad { --ax: max(0px, calc(var(--vis) / 2 - 188px)); } .is-flow .sh .ct-p-ad .ct-show { transform: translateX(calc(var(--ax) - 100px)); } .is-flow .sh .ct-p-ad .ct-lift { right: calc(720px - var(--vis) + var(--ax)); }
 .is-flow .sh .sh-fade { --r0: calc(var(--vis) - 132px); --r1: calc(var(--vis) + 8px); }
 .is-flow .sh .ct-mray { bottom: 32px; }
 .is-flow .sh .ct-lift { left: auto !important; right: calc(720px - var(--vis)); }
-.is-flow .sh .is-ad { --r0: calc(var(--vis) - 40px); --r1: calc(var(--vis) + 24px); --f0: 232px; --f1: 440px; }
-.is-flow .sh .ct-mray.is-ad .ct-mray-edge { left: 16px; right: 16px; width: auto; }
+.is-flow .sh .is-ad { --r0: calc(var(--vis) - var(--ax) - 40px); --r1: calc(var(--vis) - var(--ax) + 24px); --f0: 232px; --f1: 440px; }
+.is-flow .sh .ct-mray.is-ad .ct-mray-edge { left: max(16px, calc(50% - 160px)); right: max(16px, calc(50% - 160px)); width: auto; }
 
 /* phones: the same six screens, set to the width they have and drawn at full size, so nothing gets too small to read */
 .is-narrow .ct-p-ad .ct-showbox { --th: 448px; } .is-narrow .ct-p-ad .ct-ad { transform: scale(0.9); transform-origin: 100px 0; } .is-narrow .ct-p-ad .ct-lift { top: 360px !important; }
