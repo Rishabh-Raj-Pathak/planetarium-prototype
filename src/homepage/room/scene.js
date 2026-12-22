@@ -48,7 +48,7 @@ export function people(mode,add,o){const r=RND(o.seed),dark=mode==='dark',C=C2[m
  const cl=H.over?pick(C.cloth):c2,tone={tie:C.tie,cloth:cl,cloth2:mix(ci,dark?'#6ea8ff':'#2f3aa8',dark?.22:.2),hair:hr,gear:C.gear};
  const many=H.h.length>6;
  if(H.fr&&lod<2)add(Z.hair-.1,{stroke:hr,w:sm*1.1,op:1},tf(H.fr,head));
- H.h.forEach((h,i)=>add(Z.hair+(i&&!many?.05:0),H.fade?{fill:[mix(hr,dark?'#4f86d8':'#ffffff',dark?.2:.1),mix(hr,sk,.05),mix(sk,hr,.56)],vec:[...head(0,-172),...head(0,-54)]}:i&&many?{fill:hr}:vol(hr,head,i?-40:-112,64,dark?.26:.3,dark?.2:.22),tf(h,head)));
+ H.h.forEach((h,i)=>add(Z.hair+(i?.05:0),H.fade?{fill:[mix(hr,dark?'#4f86d8':'#ffffff',dark?.2:.1),mix(hr,sk,.05),mix(sk,hr,.56)],vec:[...head(0,-172),...head(0,-54)]}:i&&many?{fill:hr}:vol(hr,head,i?-40:-112,64,dark?.26:.3,dark?.2:.22),tf(h,head)));
  if(H.s&&lod<2){add(Z.strand,{stroke:mix(hr,C.strand,dark?.55:.36),w:(H.curl?1:.75)*sm,op:dark?.5:.5,light:.5},tf(H.s,head));add(Z.strand+.1,{stroke:C.lit[2][0],w:(H.curl?1:.8)*sm,op:H.curl?(dark?.4:.36):dark?.55:.5,light:1,hot},tf(H.s2||sheen(H.s,r,.2,.62,lod?.34:.5),head));if(!H.curl)add(Z.strand+.2,{stroke:dark?'#04060a':C.shade,w:1.1*sm,op:dark?.5:.3},tf(sheen(H.s,r,.45,.98,.4),head))}
  if(H.s3&&lod<2)add(Z.strand,{stroke:hr,w:.8*sm,op:.42},tf(H.s3,head));
  H.h.forEach((h,i)=>{if(many&&i&&lod>0||H.bald)return;L('hair',h,head,H.curl?.8:1,many&&i?1e9:-10)});
