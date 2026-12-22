@@ -1,0 +1,137 @@
+/* Behavioral twins. The section is a tall track; .tw-hold stays on screen while the story runs (twinsMotion.js).
+   Beats play on data-beat: transform and opacity only, leaving faster than they arrive. */
+.hp-twins { height: calc(100vh + var(--pin)); }
+.tw-hold { position: sticky; top: 0; height: 100vh; overflow: clip; }
+.is-desk .tw-frame { zoom: var(--s); position: absolute; top: calc((50vh + 34px) / var(--s) - 448px); height: 944px; } /* the story sits in the middle of what the nav leaves */
+.is-desk .tw-window { position: absolute; left: 0; top: -20px; width: 1440px; height: 944px; }
+.is-desk .tw-story { position: absolute; left: 0; top: -36px; width: 1440px; }
+.hp-twins h2 { text-wrap: wrap; }
+.is-desk .tw-head h2 { position: absolute; left: 120px; top: 44px; width: 640px; }
+.is-desk .tw-head p { position: absolute; left: 880px; top: 48px; width: 440px; }
+.tw-head p { font-size: 16px; line-height: 1.5; color: var(--bd); text-wrap: pretty; }
+.tw-scene { position: absolute; left: 0; top: 0; width: 1440px; height: 944px; pointer-events: none; }
+.tw-planet { position: absolute; left: 0; top: 0; overflow: visible; }
+.tw-planet-l { position: absolute; left: 0; top: 344px; }
+.tw-comments { position: absolute; left: 180px; top: 150px; width: 1240px; height: 520px; }
+
+/* cards */
+.tw-card { box-sizing: border-box; border-radius: 14px; padding: 10px 14px; font-size: 13px; line-height: 18px; white-space: nowrap; }
+[data-theme='dark'] .tw-card { background: linear-gradient(180deg, #222226, #161618); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.09), inset 0 1px 0 rgba(255,255,255,0.08), 0 20px 44px rgba(0,0,0,0.6), 0 4px 8px rgba(0,0,0,0.5); }
+[data-theme='light'] .tw-card { background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(255,255,255,0.86)); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.8), 0 10px 28px rgba(91,95,168,0.16), 0 1px 3px rgba(91,95,168,0.08); }
+.tw-meta { margin-top: 2px !important; font-size: 12px; line-height: 16px; color: var(--mt); }
+[data-theme='dark'] .tw-meta { color: #9e9e9e; } [data-theme='light'] .tw-meta { color: #565a82; }
+.tw-meta b { font-weight: 400; color: var(--sc); }
+.tw-beam { position: absolute; width: 2px; border-radius: 2px; }
+[data-theme='dark'] .tw-beam { background: linear-gradient(180deg, rgba(232,250,255,0), rgba(232,250,255,0.09) 35%, rgba(232,250,255,0.32) 65%, rgba(232,250,255,0.9)); }
+[data-theme='light'] .tw-beam { background: linear-gradient(180deg, rgba(69,205,245,0), rgba(69,205,245,0.1) 35%, rgba(69,205,245,0.4) 65%, #45cdf5); }
+.tw-beam::before { content: ''; position: absolute; left: -5px; bottom: -16px; width: 12px; height: 40px; background: radial-gradient(closest-side, rgba(46,199,255,0.5), rgba(46,199,255,0.16) 40%, rgba(46,199,255,0)); }
+
+/* 1: the survey */
+.tw-survey { transition: opacity 200ms var(--ease-accel), transform 200ms var(--ease-accel); }
+.is-desk .tw-survey { position: absolute; left: 120px; top: 296px; }
+.tw-survey .tw-card { width: 380px; font-size: 14px; line-height: 20px; color: var(--sc); }
+[data-theme='light'] .tw-survey .tw-card { color: var(--hd); }
+.tw-survey .tw-beam { left: 23px; top: 58px; height: 64px; transform-origin: 50% 0; }
+.tw-person { display: flex; align-items: center; gap: 10px; margin: 64px 0 0 14px; }
+.tw-person img { border-radius: 50%; }
+.tw-said { padding: 6px 12px !important; border-radius: 16px; font-size: 14px; line-height: 20px; color: var(--hd); white-space: nowrap; transform-origin: 0 50%; }
+[data-theme='dark'] .tw-said { background: #131314; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.45); }
+[data-theme='light'] .tw-said { background: rgba(255,255,255,0.8); box-shadow: inset 0 0 0 1px rgba(28,30,74,0.06), 0 2px 8px rgba(28,30,74,0.08); }
+.hp-twins:not([data-beat='0']):not([data-beat='1']) .tw-survey { opacity: 0; transform: translate3d(0, -12px, 0); }
+.hp-twins[data-beat='0'] .tw-survey > * { opacity: 0; }
+.hp-twins[data-beat='1'] .tw-survey > .tw-card { animation: tw-up 500ms var(--ease-out) both; }
+.hp-twins[data-beat='1'] .tw-survey > .tw-beam { animation: tw-fall 360ms var(--ease-drop) 380ms both; }
+.hp-twins[data-beat='1'] .tw-person img { animation: tw-lit 300ms var(--ease-out) 660ms both; }
+.hp-twins[data-beat='1'] .tw-said { animation: tw-pop 380ms var(--ease-out) 820ms both; }
+@keyframes tw-up { from { opacity: 0; transform: translate3d(0, 12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes tw-fall { from { opacity: 0; transform: scaleY(0); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+@keyframes tw-lit { from { opacity: 0.3; } to { opacity: 1; } }
+@keyframes tw-pop { from { opacity: 0; transform: translate3d(-6px, 0, 0) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* 2: the topics */
+.tw-topic { position: absolute; opacity: 0; }
+.tw-topic i { display: block; font-style: normal; box-sizing: border-box; padding: 4px 10px; border-radius: 12px; font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; opacity: 0; transform: translate3d(-50%, 6px, 0) scale(var(--un, 1)); transition: opacity 160ms var(--ease-accel), transform 160ms var(--ease-accel); }
+.hp-twins:is([data-beat='2'], [data-beat='3'], [data-beat='4']) .tw-topic i { opacity: 1; transform: translate3d(-50%, 0, 0) scale(var(--un, 1)); transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out); transition-delay: calc(var(--n) * 70ms); }
+.tw-topic.is-0 { --n: 0; --tc: 119,219,255; --tl: #0f7ea8; } .tw-topic.is-1 { --n: 1; --tc: 150,200,255; --tl: #155fc4; } .tw-topic.is-2 { --n: 2; --tc: 170,174,255; --tl: #3a44d8; } .tw-topic.is-3 { --n: 3; --tc: 205,119,255; --tl: #6a45e8; }
+[data-theme='dark'] .tw-topic i { color: rgb(var(--tc)); background: linear-gradient(rgba(var(--tc), 0.16), rgba(var(--tc), 0.16)), #101012; box-shadow: inset 0 0 0 1px rgba(var(--tc), 0.16); }
+[data-theme='light'] .tw-topic i { color: var(--tl); background: rgba(255,255,255,0.94); box-shadow: inset 0 0 0 1px rgba(28,30,74,0.05), 0 2px 8px rgba(28,30,74,0.08); }
+
+/* 3: the audience forms where the comments land */
+.tw-node { position: absolute; left: var(--nx); top: var(--ny); width: 0; height: 0; }
+.tw-waiting { position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; transition: opacity 160ms var(--ease-ui); }
+[data-theme='dark'] .tw-waiting { background: #0e0e0e; border: 1px dashed rgba(255,255,255,0.4); } [data-theme='light'] .tw-waiting { background: #fff; border: 1px dashed rgba(28,30,74,0.4); }
+.tw-aud { position: absolute; left: -32px; top: -32px; width: 64px; height: 64px; border-radius: 50%; opacity: 0; transform: scale(0.2); transition: transform 220ms var(--ease-accel), opacity 200ms var(--ease-accel); }
+[data-theme='dark'] .tw-aud { background: #000; box-shadow: 0 0 0 1px rgba(255,255,255,0.14), inset 0 0 0 4px #000, inset 0 0 0 5px rgba(46,200,255,0.48), 0 12px 28px rgba(0,0,0,0.8), 0 2px 4px rgba(0,0,0,0.6); }
+[data-theme='light'] .tw-aud { background: #fff; box-shadow: inset 0 0 0 2px #2f86f6, 0 2px 4px rgba(28,30,74,0.1), 0 6px 16px -2px rgba(47,134,246,0.18); }
+.tw-aud img { position: absolute; border-radius: 50%; opacity: 0; transform: scale(0.4); transition: transform 180ms var(--ease-accel), opacity 160ms var(--ease-accel); }
+.tw-aud img:nth-child(1) { left: 22px; top: 10px; } .tw-aud img:nth-child(2) { left: 10px; top: 32px; } .tw-aud img:nth-child(3) { left: 34px; top: 32px; }
+.hp-twins:is([data-beat='3'], [data-beat='4']) .tw-waiting { opacity: 0; }
+.hp-twins:is([data-beat='3'], [data-beat='4']) .tw-aud { opacity: 1; transform: none; transition: transform 520ms var(--ease-back), opacity 160ms var(--ease-out); }
+.hp-twins:is([data-beat='3'], [data-beat='4']) .tw-aud img { opacity: 1; transform: none; transition: transform 360ms var(--ease-back), opacity 160ms var(--ease-out); transition-delay: 160ms; }
+.hp-twins:is([data-beat='3'], [data-beat='4']) .tw-aud img:nth-child(2) { transition-delay: 220ms; } .hp-twins:is([data-beat='3'], [data-beat='4']) .tw-aud img:nth-child(3) { transition-delay: 280ms; }
+.tw-rim { opacity: 0; transition: opacity 240ms var(--ease-accel); }
+.tw-rim-line { transform: scaleX(0.3); transform-origin: 816px 642px; transition: transform 240ms var(--ease-accel); }
+.hp-twins:is([data-beat='3'], [data-beat='4']) .tw-rim { opacity: 1; transition: opacity 400ms var(--ease-out); }
+.hp-twins:is([data-beat='3'], [data-beat='4']) .tw-rim-line { transform: none; transition: transform 900ms var(--ease-out); }
+.tw-land { position: absolute; left: 540px; top: 576px; width: 360px; height: 96px; background: radial-gradient(closest-side, rgba(255,255,255,0.7), rgba(191,217,255,0.35) 45%, rgba(191,217,255,0)); opacity: 0; transition: opacity 400ms var(--ease-out); }
+.hp-twins:is([data-beat='3'], [data-beat='4']) .tw-land { opacity: 1; }
+.tw-who { opacity: 0; transform: translate3d(-10px, 0, 0); transition: opacity 160ms var(--ease-accel), transform 160ms var(--ease-accel); }
+.is-desk .tw-who { position: absolute; left: calc(var(--nx) + 48px); top: calc(var(--ny) - 28px); height: 56px; }
+.hp-twins[data-beat='3'] .tw-who { opacity: 1; transform: none; transition: opacity 320ms var(--ease-out) 260ms, transform 420ms var(--ease-out) 260ms; }
+
+/* 4: its answer */
+.tw-beam.is-up { left: -1px; bottom: 32px; height: 56px; opacity: 0; transform: scaleY(0); transform-origin: 50% 100%; transition: transform 160ms var(--ease-accel), opacity 160ms var(--ease-accel); }
+.hp-twins[data-beat='4'] .tw-beam.is-up { opacity: 1; transform: none; transition: transform 320ms var(--ease-out), opacity 120ms var(--ease-out); }
+.tw-answer { padding: 14px 16px 12px; opacity: 0; transform: translate3d(0, 40px, 0) scale(0.94); transform-origin: 50% 100%; transition: opacity 160ms var(--ease-accel), transform 200ms var(--ease-accel); }
+.is-desk .tw-answer { position: absolute; left: calc(var(--nx) - 216px); top: calc(var(--ny) - 214px); width: 432px; height: 126px; }
+.hp-twins[data-beat='4'] .tw-answer { opacity: 1; transform: none; transition: opacity 240ms var(--ease-out) 160ms, transform 560ms var(--ease-out) 160ms; }
+.tw-says { text-wrap: balance; margin-top: 12px !important; font-size: 20px; line-height: 28px; letter-spacing: -0.01em; color: var(--hd); }
+.tw-says + .tw-meta { margin-top: 6px !important; }
+.hp-twins[data-beat='4'] .tw-says { animation: tw-up 420ms var(--ease-out) 380ms both; } .hp-twins[data-beat='4'] .tw-says + .tw-meta { animation: tw-up 420ms var(--ease-out) 480ms both; }
+
+/* the sentence */
+.is-desk .tw-line { position: absolute; left: 120px; top: 760px; }
+.tw-line { display: flex; flex-wrap: wrap; gap: 0 8px; }
+.tw-line button { font-size: 32px; line-height: 40px; letter-spacing: -0.02em; color: var(--dim); transition: color 400ms var(--ease-out); }
+[data-theme='dark'] .tw-line { --dim: #7c7c84; } [data-theme='light'] .tw-line { --dim: #62626a; }
+.tw-line button.is-lit { color: var(--hd); }
+@media (hover: hover) { .tw-line button:not(.is-lit):hover { color: var(--bd); transition-duration: 160ms; } }
+.tw-caps { display: grid; }
+.is-desk .tw-caps { position: absolute; left: 120px; top: 816px; width: 560px; }
+.tw-caps > * { grid-area: 1 / 1; font-size: 16px; line-height: 1.5; color: var(--bd); opacity: 0; transition: opacity 160ms var(--ease-accel); text-wrap: pretty; }
+.is-desk .tw-caps > p { max-width: 460px; }
+.tw-caps > .is-on { opacity: 1; transition: opacity 400ms var(--ease-out) 100ms; }
+.tw-buy { color: var(--hd); opacity: 0.35; transition: opacity 400ms var(--ease-out); }
+.is-on > .tw-buy { opacity: 1; transition: opacity 600ms var(--ease-out) 700ms; } /* what they say first, then what they buy */
+.tw-src { margin-top: 8px !important; font-size: 12px; line-height: 16px; color: var(--mt); }
+.tw-cta { opacity: 0; transform: translate3d(0, 8px, 0); transition: opacity 160ms var(--ease-accel), transform 160ms var(--ease-accel); }
+.is-desk .tw-cta { position: absolute; right: 120px; top: 764px; }
+.hp-twins[data-beat='4'] .tw-cta { opacity: 1; transform: none; transition: opacity 320ms var(--ease-out) 520ms, transform 420ms var(--ease-out) 520ms; }
+
+/* under 1100: the heading in the flow, then the picture held on screen with the sentence under it. The scene is seen
+   closer, scaled round the audience; the cards keep their own size. */
+.is-flow .hp-twins { height: auto; padding-top: 64px; }
+.is-flow .tw-hold { position: static; height: auto; overflow: visible; }
+.is-flow .tw-frame { max-width: none; }
+.is-flow .tw-frame::after { content: ''; display: block; height: var(--pin); } /* the scroll the picture is held for */
+.is-flow .tw-head { max-width: 640px; margin: 0 auto; } .is-flow .tw-head p { margin-top: 16px; }
+.is-flow .tw-stage { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; height: 100svh; margin: 0 -20px; padding-bottom: 24px; box-sizing: border-box; overflow: clip; }
+.is-flow .tw-window { position: relative; flex: 1; min-height: 0; }
+.is-flow .tw-scene { left: 50%; top: 80%; transform: translate3d(calc(var(--focus, 0px) - var(--nx) * var(--cam)), calc(var(--ny) * var(--cam) * -1), 0) scale(var(--cam)); transform-origin: 0 0; transition: transform 900ms var(--ease-travel); }
+.is-flow .hp-twins { --focus: calc((var(--nx) - 963px) * var(--cam)); } .is-flow .hp-twins:is([data-beat='3'], [data-beat='4']) { --focus: 0px; }
+.is-flow .tw-story { position: relative; z-index: 1; width: 100%; max-width: 680px; margin: 0 auto; padding: 0 20px; box-sizing: border-box; }
+.is-flow .tw-line button { font-size: clamp(24px, 6.6vw, 32px); line-height: 1.25; }
+.is-flow .tw-caps { margin-top: 12px; min-height: 80px; }
+.is-flow .tw-cta { position: absolute; left: 20px; bottom: 32px; }
+.is-flow .tw-survey { position: absolute; left: max(20px, calc(50% - 320px)); top: 88px; right: 20px; }
+.is-flow .tw-survey .tw-card { width: max-content; max-width: 100%; white-space: normal; text-wrap: balance; }
+.is-flow .tw-survey .tw-beam { top: auto; bottom: 28px; height: 36px; } .is-flow .tw-person { margin-top: 40px; }
+.is-flow .tw-who { position: absolute; left: 50%; top: calc(80% + 44px); margin-left: -138px; width: 276px; }
+.is-flow .tw-answer { position: absolute; left: 50%; bottom: calc(20% + 32px * var(--cam) + 48px); width: min(100% - 40px, 432px); margin-left: calc(min(100% - 40px, 432px) / -2); white-space: normal; }
+.is-flow .tw-answer .tw-meta { text-wrap: pretty; }
+.is-flow .tw-node { transform: scale(calc(1 / var(--cam) * 0.9)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-twins * { animation: none !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+  .hp-twins[data-beat='0'] .tw-survey > * { opacity: 1; }
+}

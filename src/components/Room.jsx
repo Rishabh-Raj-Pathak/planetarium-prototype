@@ -21,7 +21,7 @@ import FrameSky from './FrameSky.jsx'
 import TypeMenu from './TypeMenu.jsx'
 import PrimaryCta from './PrimaryCta.jsx'
 import { AUDIENCES, PILE, still } from './audiencesData.js'
-import { CH, CY0, BLOCK_OF, TINT, W, buildSeats, drawRoom, faceSpots, makeSprites } from './roomCrowd.js'
+import { CH, CY0, BLOCK_OF, TINT, W, buildSeats, drawRoom, faceSpots, makeSprites, matchAudience } from './roomCrowd.js'
 import './room.css'
 
 const cx = (...a) => a.filter(Boolean).join(' ')
@@ -54,23 +54,6 @@ const COLUMNS = [
   { title: 'Legal', links: [['Privacy', '/legal/privacy'], ['Terms', '/legal/terms'], ['Security', 'https://www.socialintelligencelabs.com/security'], ['Cookies', '/legal/cookies'], ['Data ethics', '/legal/ethics']] },
 ]
 const href = (p) => (p.startsWith('http') ? p : SITE + p)
-
-/* Which audience a prompt is about: whole words against each audience's keys (a plural counts), most hits wins,
-   a tie goes to the one named first. Nothing matched: no one is picked and the whole room stays ready. */
-function matchAudience(text) {
-  const words = text.toLowerCase().match(/[a-z]+/g)
-  if (!words) return null
-  let best = null, bestHits = 0, bestAt = Infinity
-  for (const a of AUDIENCES) {
-    let hits = 0, at = Infinity
-    words.forEach((w, i) => {
-      // a plural either way, but only for words of 4+ letters ("new" isn't "news")
-      if (a.keys.some((k) => w === k || w === `${k}s` || (w.length >= 4 && `${w}s` === k))) { hits++; at = Math.min(at, i) }
-    })
-    if (hits > bestHits || (hits && hits === bestHits && at < bestAt)) { best = a; bestHits = hits; bestAt = at }
-  }
-  return best
-}
 
 const ease = (t) => 1 - (1 - t) ** 3 // --ease-out's feel for the light, in JS
 const LIGHT_MS = 160

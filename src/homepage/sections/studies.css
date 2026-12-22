@@ -1,0 +1,74 @@
+/* Real studies. The lens is baked in layers (public/homepage/studies); what turns is the light on it. */
+.is-desk .hp-studies { height: calc(1000px * var(--z)); }
+.hp-studies { --st-out: 160ms var(--ease-accel); }
+.is-desk .st-head .hp-pill { position: absolute; left: 120px; top: 80px; }
+.is-desk .st-head h2 { position: absolute; left: 120px; top: 128px; width: 480px; }
+.is-desk .st-sub { position: absolute; left: 880px; top: 132px; width: 440px; }
+.is-desk .st-stage { position: absolute; left: 0; top: 0; width: 1440px; height: 1000px; }
+.st-lens { position: absolute; left: 584px; top: 336px; width: 560px; height: 560px; }
+.st-lens img { position: absolute; max-width: none; }
+.st-glass { left: -64px; top: -32px; width: 688px; height: 688px; }
+.st-halo, .st-rim { left: -56px; top: -56px; width: 672px; height: 672px; }
+.st-body { left: -1px; top: -1px; width: 562px; height: 562px; border-radius: 50%; }
+.st-shade { position: absolute; left: 80px; top: 556px; width: 400px; height: 72px; background: radial-gradient(closest-side, rgba(91,101,149,0.32), rgba(91,101,149,0.13) 50%, rgba(91,101,149,0)); }
+.st-lens::before { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+[data-theme='light'] .st-lens::before { box-shadow: 0 40px 80px rgba(110,86,255,0.14), 0 12px 32px rgba(29,104,220,0.12); }
+.st-words { position: absolute; inset: 0; margin: 0; overflow: hidden; border-radius: 50%; font: 500 16px/20px 'Geist Mono', ui-monospace, monospace; letter-spacing: 6px; white-space: pre-wrap; user-select: none; color: rgba(255,255,255,0.28); -webkit-mask-image: radial-gradient(closest-side, transparent 76%, rgba(0,0,0,0.85) 86%, rgba(0,0,0,0.7) 94%, transparent); mask-image: radial-gradient(closest-side, transparent 76%, rgba(0,0,0,0.85) 86%, rgba(0,0,0,0.7) 94%, transparent); }
+[data-theme='dark'] .st-words { color: rgba(255,255,255,0.18); }
+.st-turn { transform: rotate(var(--turn)); transition: transform 700ms var(--ease-out); }
+.st-ring { position: absolute; left: 558px; top: 310px; overflow: visible; pointer-events: none; }
+.st-lit { transform-origin: 306px 306px; }
+.st-seg { stroke: #fff; opacity: 0.16; } [data-theme='light'] .st-seg { stroke: #1c1e4a; }
+
+.st-answers { position: absolute; left: 584px; top: 336px; width: 560px; height: 560px; color: #fff; }
+.st-answer { position: absolute; opacity: 0; visibility: hidden; transition: opacity var(--st-out), visibility 0s 160ms; }
+.st-answer.is-on { opacity: 1; visibility: visible; transition: opacity 280ms var(--ease-out) 100ms, visibility 0s; }
+.st-answer > * { transform: translate3d(0, 8px, 0); transition: transform 0s 160ms; }
+.st-answer.is-on > * { transform: none; transition: transform 480ms var(--ease-out) 100ms; }
+.st-answer.is-on > :nth-child(2) { transition-delay: 130ms; } .st-answer.is-on > :nth-child(3) { transition-delay: 160ms; } .st-answer.is-on > :nth-child(4) { transition-delay: 190ms; }
+.st-type, .st-scope { display: flex; align-items: center; }
+.st-type { gap: 6px; width: fit-content; padding: 6px 12px 6px 10px; border-radius: 16px; font-size: 14px; line-height: 20px; font-weight: 500; background: rgba(255,255,255,0.06); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+.st-verdict { margin-top: 24px !important; font-size: 32px; line-height: 40px; letter-spacing: -0.02em; }
+.st-text { margin-top: 12px !important; font-size: 16px; line-height: 24px; text-wrap: pretty; }
+.st-scope { margin-top: 24px !important; gap: 10px; font-size: 14px; line-height: 20px; min-height: 24px; color: rgba(255,255,255,0.8); }
+.hp-studies .hp-faces { display: flex; } .hp-studies .hp-faces img { border-radius: 50%; } .hp-studies .hp-faces img + img { margin-left: -8px; }
+[data-theme='dark'] .hp-studies .hp-faces img { box-shadow: 0 0 0 2px #1a1a1d; } [data-theme='light'] .hp-studies .hp-faces img { box-shadow: 0 0 0 2px #1754c6; }
+
+.st-q { font-size: 20px; line-height: 28px; letter-spacing: -0.01em; color: var(--mut-q); transition: color 160ms var(--ease-ui); }
+[data-theme='dark'] .st-q { --mut-q: #7c7c84; } [data-theme='light'] .st-q { --mut-q: #62626a; }
+.st-q.is-on { color: var(--hd); transition-duration: 320ms; }
+.is-desk .st-q { position: absolute; text-align: right; }
+.is-desk .st-q::before { content: ''; position: absolute; inset: -24px -40px -24px -24px; } /* the whole row answers, out to its segment */
+.is-desk .st-mark { display: none; }
+
+/* first view: the lens settles in and its light comes round to the first question */
+.hp-studies:not(.is-in) .st-stage > * { opacity: 0; }
+.hp-studies.is-in .st-lens { animation: st-in 900ms var(--ease-out) both; }
+.hp-studies.is-in .st-ring { animation: st-fade 600ms var(--ease-out) 240ms both; }
+.hp-studies.is-in .st-answers { animation: st-fade 500ms var(--ease-out) 300ms both; }
+.hp-studies.is-in .st-qs { animation: st-side 600ms var(--ease-out) 240ms both; }
+@keyframes st-in { from { opacity: 0; transform: translate3d(0, 24px, 0) scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes st-side { from { opacity: 0; transform: translate3d(12px, 0, 0); } to { opacity: 1; transform: none; } }
+
+/* under 1100: the lens above its questions, the lit mark slides down the list */
+.is-flow .hp-studies { padding: 64px 0; }
+.is-flow .st-head h2 { margin-top: 16px; } .is-flow .st-sub { margin-top: 16px; }
+.is-flow .st-stage { --d: min(100vw - 24px, 480px); position: relative; margin-top: 40px; }
+.is-flow .st-lens { position: relative; left: 50%; top: 0; margin-left: calc(var(--d) / -2); width: var(--d); height: var(--d); }
+.is-flow .st-glass { left: -11.43%; top: -5.71%; width: 122.86%; height: 122.86%; } .is-flow .st-halo, .is-flow .st-rim { left: -10%; top: -10%; width: 120%; height: 120%; } .is-flow .st-body { left: 0; top: 0; width: 100%; height: 100%; }
+.is-flow .st-shade { left: 14%; top: 99%; width: 72%; height: 13%; }
+.is-flow .st-words { font-size: 12px; line-height: 16px; letter-spacing: 4px; }
+.is-flow .st-ring { display: none; }
+.is-flow .st-answers { left: 50%; top: 0; width: var(--d); height: var(--d); margin-left: calc(var(--d) / -2); }
+.is-flow .st-answer { left: 17%; right: 15%; top: 50%; translate: 0 -50%; }
+.is-flow .st-verdict { margin-top: 12px !important; font-size: 24px; line-height: 32px; } .is-flow .st-text { margin-top: 6px !important; font-size: 14px; line-height: 20px; } .is-flow .st-scope { margin-top: 12px !important; }
+.is-flow .st-qs { position: relative; margin-top: 56px; display: grid; }
+.is-flow .st-q { min-height: 60px; padding: 0 0 0 20px; text-align: left; font-size: 18px; line-height: 24px; text-wrap: balance; }
+.is-flow .st-qs::before, .is-flow .st-mark { content: ''; position: absolute; left: 0; width: 2px; border-radius: 2px; }
+.is-flow .st-qs::before { top: 0; bottom: 0; background: var(--hair); }
+.is-flow .st-mark { top: 0; height: 25%; background: linear-gradient(180deg, #5eabff, #2180ff); transform: translate3d(0, calc(var(--n) * 100%), 0); transition: transform 500ms var(--ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hp-studies * { animation: none !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
+}

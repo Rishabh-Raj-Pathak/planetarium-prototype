@@ -1,0 +1,76 @@
+/* Method. Two planets on one orbit; coordinates are the frame's (2338:8713, 2338:16616). */
+.is-desk .mt-frame { height: 1396px; }
+.is-desk .mt-head h2 { position: absolute; left: 120px; top: 80px; width: 560px; text-wrap: wrap; }
+.is-desk .mt-side { position: absolute; left: 880px; top: 84px; width: 440px; }
+.mt-side .hp-pri { margin-top: 24px; }
+.is-desk .mt-stage { position: absolute; inset: 0; }
+.mt-orbit { position: absolute; inset: 0; pointer-events: none; transform-origin: 704.48px 784px; z-index: 0; }
+.mt-orbit svg, .mt-orbit canvas { position: absolute; } .mt-orbit svg { left: 0; top: 0; overflow: visible; }
+.mt-planet { z-index: 1; } .mt-check { z-index: 1; } .mt-hub { z-index: 1; }
+/* the dark planets are clear glass: a disc of the page's own colour under each one keeps what passes behind it hidden */
+[data-theme='dark'] .mt-planet::before { content: ''; position: absolute; inset: 1px; border-radius: 50%; background: var(--pg); }
+
+.mt-hub { position: absolute; }
+.is-desk .mt-hub { left: 624px; top: 704px; width: 160px; height: 160px; }
+.mt-hub img { position: absolute; max-width: none; }
+.mt-halo { left: -50%; top: -50%; width: 200%; height: 200%; }
+[data-theme='dark'] .mt-hub-body { left: -50.63%; top: -25.63%; width: 201.25%; height: 201.25%; }
+[data-theme='light'] .mt-hub-body { left: -21.25%; top: -10%; width: 142.5%; height: 142.5%; }
+.mt-hub::before { content: ''; position: absolute; left: 10%; top: 104%; width: 80%; height: 18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(91,101,149,0.3), rgba(91,101,149,0.12) 55%, transparent); }
+[data-theme='dark'] .mt-hub::before { display: none; }
+.mt-hub svg { position: absolute; left: 32.5%; top: 32.5%; width: 35%; height: 35%; color: #fff; } [data-theme='dark'] .mt-hub svg { opacity: 0.88; }
+
+.mt-planet { position: absolute; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.is-desk .mt-planet.is-f { left: 108px; top: 328px; width: 480px; height: 480px; } .is-desk .mt-planet.is-r { left: 800px; top: 760px; width: 560px; height: 560px; }
+.mt-planet > * { position: relative; }
+.mt-planet > :is(img, .mt-surface, .mt-dash) { position: absolute; max-width: none; pointer-events: none; }
+.mt-surface { inset: 0; width: 100%; height: 100%; }
+.mt-glass.is-f { left: -13.33%; top: -9.17%; width: 126.66%; height: 126.67%; } .mt-glass.is-r { left: -10%; top: -7.14%; width: 120%; height: 120%; }
+.mt-under.is-f { left: 9.17%; top: 85.83%; width: 81.67%; height: 25%; } .mt-under.is-r { left: 8.21%; top: 87.86%; width: 80.71%; height: 21.43%; }
+.is-f .mt-body { left: -7.5%; top: -2.5%; width: 115%; height: 115%; } .is-r .mt-body { left: -8.57%; top: -3.57%; width: 117.14%; height: 117.14%; }
+.mt-pixels { inset: 0; width: 100%; height: 100%; }
+.mt-planet > .mt-letters { position: absolute; inset: 0; font: 500 10px/14px 'Geist Mono', monospace; letter-spacing: 6px; white-space: pre; color: rgba(255,255,255,0.3); } .mt-letters i { position: absolute; left: calc(var(--c) * 12px); top: calc(var(--r) * 14px); font-style: normal; } .is-flow .mt-letters { display: none; }
+.mt-dash { inset: 0; border-radius: 50%; border: 1px dashed rgba(28,30,74,0.14); }
+.mt-crowd { width: 312px; height: 56px; flex: none; } .mt-crowd img { position: absolute; border-radius: 50%; box-shadow: 0 0 0 1px rgba(255,255,255,0.16); }
+.is-desk .mt-crowd { margin-top: 86px; }
+.mt-fig { font-size: 80px; line-height: 88px; letter-spacing: -0.04em; color: var(--hd); font-variant-numeric: tabular-nums; }
+.is-desk .is-f .mt-fig { margin-top: 20px; } .is-desk .is-r .mt-fig { margin-top: 20px; }
+.mt-amazon { color: var(--hd); flex: none; } .is-desk .mt-amazon { margin-top: 164px; }
+.mt-what { font-size: 18px; line-height: 28px; color: var(--bd); } .is-r .mt-what { width: 280px; }
+.mt-detail { margin-top: 16px !important; width: 264px; font-size: 14px; line-height: 20px; color: var(--bd); }
+[data-theme='light'] .mt-planet :is(.mt-what, .mt-detail) { color: rgba(28,30,74,0.82); }
+
+.is-desk .mt-check { position: absolute; left: 0; top: 0; }
+.mt-beam { position: absolute; left: 1107px; top: 334px; width: 1px; height: 162px; transform-origin: 50% 0; background: linear-gradient(180deg, rgba(255,255,255,0.36), rgba(255,255,255,0.22) 36%, rgba(255,255,255,0.12) 60%, rgba(128,224,255,0.34) 85%, rgba(128,224,255,0.85)); transform: scaleY(0); }
+[data-theme='light'] .mt-beam { background: linear-gradient(180deg, rgba(28,30,74,0.04), rgba(28,30,74,0.32)); height: 154px; }
+.is-in .mt-beam { transform: none; transition: transform 600ms var(--ease-out); }
+.mt-joint { position: absolute; left: 1067.5px; top: 456px; width: 112px; height: 48px; opacity: 0; pointer-events: none; } .is-in .mt-joint { opacity: 1; transition: opacity 260ms var(--ease-out) 420ms; }
+.mt-joint-light { display: block; transform-origin: 40px 40px; } .mt-joint svg { display: block; overflow: visible; }
+.mt-moon { position: absolute; left: 32px; top: 32px; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 2px #fff, 0 4px 8px rgba(33,128,255,0.24), inset 0 2px 5px rgba(255,255,255,0.6); background: linear-gradient(135deg, #2f90f7, #3fd3f0 62%, #9beefe); transform: scale(0); transform-origin: 50% 50%; } .is-in .mt-moon { transform: none; transition: transform 300ms var(--ease-back) 480ms; }
+.is-desk .mt-note { position: absolute; left: 1120px; top: 328px; width: 216px; }
+.mt-note { font-size: 14px; line-height: 20px; opacity: 0; } .is-in .mt-note { opacity: 1; transition: opacity 320ms var(--ease-out) 120ms; }
+.mt-note p:first-child { font-weight: 500; color: var(--hd); text-wrap: balance; } .mt-note p:last-child { margin-top: 4px; color: var(--bd); white-space: nowrap; } [data-theme='light'] .mt-note p:last-child { color: var(--sc); }
+.mt-note i { font-style: normal; font-variant-numeric: tabular-nums; }
+
+/* under 1100: the planets stack, the hub and its check between them */
+.is-flow .hp-method { padding: 64px 0; }
+.is-flow .mt-side { margin-top: 16px; }
+.is-flow .mt-stage { position: relative; display: flex; flex-direction: column; align-items: center; margin-top: 48px; }
+.is-flow .mt-planet { position: relative; width: min(100%, 420px); aspect-ratio: 1; justify-content: center; box-sizing: border-box; }
+.is-flow .mt-crowd { zoom: 0.8; } .is-flow .mt-fig { margin-top: 12px; font-size: 72px; line-height: 80px; }
+.is-flow .mt-what { font-size: 16px; line-height: 24px; } .is-flow .is-r .mt-what { width: 232px; } .is-flow .mt-detail { width: 220px; margin-top: 12px !important; font-size: 13px; line-height: 18px; }
+.is-flow .mt-hub { position: relative; order: 1; width: 96px; height: 96px; margin: 24px 0 0; }
+.is-flow .mt-check { order: 2; margin: 24px 0 32px; text-align: center; } .is-flow .mt-planet.is-r { order: 3; }
+.is-flow :is(.mt-beam, .mt-joint) { display: none; }
+@media (prefers-reduced-motion: reduce) { .hp-method * { transition: none !important; } }
+
+/* ---- the quote ---- */
+.is-desk .qt-frame { height: 500px; }
+.qt { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.is-desk .qt { padding-top: 76px; }
+.qt-mark { height: 96px; font-size: 96px; line-height: 96px; font-weight: 500; color: var(--accent); }
+.qt blockquote { max-width: 800px; font-size: 32px; line-height: 40px; letter-spacing: -0.02em; color: var(--hd); margin-top: 24px; text-wrap: balance; }
+.qt figcaption { display: flex; align-items: center; gap: 12px; margin-top: 24px; text-align: left; font-size: 16px; line-height: 24px; color: var(--bd); }
+.qt figcaption img { width: 48px; height: 48px; border-radius: 50%; } [data-theme='light'] .qt figcaption img { outline: 1px solid var(--hd); outline-offset: -1px; }
+.qt-name { display: block; color: var(--hd); } .qt-role { display: flex; align-items: center; gap: 6px; } .qt-role svg { flex: none; }
+.is-flow .qt { padding: 40px 0 64px; } .is-flow .qt blockquote { font-size: 24px; line-height: 32px; margin-top: 0; } .is-flow .qt-mark { height: 72px; font-size: 80px; line-height: 80px; }

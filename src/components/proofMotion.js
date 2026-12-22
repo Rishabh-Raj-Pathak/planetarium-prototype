@@ -125,20 +125,20 @@ function railAngle(x, turn, open) {
 
 // ---------- the loop ----------
 
-export function startProofMotion(root) {
+// p: the class prefix of the parts, scroller: the page's own, top: where the beams start (homepage/sections/Method.jsx)
+export function startProofMotion(root, { p = 'pf', scroller = root?.closest('.hm-root'), top = BEAM_TOP } = {}) {
   if (!root || still()) return () => {}
-  const scroller = root.closest('.hm-root')
-  const stage = root.querySelector('.pf-stage') // none when the planets stack: no orbit to lean
+  const stage = root.querySelector(`.${p}-stage`) // none when the planets stack: no orbit to lean
   const globes = [...root.querySelectorAll('svg[data-globe]')].map((svg) => ({
     svg, k: svg.dataset.globe, rate: GLOBE[svg.dataset.globe].rate,
-    paths: [...svg.querySelectorAll('.pf-meridian')], dots: [...svg.querySelectorAll('.pf-speck')],
+    paths: [...svg.querySelectorAll(`.${p}-meridian`)], dots: [...svg.querySelectorAll(`.${p}-speck`)],
     spin: 0, drawn: 0, go: 1, over: false,
   }))
-  const orbits = stage ? [...stage.querySelectorAll('.pf-orbit')] : []
-  const checks = stage ? [...stage.querySelectorAll('.pf-check')].map((el) => {
+  const orbits = stage ? [...stage.querySelectorAll(`.${p}-orbit`)] : []
+  const checks = stage ? [...stage.querySelectorAll(`.${p}-check`)].map((el) => {
     const x = +el.dataset.x + 0.5 // the joint sits on the beam's centre, half a pixel in (proof.css .pf-joint)
-    return { joint: el.querySelector('.pf-joint'), light: el.querySelector('.pf-joint-light'), beam: el.querySelector('.pf-beam'),
-      x, rest: railY(x, 0, 1), slope: railAngle(x, 0, 1), len: +el.dataset.node - BEAM_TOP }
+    return { joint: el.querySelector(`.${p}-joint`), light: el.querySelector(`.${p}-joint-light`), beam: el.querySelector(`.${p}-beam`),
+      x, rest: railY(x, 0, 1), slope: railAngle(x, 0, 1), len: +el.dataset.node - top }
   }) : []
   const layered = [...orbits, ...checks.flatMap((c) => [c.joint, c.light, c.beam])]
   const pointer = { x: 0, y: 0, on: false }

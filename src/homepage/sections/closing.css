@@ -1,0 +1,80 @@
+/* The last ask: the audience room (its canvas), the planet that comes up behind the box, the box, and a card for the
+   group being pointed at. Everything sits at its Figma place in the 1440 x 1000 frame. */
+.cl-frame { isolation: isolate; } .is-desk .cl-frame { height: var(--tall); }
+.cl-room { position: absolute; left: 0; top: calc(440px + var(--up)); width: 1440px; height: 560px; }
+.cl-crowd { position: absolute; left: 0; top: 0; width: 100%; height: 560px; opacity: 0; }
+.is-ready .cl-crowd { opacity: 1; transition: opacity 320ms var(--ease-ui); }
+
+.cl-head { position: relative; text-align: center; pointer-events: none; }
+.is-desk .cl-head { padding-top: calc(var(--head) + var(--up)); } .is-desk .cl-head h2 { width: 436px; margin: 0 auto; } .cl-head .hp-sub { margin: 16px auto 0; }
+.cl-ask { position: relative; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
+.cl-ask > :not(.cl-planet):not(.cl-under), .cl-try > *, .cl-saved > * { pointer-events: auto; }
+.is-desk .cl-ask { position: absolute; left: 348px; top: calc(258px + var(--up)); width: 744px; } .cl-ask .hp-bezel { width: 100%; } .is-desk .cl-ask .hp-bezel { padding-bottom: 16px; }
+
+/* the planet: it rises as the section arrives. Dark is a circle of light on its top edge; light is the painted one.
+   The 80px round the dark one is room for its glow, so the fade at its foot never cuts it.
+   It is the furthest thing back: the crowd and the box are in front of it. */
+.cl-planet { position: absolute; z-index: -1; left: 50%; opacity: 0; transform: translate3d(0, 120px, 0); pointer-events: none; }
+.is-up .cl-planet { opacity: 1; transform: none; transition: transform 1200ms var(--ease-out), opacity 480ms var(--ease-ui); }
+.cl-planet img { width: 1440px; height: 560px; }
+[data-theme='light'] .cl-planet { top: -178px; width: 1440px; margin-left: -720px; }
+[data-theme='dark'] .cl-planet { top: -102px; width: 1120px; height: 720px; margin-left: -560px; overflow: hidden; -webkit-mask: linear-gradient(#000 500px, transparent 680px); mask: linear-gradient(#000 500px, transparent 680px); }
+.cl-planet i { position: absolute; left: 80px; top: 80px; width: 960px; height: 960px; border-radius: 50%;
+  background: radial-gradient(60% 34% at 50% 0, rgba(46,200,255,0.46), rgba(46,200,255,0.4) 21.7%, rgba(46,139,255,0.21) 33.7%, rgba(1,96,222,0.08) 51.7%, rgba(1,96,222,0.03) 74%, rgba(1,96,222,0)), linear-gradient(rgba(18,23,27,0.5), rgba(18,23,27,0.84) 40%, rgba(18,23,27,0.9));
+  box-shadow: 0 -8px 48px rgba(46,200,255,0.11), inset 0 28px 40px rgba(46,200,255,0.32), inset 0 4px 6px rgba(232,250,255,0.44); }
+/* the same planet as the glass round the box sees it: soft there, never an edge running through the box. The blur is
+   baked (a small picture in light, a soft-edged circle in dark), and it rises with the planet. */
+.cl-box { position: relative; width: 100%; }
+.cl-veil { position: absolute; z-index: -1; inset: 0; border-radius: 32px; overflow: hidden; pointer-events: none; background: var(--pg); }
+.cl-veil .cl-planet i { box-shadow: inset 0 28px 40px rgba(46,200,255,0.32); -webkit-mask: radial-gradient(circle 480px, #000 95%, rgba(0,0,0,0.5) 98%, transparent); mask: radial-gradient(circle 480px, #000 95%, rgba(0,0,0,0.5) 98%, transparent); }
+[data-theme='dark'] .cl-veil .cl-planet::before { content: ''; position: absolute; left: 0; top: 0; width: 1120px; height: 1120px; background: radial-gradient(circle 540px, rgba(46,200,255,0) 86%, rgba(46,200,255,0.18) 89%, rgba(46,200,255,0.06) 95%, rgba(46,200,255,0)); }
+.cl-ask > .cl-planet i::after { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 1px; background: linear-gradient(rgba(232,250,255,0.9), rgba(127,224,255,0.4) 30%, rgba(255,255,255,0.05) 70%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+
+[data-theme='dark'] .hp-closing .hp-bezel { background: rgba(170,176,255,0.06); } [data-theme='dark'] .hp-closing .hp-box { box-shadow: 0 16px 32px rgba(0,0,0,0.2); }
+[data-theme='light'] .hp-closing .hp-bezel { background: rgba(255,255,255,0.34); }
+/* the light of the planet's edge, caught by the top of the box */
+.cl-edge { position: absolute; left: 50%; top: 0; width: 480px; height: 1px; margin-left: -240px; pointer-events: none; background: linear-gradient(90deg, rgba(128,224,255,0), rgba(128,224,255,0.28) 28%, rgba(232,250,255,0.95) 50%, rgba(128,224,255,0.28) 72%, rgba(128,224,255,0)); }
+.cl-edge::after { content: ''; position: absolute; left: 40px; right: 40px; top: -3px; height: 8px; background: radial-gradient(50% 50% at 50% 50%, rgba(128,224,255,0.5), rgba(94,171,255,0.12) 60%, rgba(94,171,255,0)); }
+
+/* under the box: three questions to try. Once there is one in the box they step aside, and when it is sent the same
+   place says it is saved. */
+.cl-under { position: relative; display: grid; justify-items: center; align-items: center; width: 100%; margin-top: 22px; } .cl-under > * { grid-area: 1 / 1; }
+.cl-try { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; line-height: 20px; color: var(--hd); transition: opacity 160ms var(--ease-ui); }
+.cl-try > span { margin-right: 12px; }
+[data-theme='dark'] .cl-try > span { color: var(--bd); }
+.cl-try button { height: 34px; padding: 0 13px; border-radius: 17px; color: var(--hd); box-shadow: inset 0 0 0 1px var(--hair); transition: transform 160ms var(--ease-ui), background-color 160ms var(--ease-ui); }
+[data-theme='dark'] .cl-try button { background: var(--box); } [data-theme='light'] .cl-try button { background: #fff; box-shadow: inset 0 0 0 1px rgba(23,23,28,0.08), 0 1px 2px rgba(28,42,92,0.04); }
+@media (hover: hover) { [data-theme='dark'] .cl-try button:hover { background: #1c1c1e; } [data-theme='light'] .cl-try button:hover { background: #f7f7fc; } }
+.cl-try button:active { transform: scale(0.98); }
+.is-desk .cl-try.is-off, .is-saved .cl-try { opacity: 0; visibility: hidden; transition: opacity 120ms var(--ease-ui), visibility 0s 120ms; }
+.hp-root .cl-try button:focus-visible { border-radius: 17px; }
+.cl-saved { display: flex; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; color: var(--hd); opacity: 0; visibility: hidden; transform: translate3d(0, 6px, 0); }
+.is-saved .cl-saved { opacity: 1; visibility: visible; transform: none; transition: opacity 240ms var(--ease-ui) 700ms, transform 420ms var(--ease-out) 700ms, visibility 0s 700ms; }
+.cl-demo { margin-top: 24px; }
+.hp-closing .hp-box:not(.is-focus) textarea:placeholder-shown { text-indent: 4px; } .hp-closing .hp-ghost.is-lead { margin-left: -2px; }
+
+/* who is being pointed at. Coming up it rises 8px; going away it only fades, faster. */
+.cl-cards { position: absolute; left: 0; top: var(--up); width: 1440px; height: 0; pointer-events: none; }
+.cl-at { position: absolute; }
+.cl-card { position: relative; display: flex; align-items: center; gap: 12px; box-sizing: border-box; height: 56px; padding: 0 16px 0 12px; border: 1px solid transparent; border-radius: 14px; white-space: nowrap; font-size: 12px; line-height: 16px; color: var(--bd); opacity: 0; visibility: hidden; transition: opacity 120ms var(--ease-ui), visibility 0s 120ms; }
+.is-on .cl-card { opacity: 1; visibility: visible; animation: cl-rise 280ms var(--ease-out); transition: opacity 160ms var(--ease-out); }
+@keyframes cl-rise { from { transform: translate3d(0, 8px, 0); } to { transform: none; } }
+.cl-card-t { display: flex; flex-direction: column; gap: 2px; } .cl-card b { font-size: 13px; line-height: 18px; } .cl-card-l { display: flex; gap: 4px; } .cl-card-n { color: var(--sc); }
+[data-theme='dark'] .cl-card { --face-ring: #1c1c1f; background: linear-gradient(180deg, #222226, #161618) padding-box, linear-gradient(180deg, #454548, #1f1f21) border-box; box-shadow: 0 21px 43px rgba(0,0,0,0.72), 0 4px 7px rgba(0,0,0,0.5); }
+[data-theme='light'] .cl-card { background: linear-gradient(180deg, #fdfdff, #f6f7fd) padding-box, linear-gradient(180deg, #fff, #eceefa) border-box; box-shadow: 0 10px 28px rgba(91,95,168,0.16), 0 1px 3px rgba(91,95,168,0.08); }
+.is-on.is-ring .cl-card { outline: 2px solid var(--accent); outline-offset: 3px; }
+.hp-root .cl-who { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* one column: heading, box, suggestions, and the room at the foot, a size down. The planet keeps behind the box. */
+.is-flow .hp-closing { padding: 64px 0 272px; }
+.is-flow .cl-frame { position: static; } .is-flow .cl-ask { margin-top: 40px; }
+.is-flow .cl-room { zoom: 0.6; left: 50%; top: auto; bottom: 0; margin-left: -720px; transform: translate3d(var(--turn), 0, 0); transition: transform 640ms var(--ease-ui); }
+.is-flow .cl-planet { zoom: var(--pz); } .is-flow .cl-box { width: calc(100% + 16px); } .is-flow .cl-box .hp-bezel { margin: 0; } .is-flow .cl-veil { border-radius: 28px; } [data-theme='dark'] .is-flow .cl-planet, .is-flow[data-theme='dark'] .cl-planet { top: -100px; } .is-flow[data-theme='light'] .cl-planet { top: -180px; }
+.is-flow .cl-try { flex-wrap: wrap; } .is-flow .cl-try > span { width: 100%; margin: 0; text-align: center; }
+.is-flow .cl-edge { width: 72%; left: 14%; margin: 0; }
+.is-flow .cl-cards { top: auto; bottom: 200px; left: 50%; width: 1px; } .is-flow .cl-who { left: 0 !important; top: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .hp-closing *, .hp-closing { transition: none !important; } .is-on .cl-card { animation: none; } }
+[data-theme='light'] .hp-closing .hp-aud { background: rgba(23,23,28,0.03); box-shadow: inset 0 1px 0 rgba(23,23,28,0.06); }
+[data-theme='light'] .hp-closing textarea::placeholder { color: var(--hd); }
+.is-flow .hp-closing .hp-faces img:nth-child(n+4) { display: none; }
+[data-theme='light'] .hp-closing .hp-tool { box-shadow: inset 0 0 0 1px rgba(23,23,28,0.08); }

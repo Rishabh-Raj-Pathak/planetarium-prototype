@@ -3,6 +3,8 @@
     { "source": "/logo-flow", "destination": "/index.html" },
     { "source": "/logo-flow/", "destination": "/index.html" },
     { "source": "/logo-setup", "destination": "/index.html" },
-    { "source": "/logo-setup/", "destination": "/index.html" }
+    { "source": "/logo-setup/", "destination": "/index.html" },
+    { "source": "/old-homepage", "destination": "/index.html" },
+    { "source": "/old-homepage/", "destination": "/index.html" }
   ]
 }

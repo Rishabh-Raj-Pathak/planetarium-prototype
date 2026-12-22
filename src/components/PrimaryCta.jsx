@@ -36,7 +36,8 @@ const watch = (el) => {
   return () => io.unobserve(el)
 }
 
-const PrimaryCta = forwardRef(function PrimaryCta({ children, className, size, onPointerEnter, onPointerLeave, ...rest }, fwd) {
+const PrimaryCta = forwardRef(function PrimaryCta({ children, className, size, href, onPointerEnter, onPointerLeave, ...rest }, fwd) {
+  const Tag = href ? 'a' : 'button', kind = href ? { href, target: '_blank', rel: 'noreferrer' } : { type: 'button' } // with an address it is a real link
   const smokeRef = useRef(null)
   const stir = useRef({ rate: 1, raf: 0 }).current
 
@@ -63,8 +64,8 @@ const PrimaryCta = forwardRef(function PrimaryCta({ children, className, size, o
   }
 
   return (
-    <button
-      type="button"
+    <Tag
+      {...kind}
       ref={fwd}
       className={cx('pc', size === 'sm' && 'is-sm', className)}
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') ease(STIR); onPointerEnter?.(e) }}
@@ -74,7 +75,7 @@ const PrimaryCta = forwardRef(function PrimaryCta({ children, className, size, o
       <span ref={smokeRef} className="pc-smoke" style={{ '--pc-p': phase(typeof children === 'string' ? children : className) }} aria-hidden><i className="pc-ink" /><i className="pc-mist" /><i className="pc-veil" /></span>
       <span className="pc-glass" aria-hidden />
       <span className="pc-label">{children}</span>
-    </button>
+    </Tag>
   )
 })
 

@@ -2,7 +2,7 @@
    1.5px gradient ring drawn inside, the same inset light. The inset light moved onto a glass layer over the smoke, so
    the smoke sits inside the button, under its shine. Only transform and opacity move. */
 
-.pc { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; height: 40px; box-sizing: border-box;
+.pc { text-decoration: none; position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; height: 40px; box-sizing: border-box;
   padding: 10px 20px; border: 0; border-radius: 20px; cursor: pointer; -webkit-tap-highlight-color: transparent;
   color: #fff; font: 500 14px/20px 'Geist', ui-sans-serif, system-ui, sans-serif; white-space: nowrap;
   background: linear-gradient(181.66deg, #010818 4.4%, #0160de 54.33%, #4fd1ff 109.51%);

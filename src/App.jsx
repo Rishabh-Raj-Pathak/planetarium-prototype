@@ -5,11 +5,12 @@ import Composer from './components/Composer.jsx'
 import SetupFlow, { INITIAL_SETUP } from './components/SetupFlow.jsx'
 import Running from './components/Running.jsx'
 import ScreenIndex from './components/ScreenIndex.jsx'
-import Home from './components/Home.jsx'
 import { useAppZoom } from './components/useAppZoom.js'
+import { firstTheme } from './homepage/theme.js'
 
 /* Planetarium prototype: the Study test page (Figma 3087:34640).
-   Lands on Home (website hero, Figma 4niVRUV3fHhFLSLKdkE3Nt 77:643); its prompt box opens Setup, Sign in opens Start.
+   Lands on Homepage (website, Figma 4niVRUV3fHhFLSLKdkE3Nt 2338:7209 light / 2338:14712 dark); Log in opens Start.
+   /old-homepage keeps the landing page from before Dec 22 (components/Home.jsx), unchanged.
    Start → Who → Ask → Size → Running → the study (Overview / Data / Follow-ups / Report).
    Every edge state from the Figma cover is reachable from the screen index (Shift+? or the button bottom-right).
    Front-end only: no backend, state lives here. */
@@ -23,6 +24,13 @@ const StudyData = memo(lazy(loadData))
 const StudyReport = memo(lazy(loadReport))
 const FollowUps = memo(lazy(loadFollowUps))
 const Overview = memo(StudyOverview)
+
+// each website page is its own chunk, fetched as soon as this file runs. Which one depends on the address
+const PAGES = {
+  '/old-homepage': () => import('./components/Home.jsx'),
+}
+const homeModule = (PAGES[window.location.pathname.replace(/\/+$/, '')] || (() => import('./homepage/Homepage.jsx')))()
+const Home = lazy(() => homeModule)
 
 const SCREENS = ['start', 'setup', 'running', 'results']
 const SETUP_IMAGES = [
@@ -149,11 +157,13 @@ export default function App() {
     switch (name) {
       case 'home':
         return (
-          <Home
-            key={`home-${startKey}`}
-            onSignIn={() => go('start')}
-            onSend={(s) => { setStudy(s); setResume(null); setResumeStep(0); setSetup(INITIAL_SETUP); setDemo(NO_DEMO); go('setup') }}
-          />
+          <Suspense fallback={<div className="absolute inset-0" style={{ background: firstTheme() === 'light' ? '#f3f2f8' : '#0e0e0e' }} />}>
+            <Home
+              key={`home-${startKey}`}
+              onSignIn={() => go('start')}
+              onSend={(s) => { setStudy(s); setResume(null); setResumeStep(0); setSetup(INITIAL_SETUP); setDemo(NO_DEMO); go('setup') }}
+            />
+          </Suspense>
         )
       case 'start':
         return (

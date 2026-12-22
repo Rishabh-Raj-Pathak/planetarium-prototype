@@ -42,6 +42,27 @@ const FACE_SPOTS = [['home', -55, 1.2, 13], ['family', -17, 1.34, 7], ['gym', 12
 
 export const TINT = { cyan: '#2EC8FF', blue: '#5EABFF', indigo: '#7C83FF', violet: '#B22DFF' }
 
+// a word an audience talks about. A plural counts either way, but only for words of 4+ letters ("new" isn't "news")
+const isAbout = (w, a) => a.keys.some((k) => w === k || w === `${k}s` || (w.length >= 4 && `${w}s` === k))
+// how many of its words a prompt has: the new room raises more hands for two than for one
+export const hitsOf = (text, a) => (a ? (text.toLowerCase().match(/[a-z]+/g) || []).filter((w) => isAbout(w, a)).length : 0)
+
+/* Which audience a prompt is about: whole words against each audience's keys (a plural counts), most hits wins,
+   a tie goes to the one named first. Nothing matched: no one is picked and the whole room stays ready. */
+export function matchAudience(text) {
+  const words = text.toLowerCase().match(/[a-z]+/g)
+  if (!words) return null
+  let best = null, bestHits = 0, bestAt = Infinity
+  for (const a of AUDIENCES) {
+    let hits = 0, at = Infinity
+    words.forEach((w, i) => {
+      if (isAbout(w, a)) { hits++; at = Math.min(at, i) }
+    })
+    if (hits > bestHits || (hits && hits === bestHits && at < bestAt)) { best = a; bestHits = hits; bestAt = at }
+  }
+  return best
+}
+
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 const ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
