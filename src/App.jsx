@@ -33,6 +33,7 @@ const PAGES = {
   '/old-homepage': () => import('./components/Home.jsx'),
   '/behavioral-twin': () => import('./site/TwinPage.jsx'),
   '/pricing': () => import('./site/PricingPage.jsx'),
+  '/methodology': () => import('./site/MethodologyPage.jsx'),
 }
 const homeModule = chunk(PAGES[window.location.pathname.replace(/\/+$/, '')] || (() => import('./homepage/Homepage.jsx'))).catch(() => ({ default: Unreached }))
 const Home = lazy(() => homeModule)

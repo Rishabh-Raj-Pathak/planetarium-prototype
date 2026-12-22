@@ -1,0 +1,48 @@
+/* Five tests. A plain table with its result column lit; the line above it carries the order of a test. Under 1100 each
+   test is one block and the line is a row over them. */
+.is-desk .te { height: calc(904px * var(--z)); }
+.is-desk .te-head { position: absolute; left: 120px; right: 120px; top: 104px; display: flex; align-items: flex-end; justify-content: space-between; }
+.te-head .hp-h2 span { display: block; } .te-head .hp-h2 span:first-child { color: var(--mt); } [data-theme='light'] .te-head .hp-h2 span:first-child { color: #62626a; }
+.is-desk .te-body { position: absolute; left: 120px; top: 312px; width: 1200px; height: 528px; }
+
+.te-card { position: absolute; left: 720px; top: 0; width: 480px; height: 528px; border-radius: 20px; }
+[data-theme='dark'] .te-card { background: linear-gradient(180deg, #16161b, #121214 56%, #101011); } [data-theme='light'] .te-card { background: linear-gradient(180deg, #f0eeff, #fafafe 60%, #fcfcff); box-shadow: 0 24px 48px rgba(123,97,255,0.12); }
+.te-card::after { content: ''; position: absolute; inset: 0; border-radius: 20px; padding: 1px; background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.03)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); } [data-theme='light'] .te-card::after { background: linear-gradient(180deg, #fff, rgba(255,255,255,0.7)); }
+.te-curtain { position: absolute; inset: 0; height: 128px; border-radius: 20px 20px 0 0; overflow: hidden; } .te-curtain i, .te-curtain b { position: absolute; top: 0; } .te-curtain i { background: linear-gradient(180deg, var(--c), transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 12px calc(100% - 12px), transparent); mask-image: linear-gradient(90deg, transparent, #000 12px calc(100% - 12px), transparent); } .te-curtain b { width: 2px; height: 32px; background: linear-gradient(180deg, rgba(255,255,255,0.9), transparent); } [data-theme='dark'] .te-curtain b { width: 1px; background: linear-gradient(180deg, rgba(255,255,255,0.3), transparent); }
+[data-theme='light'] .te-curtain { --a: rgba(46,141,247,0.3); --b: rgba(63,211,240,0.28); --k: rgba(195,181,255,0.28); --d: rgba(123,97,255,0.22); } [data-theme='dark'] .te-curtain { --a: rgba(196,223,253,0.07); --b: rgba(201,243,251,0.06); --k: rgba(238,234,255,0.05); --d: rgba(218,211,255,0.05); }
+.te-curtain .is-a { --c: var(--a); } .te-curtain .is-b { --c: var(--b); } .te-curtain .is-c { --c: var(--k); } .te-curtain .is-d { --c: var(--d); }
+/* the line's light runs into the card and round its corner */
+.te-rim { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; } .te { --te-lit: #45cdf5; --te-lit2: rgba(69,205,245,0.6); }
+
+.te-line { display: flex; align-items: center; } .is-desk .te-line { position: absolute; left: 0; top: 20px; width: 1180px; height: 40px; }
+.te-mark { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; color: var(--hd); } [data-theme='dark'] .te-mark { background: linear-gradient(180deg, #1f1f25, #121215); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); } [data-theme='light'] .te-mark { background: #fff; box-shadow: 0 4px 12px rgba(77,61,199,0.12); }
+.te-run { position: relative; flex: none; height: 6px; } .te-run.is-1 { width: 232px; } .te-run.is-2 { width: 302px; }
+.te-run::before, .te-run.is-1::after { content: ''; position: absolute; top: 0; width: 6px; height: 6px; box-sizing: border-box; border-radius: 50%; } .te-run::before { left: 8px; } .te-run.is-1::after { right: 8px; } [data-theme='dark'] .te-run::before, [data-theme='dark'] .te-run.is-1::after { border: 1px solid #5b5b5b; } [data-theme='light'] .te-run::before, [data-theme='light'] .te-run.is-1::after { background: #aeaec0; }
+.te-run > i { position: absolute; left: 14px; right: 14px; top: 2px; height: 1.5px; transform-origin: 0 50%; background: rgba(255,255,255,0.14); } [data-theme='light'] .te-run > i { background: rgba(28,30,74,0.2); } .te-run.is-2 > i { right: 0; background: linear-gradient(90deg, rgba(255,255,255,0.14), rgba(255,255,255,0.14) 71%, var(--te-lit2) 88%, var(--te-lit)); } [data-theme='light'] .te-run.is-2 > i { background: linear-gradient(90deg, rgba(138,144,196,0.36), rgba(138,144,196,0.36) 71%, var(--te-lit2) 88%, var(--te-lit)); }
+.te-run.is-2 > i::after { content: ''; position: absolute; right: 0; top: -4px; width: 72px; height: 9.5px; background: radial-gradient(100% 50% at 100% 50%, rgba(69,205,245,0.44), rgba(69,205,245,0.14) 50%, rgba(69,205,245,0)); }
+.te-seal { display: flex; align-items: center; gap: 6px; flex: none; box-sizing: border-box; width: 154px; height: 32px; padding: 0 12px; border-radius: 16px; font-size: 14px; line-height: 1.4286; white-space: nowrap; color: var(--hd); } [data-theme='dark'] .te-seal { background: #18181b; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); } [data-theme='light'] .te-seal { background: #fff; box-shadow: 0 4px 12px rgba(77,61,199,0.12); }
+.te-did { display: flex; gap: 12px; margin: 4px 0 0 24px; }
+.te-chip { position: relative; display: block; width: 40px; height: 40px; color: var(--hd); } .te-chip > svg:first-child { position: absolute; inset: 0; overflow: visible; } .te-chip .mi { position: absolute; left: 12px; top: 9px; }
+[data-theme='dark'] .te-chip > svg:first-child path { fill: #1c2328; stroke: rgba(255,255,255,0.14); } [data-theme='light'] .te-chip > svg:first-child path { fill: #fff; stroke: #fff; } [data-theme='light'] .te-chip > svg:first-child { filter: drop-shadow(0 4px 6px rgba(77,61,199,0.12)); }
+.te-chip em { position: absolute; left: 50%; bottom: calc(100% + 6px); padding: 4px 8px; border-radius: 8px; font-size: 12px; line-height: 1.3333; font-style: normal; white-space: nowrap; color: #fff; background: #26262b; opacity: 0; transform: translate3d(-50%, 4px, 0); pointer-events: none; transition: opacity 160ms var(--ease-ui), transform 240ms var(--ease-out); } [data-theme='light'] .te-chip em { background: #1c1e4a; }
+@media (hover: hover) { .te-chip:hover em { opacity: 1; transform: translate3d(-50%, 0, 0); } }
+
+.te table { border-collapse: collapse; text-align: left; font-size: 16px; line-height: 1.5; } .te :is(th, td) { font-weight: 400; vertical-align: top; padding: 0; color: var(--bd); text-wrap: pretty; }
+.te thead th { color: var(--mt); } [data-theme='light'] .te thead th { color: #62626a; } .te tbody th { font-weight: 500; } .te tbody td:last-child { color: var(--hd); }
+.is-desk .te table { position: absolute; left: 0; top: 88px; width: 1200px; table-layout: fixed; } .is-desk .te table th:first-child { width: 264px; } .is-desk .te table :is(th, td):nth-child(2) { width: 480px; padding-right: 48px; box-sizing: border-box; } .is-desk .te table :is(th, td):nth-child(3) { padding-right: 40px; }
+.is-desk .te thead tr { height: 44px; } .is-desk .te tbody tr { height: 88px; } .is-desk .te tbody tr:is(:nth-child(3), :nth-child(4)) { height: 64px; } .is-desk .te tbody tr:last-child { height: 92px; } .is-desk .te tbody :is(th, td) { padding-top: 20px; }
+.is-desk .te tbody tr { background: linear-gradient(var(--hair), var(--hair)) 0 0 / 720px 1px no-repeat; }
+
+/* the order of a test, once: predict, seal, then open what people did */
+@media (prefers-reduced-motion: no-preference) {
+  .te-run > i { transform: scaleX(0); } .is-in .te-run > i { transform: none; } .is-in .te-run.is-1 > i { transition: transform 560ms var(--ease-travel) 160ms; } .is-in .te-run.is-2 > i { transition: transform 640ms var(--ease-travel) 1240ms; }
+  .te-seal { opacity: 0.4; transform: scale(0.96); } .is-in .te-seal { opacity: 1; transform: none; transition: opacity 240ms var(--ease-ui) 700ms, transform 520ms var(--ease-pop-soft) 700ms; }
+  .te-rim { opacity: 0; } .is-in .te-rim { opacity: 1; transition: opacity 480ms var(--ease-ui) 1820ms; }
+  .te-chip { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.92); transform-origin: 50% 100%; } .is-in .te-chip { opacity: 1; transform: none; transition: opacity 200ms var(--ease-ui) calc(1960ms + var(--i, 0) * 90ms), transform 480ms var(--ease-pop-soft) calc(1960ms + var(--i, 0) * 90ms); } .te-chip.is-1 { --i: 1; } .te-chip.is-2 { --i: 2; }
+}
+
+.is-flow .te { padding: 64px 0; } .is-flow .te-head > :last-child { margin-top: 24px; } .is-flow .te-body { margin-top: 40px; } .is-flow .te-card { display: none; }
+.is-flow .te-run.is-1 { flex: 1 1 12px; width: auto; } .is-flow .te-run.is-2 { flex: 1 1 12px; width: auto; } .is-flow .te-run::before, .is-flow .te-run.is-1::after { display: none; } .is-flow .te-run > i { left: 6px; right: 6px; }
+.is-flow .te-did { gap: 0; margin: 4px 0 0; } .is-flow .te-chip { width: 32px; height: 32px; } .is-flow .te-chip + .te-chip { display: none; } .is-flow .te-chip { width: 40px; height: 40px; }
+.is-flow .te table, .is-flow .te tbody, .is-flow .te tr, .is-flow .te :is(td, th) { display: block; } .is-flow .te thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.is-flow .te table { margin-top: 16px; } .is-flow .te tbody tr { padding: 20px 0; border-top: 1px solid var(--hair); } .is-flow .te tbody tr:first-child { border-top: 0; } .is-flow .te tbody th { color: var(--hd); } .is-flow .te tbody td { font-size: 14px; line-height: 1.4286; margin-top: 4px; } .is-flow .te tbody td:last-child { margin-top: 8px; font-size: 16px; line-height: 1.5; }

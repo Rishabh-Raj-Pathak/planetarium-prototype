@@ -37,7 +37,7 @@ const watch = (el) => {
 }
 
 const PrimaryCta = forwardRef(function PrimaryCta({ children, className, size, href, onPointerEnter, onPointerLeave, ...rest }, fwd) {
-  const Tag = href ? 'a' : 'button', kind = href ? { href, target: '_blank', rel: 'noreferrer' } : { type: 'button' } // with an address it is a real link
+  const Tag = href ? 'a' : 'button', kind = href ? (href[0] === '/' ? { href } : { href, target: '_blank', rel: 'noreferrer' }) : { type: 'button' } // with an address it is a real link
   const smokeRef = useRef(null)
   const stir = useRef({ rate: 1, raf: 0 }).current
 

@@ -76,7 +76,7 @@ export default function Faq({ items, className }) {
                     <div id={open === i ? `qa-${i}` : undefined} role="region" aria-label={q} className={cx('qa-answer', arriving === i && open === i && 'is-arriving', i === 0 && !seen && 'is-waiting')}>
                       <p className="qa-from"><Mark s={14} /><span>Planetarium</span><span className="qa-dots" aria-hidden="true"><i /><i /><i /></span></p>
                       <p className="qa-first">{first}</p>
-                      <p className="qa-rest">{rest.split(' ').map((w, k) => <Fragment key={k}><span className="qa-w">{w}</span>{' '}</Fragment>)}</p>
+                      {rest && <p className="qa-rest">{rest.split(' ').map((w, k) => <Fragment key={k}><span className="qa-w">{w}</span>{' '}</Fragment>)}</p>}
                     </div>
                   </div>
                 </div>

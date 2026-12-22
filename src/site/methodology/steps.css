@@ -1,0 +1,73 @@
+/* Four steps. Everything sits at Figma's coordinates in the 778 tall frame; the ribbon is one picture, 1000 x 440, that a
+   soft edge uncovers as the study goes. Under 1100 the line runs down the left and each step carries its own piece. */
+.is-desk .sp { height: calc(778px * var(--z)); }
+.is-desk .sp h2 { position: absolute; left: 120px; top: 102px; }
+.sp-time { font-size: 16px; line-height: 1.5; color: var(--mt); } .sp-time b { font-weight: 400; color: var(--hd); } .is-desk .sp-time { position: absolute; left: 120px; top: 174px; } [data-theme='light'] .sp-time { color: #62626a; }
+.sp-line { position: absolute; left: 100px; top: 162px; width: 1000px; height: 440px; pointer-events: none; }
+.sp-line img { position: absolute; left: 0; top: 0; max-width: none; } .sp-ghost { opacity: 0.14; }
+.sp-wipe { position: absolute; left: 0; top: 0; width: 1120px; height: 440px; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, #000 1000px, transparent); mask-image: linear-gradient(90deg, #000 1000px, transparent); }
+
+.sp-step h3 { font-size: 20px; line-height: 1.4; font-weight: 500; letter-spacing: -0.01em; } .sp-step > p { margin-top: 8px; font-size: 16px; line-height: 1.5; color: var(--bd); text-wrap: pretty; }
+.is-desk .sp-step > * { position: absolute; left: var(--x); } .is-desk .sp-step > h3 { top: var(--y); } .is-desk .sp-step > p { top: calc(var(--y) + 36px); width: 256px; margin: 0; }
+.sp-step.is-1 { --x: 120px; --y: 590px; } .sp-step.is-2 { --x: 420px; --y: 510px; } .sp-step.is-3 { --x: 720px; --y: 350px; } .sp-step.is-4 { --x: 1020px; --y: 278px; } [data-theme='light'] .sp-step.is-4 { --y: 290px; }
+
+.sp-node { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-size: 14px; line-height: 1.4286; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--hd); }
+[data-theme='dark'] .sp-node { background: #141416; } [data-theme='light'] .sp-node { background: #fff; box-shadow: 0 6px 16px rgba(77,61,199,0.14); }
+.is-desk .sp-step > .sp-node { top: calc(var(--y) - 68px); } .is-desk .sp-step.is-4 > .sp-node { left: 1016px; top: 194px; } [data-theme='light'].is-desk .sp-step.is-4 > .sp-node { left: 1020px; top: 178px; }
+.sp-node i { position: absolute; inset: 0; border-radius: 50%; padding: 1.5px; background: linear-gradient(225deg, #d8f8ff 14%, rgba(64,214,232,0.86) 40%, rgba(64,214,232,0.24) 86%); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); } [data-theme='light'] .sp-node i { background: linear-gradient(225deg, #25b8e2 14%, rgba(37,184,226,0.6) 50%, rgba(37,184,226,0.12) 86%); }
+.is-4 > .sp-node i { display: none; }
+[data-theme='dark'] .is-4 > .sp-node { width: 56px; height: 56px; color: #fff; background: linear-gradient(200deg, #6cb2fb, #468ae4 60%, #3a7bd6); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.24); }
+[data-theme='light'] .is-4 > .sp-node { width: 88px; height: 88px; color: #fff; font-size: 16px; line-height: 1.5; background: none; box-shadow: none; } .is-4 > .sp-node img { position: absolute; left: -40px; top: -40px; max-width: none; z-index: -1; } .is-4 > .sp-node { z-index: 0; }
+
+.sp-beam { width: 2px; border-radius: 1px; pointer-events: none; transform-origin: 50% 100%; background: linear-gradient(0deg, rgba(var(--sp-lit),0.86), rgba(var(--sp-lit),0.5) 20%, rgba(var(--sp-lit),0.18) 50%, rgba(var(--sp-lit),0.04) 80%, rgba(var(--sp-lit),0)); } [data-theme='dark'] .sp { --sp-lit: 232,250,255; --sp-foot: rgba(46,199,255,0.3); } [data-theme='light'] .sp { --sp-lit: 69,205,245; --sp-foot: rgba(69,205,245,0.22); }
+.sp-beam::after { content: ''; position: absolute; left: -7px; bottom: 0; width: 16px; height: 48px; background: radial-gradient(50% 100% at 50% 100%, var(--sp-foot), transparent); }
+.is-desk .is-1 > .sp-beam { left: 139px; top: 428px; height: 94px; } .is-desk .is-2 > .sp-beam { left: 439px; top: 326px; height: 116px; }
+.sp-art b { font-weight: 500; } .sp-art small { font-size: 12px; line-height: 1.3333; }
+.sp-card { width: 208px; box-sizing: border-box; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.4286; color: var(--hd); white-space: nowrap; } .sp-card small { display: flex; gap: 4px; margin-top: 2px; color: var(--mt); } .sp-card small b { font-weight: 400; color: var(--hd); }
+[data-theme='dark'] .sp-card { background: linear-gradient(180deg, #222226, #161618); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1), 0 16px 32px rgba(0,0,0,0.36); } [data-theme='light'] .sp-card { background: rgba(255,255,255,0.86); box-shadow: inset 0 0 0 1px rgba(28,30,74,0.08), 0 8px 20px rgba(77,61,199,0.08); } [data-theme='light'] .sp-card small { color: #62626a; }
+.is-desk .is-1 > .sp-art { top: 350px; } .is-desk .is-2 > .sp-art { top: 294px; } .is-desk .is-3 > .sp-art { left: 0; top: 0; } .is-desk .is-4 > .sp-art { left: 1132px; top: 188px; }
+.sp-pick { display: flex; align-items: center; gap: 8px; width: fit-content; height: 32px; padding: 0 6px 0 10px; border-radius: 16px; font-size: 14px; line-height: 1.4286; color: var(--hd); } .sp-pick i { display: flex; } .sp-pick .mf + .mf { margin-left: -6px; } .sp-pick .mf { box-shadow: 0 0 0 1.5px var(--sp-pill); } [data-theme='dark'] .sp { --sp-pill: #18181b; } [data-theme='light'] .sp { --sp-pill: #fff; }
+.sp-pick { background: var(--sp-pill); } [data-theme='dark'] .sp-pick { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1); } [data-theme='light'] .sp-pick { box-shadow: 0 6px 16px rgba(77,61,199,0.12); }
+.sp-rounds { font-size: 12px; line-height: 1.3333; color: var(--bd); white-space: nowrap; }
+.is-desk .sp-rounds span { position: absolute; } .is-desk .sp-rounds .is-1 { left: 788px; top: 220px; } .is-desk .sp-rounds .is-2 { left: 880px; top: 187px; } .is-desk .sp-rounds .is-3 { left: 960px; top: 170px; }
+.is-desk .sp-rounds span::after { content: ''; position: absolute; left: 50%; top: 20px; width: 1px; height: 10px; background: currentColor; opacity: 0.4; }
+.sp-result small { display: block; color: var(--bd); } .sp-result b { display: block; margin-top: 4px; font-size: 16px; line-height: 1.5; color: var(--hd); } .sp-result p { margin-top: 2px; font-size: 14px; line-height: 1.4286; color: var(--bd); white-space: nowrap; }
+
+/* it plays once: the line reaches a number, the number lights, then what happens there */
+@media (prefers-reduced-motion: no-preference) {
+  .sp-wipe { transform: translate3d(-100%, 0, 0); } .sp-wipe img { transform: translate3d(1120px, 0, 0); }
+  .is-on .sp-wipe { animation: sp-wipe 3300ms linear 200ms both; } .is-on .sp-wipe img { animation: sp-held 3300ms linear 200ms both; }
+  .sp-node i, .sp-art, .sp-rounds span { opacity: 0; } .is-desk .is-3 > .sp-art { opacity: 1; } .sp-beam { opacity: 0; transform: scaleY(0); }
+  .sp-node { transition: color 320ms var(--ease-ui) var(--t), opacity 320ms var(--ease-ui) var(--t); } .sp-step:not(.is-in) > .sp-node { color: var(--mt); } .sp-step.is-4:not(.is-in) > .sp-node { color: #fff; opacity: 0.44; }
+  .is-in .sp-node i { opacity: 1; transition: opacity 320ms var(--ease-ui) var(--t); }
+  .is-in .sp-beam { opacity: 1; transform: none; transition: transform 420ms var(--ease-out) calc(var(--t) + 80ms), opacity 60ms linear calc(var(--t) + 80ms); }
+  .sp-art { transform: translate3d(0, 8px, 0); } .is-desk .is-3 > .sp-art { transform: none; } .is-in .sp-art { opacity: 1; transform: none; transition: opacity 320ms var(--ease-ui) calc(var(--t) + 260ms), transform 560ms var(--ease-out) calc(var(--t) + 260ms); }
+  .sp .is-in .sp-rounds span { opacity: 1; transition: opacity 280ms var(--ease-ui); } .is-in .sp-rounds .is-1 { transition-delay: calc(var(--t) + 250ms) !important; } .is-in .sp-rounds .is-2 { transition-delay: calc(var(--t) + 600ms) !important; } .is-in .sp-rounds .is-3 { transition-delay: calc(var(--t) + 950ms) !important; }
+  .sp-step.is-1 { --t: 200ms; } .sp-step.is-2 { --t: 1150ms; } .sp-step.is-3 { --t: 2000ms; } .sp-step.is-4 { --t: 3250ms; } .is-flow .sp .sp-step { --t: 0ms; }
+}
+/* the edge of the light, in % of the wrapper's own 1120: 40, 340, 640 and 1000 px of ribbon. The picture inside is moved back by the same amount. */
+@keyframes sp-wipe {
+  0% { transform: translate3d(-100%, 0, 0); }
+  8% { transform: translate3d(-85.7%, 0, 0); animation-timing-function: cubic-bezier(.45,0,.25,1); }
+  30% { transform: translate3d(-57%, 0, 0); }
+  36% { transform: translate3d(-56%, 0, 0); animation-timing-function: cubic-bezier(.45,0,.25,1); }
+  56% { transform: translate3d(-30%, 0, 0); }
+  61% { transform: translate3d(-29%, 0, 0); animation-timing-function: cubic-bezier(.3,0,.35,1); }
+  95%, 100% { transform: translate3d(0, 0, 0); }
+}
+@keyframes sp-held {
+  0% { transform: translate3d(1120px, 0, 0); }
+  8% { transform: translate3d(959.84px, 0, 0); animation-timing-function: cubic-bezier(.45,0,.25,1); }
+  30% { transform: translate3d(638.4px, 0, 0); }
+  36% { transform: translate3d(627.2px, 0, 0); animation-timing-function: cubic-bezier(.45,0,.25,1); }
+  56% { transform: translate3d(336px, 0, 0); }
+  61% { transform: translate3d(324.8px, 0, 0); animation-timing-function: cubic-bezier(.3,0,.35,1); }
+  95%, 100% { transform: translate3d(0, 0, 0); }
+}
+
+.is-flow .sp { padding: 64px 0; } .is-flow .sp-time { margin-top: 12px; } .is-flow .sp ol { margin-top: 40px; }
+.is-flow .sp-step { position: relative; padding: 6px 0 40px 64px; } .is-flow .sp-step.is-4 { padding-bottom: 0; }
+.is-flow .sp-step > .sp-node { position: absolute; left: 0; top: 0; width: 40px; height: 40px; } .is-flow .is-4 > .sp-node { font-size: 14px !important; } .is-flow .is-4 > .sp-node img { left: -18.2px; top: -18.2px; width: 76.4px; height: 76.4px; }
+.is-flow .sp-step:not(.is-4)::before { content: ''; position: absolute; left: 19px; top: 48px; bottom: 8px; width: 2px; border-radius: 1px; background: linear-gradient(180deg, rgba(64,214,232,0.7), rgba(64,214,232,0.12)); transform-origin: 50% 0; }
+.is-flow .sp-beam { display: none; } .is-flow .sp-art { margin-top: 16px; } .is-flow .sp-rounds { display: flex; align-items: center; } .is-flow .sp-rounds span { padding: 4px 10px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--hair); } .is-flow .sp-rounds span + span { margin-left: 16px; position: relative; } .is-flow .sp-rounds span + span::before { content: ''; position: absolute; left: -14px; top: 50%; width: 12px; height: 1px; background: var(--accent); opacity: 0.6; }
+@media (prefers-reduced-motion: no-preference) { .is-flow .sp-step::before { transform: scaleY(0); } .is-flow .sp-step.is-in::before { transform: none; transition: transform 700ms var(--ease-out) calc(var(--t) + 200ms); } }

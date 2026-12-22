@@ -9,6 +9,8 @@
     { "source": "/behavioral-twin", "destination": "/index.html" },
     { "source": "/behavioral-twin/", "destination": "/index.html" },
     { "source": "/pricing", "destination": "/index.html" },
-    { "source": "/pricing/", "destination": "/index.html" }
+    { "source": "/pricing/", "destination": "/index.html" },
+    { "source": "/methodology", "destination": "/index.html" },
+    { "source": "/methodology/", "destination": "/index.html" }
   ]
 }

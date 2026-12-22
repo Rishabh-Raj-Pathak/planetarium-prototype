@@ -1,0 +1,57 @@
+/* Real audiences. The picture's coordinates are Figma's 800 x 658, left of the copy; on a phone it is the same picture,
+   smaller, with its figures set under it. Behind the planet: 1. The planet: 2. In front: 3 and up (orbit.js moves people). */
+.is-desk .rl { height: calc(658px * var(--zs)); }
+.is-desk .rl-copy { position: absolute; left: 840px; top: 104px; width: 520px; }
+.rl-lead { max-width: 404px; margin-top: 32px; font-size: 18px; line-height: 1.5556; color: var(--bd); text-wrap: pretty; } .rl-lead.is-two { margin-top: 40px; }
+.rl-points { display: grid; gap: 12px; margin-top: 16px; } .rl-points li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; font-size: 16px; line-height: 1.5; color: var(--bd); }
+.rl-points i { display: grid; place-items: center; width: 24px; height: 24px; box-sizing: border-box; border-radius: 50%; color: var(--bd); }
+[data-theme='dark'] .rl-points i { background: #1b1b20; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08); } [data-theme='light'] .rl-points i { background: #fff; box-shadow: 0 2px 6px rgba(91,95,168,0.12); }
+.rl-points.is-not i { background: none; box-shadow: none; border: 1px dashed var(--rl-dash); } [data-theme='dark'] .rl { --rl-dash: #5b5b63; } [data-theme='light'] .rl { --rl-dash: #a5a6bd; }
+
+.rl-pic { position: relative; width: 800px; height: 658px; }
+.is-desk .rl-pic { position: absolute; left: 0; top: 0; }
+.rl-rail, .rl-cv { position: absolute; left: 0; top: 0; width: 800px; height: 658px; pointer-events: none; } .rl-rail { overflow: visible; }
+.is-far { z-index: 1; } .is-near { z-index: 3; }
+.rl-who { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; } .rl-who .mf { margin: -20px 0 0 -20px; box-shadow: 0 0 0 2px var(--rl-edge), 0 4px 10px rgba(0,0,0,0.24); } [data-theme='dark'] .rl { --rl-edge: #0e0e0e; } [data-theme='light'] .rl { --rl-edge: #fff; } [data-theme='light'] .rl-who .mf { box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(91,95,168,0.24); }
+.rl-planet { position: absolute; left: 224px; top: 152px; z-index: 2; width: 352px; height: 352px; border-radius: 50%; }
+[data-theme='dark'] .rl-planet::before { content: ''; position: absolute; inset: 1px; border-radius: 50%; background: var(--pg); }
+.rl-planet > :is(img, svg) { position: absolute; max-width: none; pointer-events: none; }
+/* the thin bright edge at its foot, drawn at this size so it stays crisp */
+[data-theme='dark'] .rl-planet::after { content: ''; position: absolute; inset: 0; border-radius: 50%; padding: 1.25px; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.04) 50%, rgba(127,224,255,0.4) 80%, rgba(232,250,255,0.9)); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.gl-under { left: 8.21%; top: 87.86%; width: 80.71%; height: 21.43%; } .gl-body { left: -10%; top: -7.14%; width: 120%; height: 120%; } .gl-surface { inset: 0; width: 100%; height: 100%; }
+.rl-ball { left: -80px; top: -80px; width: 512px; height: 512px; }
+.rl-total { position: absolute; left: 240px; top: 250px; z-index: 4; width: 320px; text-align: center; color: var(--hd); pointer-events: none; } .rl-total > * { display: block; }
+.rl-pic b, .rl-figs b { display: block; font-weight: 400; color: var(--hd); font-variant-numeric: tabular-nums; }
+.rl-total b { font-size: 48px; line-height: 1.1667; letter-spacing: -0.04em; } .rl-total span { font-size: 18px; line-height: 1.5556; } .rl-total small { margin-top: 12px; font-size: 14px; line-height: 1.4286; } [data-theme='dark'] .rl-total :is(span, small) { color: #b9bcc2; }
+
+.rl-fig { position: absolute; z-index: 4; } .rl-fig b { font-size: 32px; line-height: 1.25; letter-spacing: -0.03em; } .rl-fig span { font-size: 14px; line-height: 1.4286; color: var(--bd); } .rl-fig p { white-space: nowrap; }
+.rl-pic .is-comments { left: 144px; top: 96px; width: 168px; height: 80px; padding: 8px 0 0 24px; box-sizing: border-box; } .rl-pic .is-people { left: 520px; top: 484px; width: 128px; height: 76px; padding: 8px 16px 0 0; box-sizing: border-box; text-align: right; }
+.rl-beam { position: absolute; width: 1px; transform-origin: 50% 0; }
+.is-comments .rl-beam { left: 11px; top: 14px; height: 77px; } .is-people .rl-beam { left: 124px; top: -14px; height: 82px; }
+[data-theme='dark'] .is-comments .rl-beam { background: linear-gradient(180deg, rgba(255,255,255,0.3), rgba(255,255,255,0.14) 60%, rgba(128,224,255,0.85)); } [data-theme='dark'] .is-people .rl-beam { background: linear-gradient(180deg, rgba(190,240,255,0.9), rgba(255,255,255,0.3) 40%, rgba(255,255,255,0.16)); }
+[data-theme='light'] .rl-beam { background: linear-gradient(180deg, rgba(28,30,74,0.12), rgba(28,30,74,0.36)); } [data-theme='light'] .is-people .rl-beam { background: linear-gradient(180deg, rgba(28,30,74,0.36), rgba(28,30,74,0.12)); }
+.rl-joint { position: absolute; left: -59px; top: 41px; pointer-events: none; }
+.rl-watcher { position: absolute; left: 116px; top: 496px; z-index: 4; display: flex; align-items: center; gap: 12px; } .rl-watcher p { font-size: 14px; line-height: 1.4286; } .rl-watcher b { font-weight: 500; } .rl-watcher span { color: var(--bd); }
+.rl-out { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; } .rl-out::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1px dashed var(--rl-dash); } .rl-out .mf { width: 40px !important; height: 40px !important; background-size: auto, auto, 800px 40px, auto !important; background-position: 0 0, 0 0, -600px 0, 0 0 !important; opacity: 0.5; }
+.rl-out > i:last-child { position: absolute; right: -4px; top: -4px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; color: var(--bd); } [data-theme='dark'] .rl-out > i:last-child { background: #232329; box-shadow: 0 0 0 2px #0e0e0e; } [data-theme='light'] .rl-out > i:last-child { background: #fff; box-shadow: 0 2px 6px rgba(91,95,168,0.2); }
+
+/* pointing at one thing: the others step back */
+.rl-pic > *, .rl-pic .rl-who .mf { transition: opacity 240ms var(--ease-ui); }
+.rl-pic[data-on='comments'] :is(.rl-planet, .rl-total, .is-people, .rl-watcher, .rl-who .mf), .rl-pic[data-on='people'] :is(.rl-planet, .rl-total, .is-comments, .rl-watcher, .rl-cv), .rl-pic[data-on='planet'] :is(.rl-fig, .rl-watcher, .rl-cv, .rl-rail, .rl-who .mf), .rl-pic[data-on='watch'] :is(.rl-planet, .rl-total, .rl-fig, .rl-cv, .rl-rail, .rl-who .mf) { opacity: 0.36; }
+
+/* first view: the planet settles, then the beams come down to what they count */
+@media (prefers-reduced-motion: no-preference) {
+  .rl-pic:not(.is-in) > * { opacity: 0; } .rl-pic.is-in > .rl-planet { animation: rl-in 900ms var(--ease-out) backwards; }
+  .rl-beam { transform: scaleY(0); } .is-in .rl-beam { transform: none; transition: transform 560ms var(--ease-out) 420ms; } .rl-figs .rl-beam { transform: none; }
+  .rl-joint { opacity: 0; } .is-in .rl-joint { opacity: 1; transition: opacity 260ms var(--ease-out) 880ms; }
+}
+@keyframes rl-in { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); } to { opacity: 1; transform: none; } }
+
+.is-flow .rl { padding: 24px 0 64px; }
+.is-flow .rl-frame { display: flex; flex-direction: column; } .is-flow .rl-copy { order: -1; }
+.is-flow .rl-copy { display: contents; } .is-flow .rl-copy h2 { order: 1; } .is-flow .rl-copy > * { order: 6; } .is-flow .rl-pic { order: 3; height: 560px; margin-top: -32px; } .is-flow .rl-figs { order: 4; }
+.is-flow .rl-lead:not(.is-two) { order: 2; margin-top: 16px; } .is-flow .rl-lead { font-size: 16px; line-height: 1.5; }
+.is-flow .rl-total { top: 236px; } .is-flow .rl-total b { font-size: 80px; line-height: 1.1; } .is-flow .rl-total span { font-size: 32px; line-height: 1.375; } .is-flow .rl-total small { display: none; }
+.is-flow .rl-watcher { display: none; }
+.rl-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; } .rl-figs .rl-fig { position: relative; padding-left: 16px; } .rl-figs .rl-beam { left: 0; top: 4px; height: 56px; } .rl-figs .rl-joint { display: none; }
+.is-flow .rl-points { margin-top: 32px; } .is-flow .rl-points.is-not { margin-top: 16px; }
