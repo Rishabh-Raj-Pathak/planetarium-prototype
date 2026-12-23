@@ -8,11 +8,13 @@ import { TALL, Y0, createRoom, groupSpots } from '../room/room.js'
 import { SITE, clamp, cx, scrollerOf, still, useSeen, watch } from '../util.js'
 import './closing.css'
 
-/* The last ask, the audience room (Figma website EXTERNAL: home 6:3502 and 6:11603, twin 47:5063 and 47:8420; how it
-   behaves, 6:1774). A theatre seen from its back row: the prompt box is on stage, a planet comes up behind it, and six
+/* The last ask, the audience room (Figma website EXTERNAL: home 6:3502 and 6:11603, twin 47:5063 and 47:8420,
+   methodology 85:3078 and 85:1189, pricing 6:21667 and 6:22296; how it behaves, 6:1774). A theatre seen from its back row: the prompt box is on stage, a planet comes up behind it, and six
    audiences are in their seats between the aisles. They are seated from the start (nobody walks in), look at the
    pointer, sit up when it is on them, put their hands up when a question is about them, and do a stadium wave when it
    is sent. The people are on one canvas (../room); the box, the cards and the words are here.
+   In light everybody has their own skin, hair and clothes and the planet runs violet to aqua; in dark the same people
+   sit in the planet's blue light. The faces in the box and on the cards are tinted to go with them, in both.
    The dark planet is the homepage's own material (INTERNAL 2338:16616): its body and rim are a picture, its lines and
    specks turn slowly under that light (components/proofMotion.js, globe `c`).
    Laws: paradox of the active user (try it here), Doherty (a group answers in 70 ms), Hick with a way back (the three
@@ -40,6 +42,8 @@ const GROUPS = [
 const BY = Object.fromEntries(GROUPS.map((g) => [g.id, g]))
 const SPOTS = groupSpots(GROUPS.map((g) => g.id))
 const CLEAR = { family: -1, gym: 1 } // the two cards beside Book a demo keep off it, and off the wider row that takes its place
+const tint = (n, i) => `/homepage/cta/faces/p${n}-${i + 1}.webp` // the shared faces in this section's four colours: pink, violet, mint, peach
+const BAR = [3, 7, 18, 12].map(tint)
 const ZOOM = 0.6 // the room on tablets and phones
 const even = (v) => Math.round(v / 2) * 2
 
@@ -171,7 +175,7 @@ export default function Closing({
           <div ref={box} className="cl-box">
             <div className="cl-veil" aria-hidden="true"><Planet dark={dark} soft /></div>
             <PromptBox types={TYPES} type={type} onType={setType} cta="Start free" label="Ask your first question" textRef={say} onText={hear} onAsk={ask}
-              placeholder={hint ? BY[hint].q : 'What are you about to launch?'} faces={[3, 7, 18, 12]} rec={!!match} name={match ? match.name : '12 audience groups'} status={match ? `${match.count} people` : 'ready to answer'}
+              placeholder={hint ? BY[hint].q : 'What are you about to launch?'} faces={BAR} rec={!!match} name={match ? match.name : '12 audience groups'} status={match ? `${match.count} people` : 'ready to answer'}
               edge={dark ? <i className="cl-edge" aria-hidden="true" /> : null} />
           </div>
           <div className="cl-try" role="group" aria-label="Questions to try">
@@ -190,7 +194,7 @@ export default function Closing({
           {desk && GROUPS.map((g, i) => (
             <div key={g.id} ref={(el) => { cards.current[i] = el }} className={cx('cl-at', shown === g.id && 'is-on', ring && 'is-ring')} style={{ left: left[i] ?? 0, top: SPOTS[i].top }} aria-hidden="true">
               <div className="cl-card">
-                <span className="hp-faces">{g.faces.map((n) => <img key={n} src={`/home/people/p${n}.webp`} width="24" height="24" alt="" loading="lazy" decoding="async" />)}</span>
+                <span className="hp-faces">{g.faces.map((n, i) => <img key={n} src={tint(n, i)} width="24" height="24" alt="" loading="lazy" decoding="async" />)}</span>
                 <span className="cl-card-t"><b>{g.name}</b><span className="cl-card-l"><span className="cl-card-n">{g.count} people</span><span>who {g.about}</span></span></span>
               </div>
             </div>

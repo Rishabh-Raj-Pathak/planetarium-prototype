@@ -11,7 +11,7 @@ import { hex, lerp } from './theatre.js'
 const SIDE = 2048
 const CARPET = {
   dark: [[0, '#2f7df2', 0], [0.08, '#2f7df2', 0.02], [0.26, '#2459a8', 0.2], [0.5, '#1c3f78', 0.5], [0.75, '#152a4c', 0.6], [1, '#0b1018', 0.7]],
-  light: [[0, '#a9e2f7', 0], [0.08, '#a9e2f7', 0.04], [0.28, '#a9dcf8', 0.5], [0.55, '#bcdcfb', 0.9], [1, '#d3defc', 1]],
+  light: [[0, '#cbb8ff', 0], [0.08, '#cbb8ff', 0.05], [0.28, '#d3c2ff', 0.5], [0.55, '#e2d2ff', 0.9], [1, '#f3e4ff', 1]],
 }
 const rgba = (c, a) => { const h = hex(c); return `rgba(${h[0]},${h[1]},${h[2]},${a})` }
 

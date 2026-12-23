@@ -10,7 +10,7 @@ export const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return toHex(x.map((v,i)=>ler
 export const bake=(d,k,x,y,f=1)=>{let i=0;return d.replace(/-?\d*\.?\d+/g,n=>{const v=+n;return R1(i++%2?y+v*k:x+v*k*f)})};
 let PX=1;
 export const setPx=(k)=>{PX=k};
-const flat=(d)=>{ // cubic path -> points
+export const flat=(d)=>{ // cubic path -> points
  const tk=d.match(/[MLCZ]|-?\d*\.?\d+/g);let i=0,c='',p=[0,0],out=[];const n=()=>+tk[i++];
  while(i<tk.length){if(/[MLCZ]/.test(tk[i]))c=tk[i++];if(c==='Z')continue;if(c==='M'||c==='L'){const q=[n(),n()];if(c==='L'){const m=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])*PX/(PX<.5?16:20)));for(let j=1;j<=m;j++)out.push([lerp(p[0],q[0],j/m),lerp(p[1],q[1],j/m)])}else out.push(q);p=q}
   else{const a=[n(),n()],b=[n(),n()],e=[n(),n()];const L=Math.hypot(a[0]-p[0],a[1]-p[1])+Math.hypot(b[0]-a[0],b[1]-a[1])+Math.hypot(e[0]-b[0],e[1]-b[1]),m=Math.max(2,Math.min(9,Math.round(L*PX/(PX<.5?7:9))));for(let j=1;j<=m;j++){const t=j/m,u=1-t;out.push([0,1].map(q=>u*u*u*p[q]+3*u*u*t*a[q]+3*u*t*t*b[q]+t*t*t*e[q]))}p=e}}

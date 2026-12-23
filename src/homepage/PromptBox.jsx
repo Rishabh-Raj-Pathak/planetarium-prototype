@@ -9,7 +9,7 @@ import { cx, still } from './util.js'
    paste or pick stops it where it is. Enter asks; Shift+Enter is a new line on phones. */
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-const face = (n) => `/home/people/p${n}.webp`
+const face = (n) => (typeof n === 'string' ? n : `/home/people/p${n}.webp`) // a number is one of the shared faces, a string its own picture
 
 // what can be tested, with the example question each one types
 export const TESTS = {
