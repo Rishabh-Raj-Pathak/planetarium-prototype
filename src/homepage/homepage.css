@@ -57,7 +57,7 @@
 /* ---- buttons ---- */
 .hp-pri.pc.is-sm { padding: 0 12px; line-height: 18px; }
 .hp-pri.pc { line-height: 18px; flex: none; }
-[data-theme='light'] .hp-pri.pc { background: linear-gradient(181.66deg, #4797ff 0%, #1a72ec 47%, #4fd1ff 100%); box-shadow: 0 4px 8px rgba(33,128,255,0.22), 0 0 2px rgba(22,22,29,0.08); }
+[data-theme='light'] .hp-pri.pc { background: linear-gradient(181.66deg, #4797ff 0%, #1a72ec 47%, #4fd1ff 100%); box-shadow: 0 8px 20px -4px rgba(28,82,199,0.32), 0 4px 8px rgba(33,128,255,0.22), 0 0 2px rgba(22,22,29,0.08); } /* the first one lifts it off the light page */
 [data-theme='light'] .hp-pri .pc-ink { opacity: 0.16; }
 .hp-sbtn { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; box-sizing: border-box; height: 40px; padding: 0 20px; border-radius: 20px; font-size: 14px; line-height: 18px; font-weight: 500; white-space: nowrap; color: var(--hd); transition: transform 180ms var(--ease-ui); }
 .hp-root .hp-sbtn, .hp-root .pc { text-align: center; }
